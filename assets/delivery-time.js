@@ -14,9 +14,6 @@ class DeliveryTime extends HTMLElement {
         this.mins = this.querySelector('.productView-dlvr__remaining-mins');
         this.iso_code = document.documentElement.lang;
 
-        this.checkExclude = this.checkAllExcludeDays(this.excludedDays);
-        if (this.checkExclude) return;
-
         this.productDeliveryTime();
 
         const countdown = this.countdownToTime(this.targetTime);
@@ -87,12 +84,12 @@ class DeliveryTime extends HTMLElement {
             deliveryDateTime = new Date(now);
 
         deliveryDateTime.setDate(deliveryDateTime.getDate() + parseInt(dataRange));
-        excludedDays.forEach(day => {
-            const dayIndex = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].indexOf(day);
-            if (deliveryDateTime.getDay() === dayIndex) {
-                deliveryDateTime.setDate(deliveryDateTime.getDate() + 1);
-            }
-        });
+        // Roll forward until the date lands on a day that is not excluded
+        // (a Saturday landing must skip Sunday too).
+        const names = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+        for (let i = 0; i < 7 && excludedDays.includes(names[deliveryDateTime.getDay()]); i++) {
+            deliveryDateTime.setDate(deliveryDateTime.getDate() + 1);
+        }
 
         return deliveryDateTime.toLocaleDateString('en-US');
     }

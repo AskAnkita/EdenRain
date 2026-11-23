@@ -1307,7 +1307,7 @@
                   "static": true,
                   "settings": {
                     "text": "<p>Order now to ship by: <strong>[date_start]</strong></p>",
-                    "d_start": 10,
+                    "d_start": 9,
                     "d_end": 15,
                     "exclude_day": "SAT,SUN",
                     "frm_day": "d, MMM DD",

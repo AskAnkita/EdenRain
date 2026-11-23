@@ -570,7 +570,8 @@
   height: 1.8rem;
   flex: none;
   color: var(--pdp-ink);
-  transform: translateY(3px);
+  /* Centre the truck on the cap height of the uppercase label, not the line box. */
+  transform: translateY(-2px);
 }
 
 .template-product .product-details .delivery-time strong {
