@@ -33,7 +33,7 @@
         "splash_stage_height": 100,
         "splash_stage_width_mobile": 100,
         "splash_stage_height_mobile": 100,
-        "brand_cover": true,
+        "brand_cover": false,
         "brand_plate_where": "mobile",
         "frame_crop_left": 0,
         "frame_crop_top": 66,
@@ -196,12 +196,21 @@
         "row-metal": {
           "type": "row",
           "settings": {
-            "label": "Metal Type",
+            "label": "Band Metal",
             "question": "What metal is the band?",
             "axis": "shankMetal",
             "style": "tiles",
-            "sub_axis": "headMetal",
-            "sub_label": "Metal of the setting"
+            "sub_axis": "none"
+          }
+        },
+        "row-head-metal": {
+          "type": "row",
+          "settings": {
+            "label": "Setting Metal",
+            "question": "What metal holds the diamond?",
+            "axis": "headMetal",
+            "style": "tiles",
+            "sub_axis": "none"
           }
         },
         "row-shape": {
@@ -236,12 +245,13 @@
         }
       },
       "block_order": [
-        "row-setting",
-        "row-band",
-        "row-metal",
-        "row-shape",
         "row-carat",
-        "row-stone"
+        "row-shape",
+        "row-stone",
+        "row-setting",
+        "row-head-metal",
+        "row-band",
+        "row-metal"
       ],
       "settings": {
         "show_unavailable": false,

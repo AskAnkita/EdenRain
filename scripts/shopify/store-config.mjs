@@ -80,6 +80,10 @@ export const collections = [
   { handle: 'eternity-rings', title: 'Eternity Rings', rule: tag('style:eternity') },
   { handle: 'curved-wedding-bands', title: 'Curved Wedding Bands', rule: tag('style:curved') },
   { handle: 'stackable-rings', title: 'Stackable Rings', rule: tag('style:stackable') },
+  // Cocktail: tagged by hand, not by tag-rules.mjs - most of the range (bypass, coil, vine) never
+  // says "cocktail" in its title. Render/Ring/8.Cocktail on the Drive is the list: AJLR484, 627,
+  // 1138, 1142, 1144, 1172, 1193, 1194 (628 is an eternity band and stays out).
+  { handle: 'cocktail-rings', title: 'Cocktail Rings', rule: tag('style:cocktail') },
   // Wedding > Women's > Plain Metal in the mega menu (snippets/menu-static-items.liquid) has
   // always pointed here, and until this row existed the tile opened a 404. Manual, and empty
   // until someone puts a band in it: a plain metal band is one with no stones, which no title

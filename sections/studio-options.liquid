@@ -251,6 +251,16 @@
       {{ desk }} .ijw-frame iframe {
         width: calc(100% + var(--ijw-crop-left, 0px) + {{ desk_crop }}px) !important;
       }
+      {%- comment -%}
+        The panel stays blank while the loading cover is up (studio-options.css),
+        so the page reads as one empty stage and the logo belongs in the middle
+        of the whole row, not of the viewer's column. The cover cannot reach
+        over the panel (the frame clips it), so its logo and bar are moved
+        right by half the panel's width instead.
+      {%- endcomment -%}
+      {{ desk }} .ijw-poster > :not(.ijw-poster__image) {
+        translate: {{ desk_width | divided_by: 2 }}px 0;
+      }
       {%- if section.settings.hide_frame_price -%}
         {{ desk }} .ijw-price { display: none !important; }
       {%- endif -%}
@@ -550,7 +560,7 @@
 
     { "type": "header", "content": "Where it shows" },
     { "type": "checkbox", "id": "show_on_desktop", "label": "Show on desktop as well", "info": "On, the list replaces iJewel's own panel beside the 3D view on screens 990px and wider, laid out the way theirs is. Off, desktop shows iJewel's panel.", "default": false },
-    { "type": "text", "id": "desktop_heading", "label": "Heading of the desktop panel", "default": "Engagement ring", "info": "Leave empty to hide it." },
+    { "type": "text", "id": "desktop_heading", "label": "Heading of the desktop panel", "info": "Leave empty to hide it." },
     { "type": "range", "id": "desktop_width", "label": "Width of the desktop panel", "min": 320, "max": 620, "step": 6, "unit": "px", "default": 476 },
     { "type": "range", "id": "desktop_crop_right", "label": "Crop iJewel's own panel off the right (desktop)", "min": 0, "max": 700, "step": 10, "unit": "px", "default": 500, "info": "Their panel is about 494px wide with its margin; 500 takes it off. Raise it if an edge of theirs shows." },
     { "type": "checkbox", "id": "full_width", "label": "Stretch content to the screen edge", "default": false },

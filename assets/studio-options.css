@@ -176,8 +176,8 @@
   /* iJewel's outline fills only half its own canvas, so it is drawn larger
      here for the heaviest stone to near the width of the tile. */
   .er-studio-options--desktop .eso-choices--tiles .eso-pick--stone .eso-pick__swatch img {
-    width: calc(var(--eso-stone-scale, 1) * 170%);
-    height: calc(var(--eso-stone-scale, 1) * 170%);
+    width: calc(var(--eso-stone-scale, 1) * 110%);
+    height: calc(var(--eso-stone-scale, 1) * 110%);
     max-width: none;
     flex: 0 0 auto;
   }
@@ -232,6 +232,22 @@
 
 .er-studio-options[data-live="true"] .eso-wake {
   display: none;
+}
+
+/* While the studio's loading cover is up the page is still loading, so the
+   panel stays blank rather than showing a title and empty rows beside the
+   logo. It keeps its space, so nothing shifts, and fades in as the cover
+   starts to fade. The cover always goes in the end (ijewel-studio.js times
+   out after 45s), so the panel cannot be held back for good. */
+.er-studio-options,
+.eso-steps {
+  transition: opacity 0.4s ease;
+}
+
+#MainContent:has(.ijw-poster:not([data-fading])) .er-studio-options,
+#MainContent:has(.ijw-poster:not([data-fading])) .eso-steps {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .er-studio-options:not([data-live="true"]) .eso-rows,
@@ -500,8 +516,8 @@
 }
 
 .eso-choices--tiles .eso-pick--stone .eso-pick__swatch img {
-  width: calc(var(--eso-stone-scale, 1) * 80%);
-  height: calc(var(--eso-stone-scale, 1) * 80%);
+  width: calc(var(--eso-stone-scale, 1) * 60%);
+  height: calc(var(--eso-stone-scale, 1) * 60%);
   object-fit: contain;
 }
 

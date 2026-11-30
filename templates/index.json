@@ -1272,8 +1272,6 @@
     },
     "consultation_banner": {
       "type": "consultation-banner",
-      "blocks": {},
-      "block_order": [],
       "settings": {
         "heading": "Book a private appointment",
         "text": "<p>Meet one to one with an Eden Raine jewellery specialist. Share what you have in mind, explore stones and settings together, and receive thoughtful guidance as you shape a piece that feels entirely your own.</p>",
