@@ -88,7 +88,7 @@
     Double quotes, not single: "Men's" has an apostrophe in it and Liquid has no escape character
     inside a single-quoted string.
   endcomment
-  assign families = "Engagement|By Style|engagement-rings|By Style|ring-styles,Engagement|By Shape|engagement-rings|By Style|ring-styles,Wedding|By Style|wedding-bands|By Style|band-styles,Jewellery|Earrings|earrings|Earrings|types,Jewellery|Necklaces|necklaces|Necklaces|types,Jewellery|Bracelets|bracelets|Bracelets|types,Jewellery|Rings|rings|Rings|,Jewellery|Men's|mens-rings|Men's|" | split: ','
+  assign families = "Engagement|By Style|engagement-rings|By Style|ring-styles,Engagement|By Shape|engagement-rings|By Style|ring-styles,Wedding|By Style|wedding-rings|By Style|band-styles,Jewellery|Earrings|earrings|Earrings|types,Jewellery|Necklaces|necklaces|Necklaces|types,Jewellery|Bracelets|bracelets|Bracelets|types,Jewellery|Rings|rings|Rings|,Jewellery|Men's|mens-rings|Men's|" | split: ','
 
   assign current_handle = collection.handle
   assign matched_parent = ''
@@ -112,7 +112,7 @@
     assign matched_icons = 'ring-styles'
   elsif extra_wedding contains current_handle
     assign matched_parent = 'Wedding'
-    assign matched_root = 'wedding-bands'
+    assign matched_root = 'wedding-rings'
     assign matched_show = 'By Style'
     assign matched_icons = 'band-styles'
   endif
@@ -479,7 +479,12 @@
               assign item_photo_name = item_label | replace: ' ', '_' | append: '.png'
               assign item_photo = images[item_photo_name]
             endif
-            if item_photo == blank
+            comment
+              Not on Wedding. `category-wedding-bands.png` is the model portrait the mega menu's
+              promo tile uses, and on the Wedding Bands card it read as a person rather than a
+              band (client, 2026-12-01): the card falls through to its own first band instead.
+            endcomment
+            if item_photo == blank and matched_parent != 'Wedding'
               assign item_category_photo_name = item_key | prepend: 'category-' | append: '.png'
               assign item_photo = images[item_category_photo_name]
             endif

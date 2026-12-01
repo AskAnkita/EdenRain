@@ -74,7 +74,9 @@ export const collections = [
     ['sterling-silver', 'Sterling Silver'],
   ].map(([slug, name]) => ({ handle: `${slug}-jewelry`, title: `${name} Jewelry`, rule: tag(`metal:${slug}`) })),
 
-  // Wedding
+  // Wedding. wedding-rings is the whole range (the top-level Wedding link); wedding-bands is the
+  // bands alone, without the anniversary and eternity rings. Both manual: split-wedding-collections.mjs.
+  { handle: 'wedding-rings', title: 'Wedding Rings' },
   { handle: 'wedding-bands', title: 'Wedding Bands' },
   { handle: 'anniversary-rings', title: 'Anniversary Rings', rule: tag('style:anniversary') },
   { handle: 'eternity-rings', title: 'Eternity Rings', rule: tag('style:eternity') },
@@ -304,13 +306,14 @@ export const menu = {
     },
     {
       title: 'Wedding',
-      collection: 'wedding-bands',
+      collection: 'wedding-rings',
       items: [
         {
           title: "Women's",
-          collection: 'wedding-bands',
+          collection: 'wedding-rings',
           items: [
-            { title: 'All Wedding Bands', collection: 'wedding-bands' },
+            { title: 'All Wedding Rings', collection: 'wedding-rings' },
+            { title: 'Wedding Bands', collection: 'wedding-bands' },
             { title: 'Anniversary', collection: 'anniversary-rings' },
             { title: 'Eternity', collection: 'eternity-rings' },
             { title: 'Curved', collection: 'curved-wedding-bands' },
@@ -318,7 +321,7 @@ export const menu = {
             { title: 'Bridal Sets', collection: 'bridal-sets' },
           ],
         },
-        { title: 'Shop by Metal', collection: 'wedding-bands', items: metalItems('/collections/wedding-bands') },
+        { title: 'Shop by Metal', collection: 'wedding-rings', items: metalItems('/collections/wedding-rings') },
       ],
     },
     {

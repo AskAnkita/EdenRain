@@ -39,6 +39,14 @@
 {%- liquid
   assign icon_prefix = prefix | default: 'menu-drawer-desktop__link-icon'
 
+  comment
+    Wedding's first style was labelled "Wedding" and is "Wedding Bands" now (2026-12-01), so it
+    can be told apart from the top-level Wedding link. It keeps the pair-of-bands drawing.
+  endcomment
+  if icons == 'band-styles' and key == 'wedding-bands'
+    assign key = 'wedding'
+  endif
+
   assign styles_with_images = 'solitaire,side-stone,halo,hidden-halo,three-stone,bridal-sets,vintage,nature-inspired,toi-et-moi,promise' | split: ','
   assign band_styles_with_images = 'wedding,anniversary,eternity,plain-metal' | split: ','
   assign shapes_with_images = 'round,oval,cushion,emerald,pear,princess,radiant,marquise,asscher,heart' | split: ','

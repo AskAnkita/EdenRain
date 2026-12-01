@@ -149,10 +149,12 @@ export const style = [
   rule('three-stone', [/\bthree[\s-]stone\b/, /\btrilogy\b/], { from: 'all' }),
   rule('cluster', [/\bclusters?\b/], { from: 'all' }),
   rule('twist', [/\btwists?\b/, /\btwisted\b/], { from: 'all' }),
-  rule('eternity', [/\beternity\b/], { from: 'all' }),
+  // A half eternity is an anniversary band, not an eternity one: Eternity is stones all the way
+  // round, Anniversary is stones across the top (client, 2026-12-01; fix-band-styles.mjs).
+  rule('eternity', [/\beternity\b/], { from: 'all', not: [/\bhalf[\s-]eternity\b/] }),
   rule('curved', [/\bcurved\b/, /\bv[\s-]shaped\b/], { from: 'all' }),
   rule('stackable', [/\bstackable\b/, /\bstacking\b/], { from: 'all' }),
-  rule('anniversary', [/\banniversary\b/], { from: 'all' }),
+  rule('anniversary', [/\banniversary\b/, /\bhalf[\s-]eternity\b/], { from: 'all' }),
   rule('infinity', [/\binfinity\b/], { from: 'all' }),
   rule('signet', [/\bsignet\b/], { from: 'all' }),
   rule('pave', [/\bpav[eé]\b/], { from: 'all' }),
