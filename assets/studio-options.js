@@ -68,10 +68,8 @@ if (!customElements.get('studio-options')) {
         this.handler = this.receive.bind(this);
         window.addEventListener('message', this.handler);
 
-        this.rows.forEach((row) => {
-          const head = row.querySelector('.eso-row__head');
-          if (head) head.addEventListener('click', () => this.toggle(row));
-        });
+        this.list = this.querySelector('.eso-rows');
+        this.rows.forEach((row) => this.arm(row));
 
         if (this.classList.contains('er-studio-options--steps')) this.setupSteps();
 
@@ -258,13 +256,150 @@ if (!customElements.get('studio-options')) {
       // Every axis is re-read after any change: choosing an oval can retire the
       // carats that only exist for a round, and the builder is the only thing
       // that knows which. Cheap enough - a handful of postMessage calls.
+      // EVERY ROW COMES FROM IJEWEL.
+      //
+      // getAxes answers with the whole builder in one call: each axis's key,
+      // the label iJewel shows for it, and its options with icons and states.
+      // The rows are made from that and nothing else - which axes there are,
+      // their order, their names and their choices. An axis added in iJewel
+      // (Metal Karat) gets a row here with no theme change, and an axis renamed
+      // there is renamed here. A row block in the theme editor that names the
+      // same axis key lends its question and its tile style, nothing more; a
+      // block whose axis the builder no longer has is simply not shown.
+      //
+      // A build that does not answer getAxes falls back to asking each block's
+      // axis for its options, which is how this worked before.
       refresh() {
-        this.rows.forEach((row) => {
-          this.load(row, row.dataset.axis, '.eso-choices');
-          if (row.dataset.subAxis) this.load(row, row.dataset.subAxis, '.eso-sublist');
-        });
+        this.call('getAxes')
+          .then((axes) => {
+            if (!Array.isArray(axes) || !axes.length) throw new Error('no axes');
+            this.build(axes);
+          })
+          .catch(() => {
+            this.rows.forEach((row) => {
+              this.load(row, row.dataset.axis, '.eso-choices');
+              if (row.dataset.subAxis) this.load(row, row.dataset.subAxis, '.eso-sublist');
+            });
+          });
         this.call('getState').then((state) => this.state(state)).catch(noop);
         this.call('getPrice').then((price) => this.price(price)).catch(noop);
+      }
+
+      build(axes) {
+        const subAxes = new Set(this.rows.map((row) => row.dataset.subAxis).filter(Boolean));
+        const byKey = {};
+        axes.forEach((axis) => {
+          if (axis && axis.key) byKey[axis.key] = axis;
+        });
+        const shapeAxis = byKey.shape;
+        const shapeOn = shapeAxis && Array.isArray(shapeAxis.options)
+          ? shapeAxis.options.find((o) => o && o.state === 'selected')
+          : null;
+
+        const order = [];
+        this.arrange(axes).forEach((axis) => {
+          if (!axis || !axis.key || axis.active === false || subAxes.has(axis.key)) return;
+          let row = this.rows.find((r) => r.dataset.axis === axis.key);
+          if (!row) row = this.makeRow(axis.key);
+          const label = row.querySelector('.eso-row__label');
+          if (label && axis.label) label.textContent = axis.label;
+          this.fill(row, axis.key, '.eso-choices', axis.options, axis.key === 'carat' && shapeOn ? shapeOn.icon : '');
+          const sub = row.dataset.subAxis && byKey[row.dataset.subAxis];
+          if (sub) this.fill(row, sub.key, '.eso-sublist', sub.options, '');
+          order.push(row);
+        });
+
+        // Rows for axes iJewel does not have are left out, not left empty.
+        this.rows.forEach((row) => {
+          if (order.indexOf(row) === -1) {
+            row.setAttribute('data-empty', '');
+            row.hidden = true;
+          } else {
+            row.hidden = false;
+          }
+        });
+        if (this.list) order.forEach((row) => this.list.appendChild(row));
+        this.rows = order.concat(this.rows.filter((row) => order.indexOf(row) === -1));
+        if (this.stepped) this.drawSteps();
+      }
+
+      // iJewel's own order, with one change: a part's metal follows the part
+      // it is the metal of, and the gold karat follows the last metal -
+      // Head, Head Metal, Shank, Shank Metal, Metal Karat. The pairing is read
+      // off the keys (headMetal belongs to head, shankMatel to shank - iJewel
+      // keys follow whatever is typed there, typo or not), so a new part with
+      // its own metal pairs up the same way.
+      arrange(axes) {
+        const list = axes.filter((axis) => axis && axis.key);
+        const metalOf = (key) => {
+          const m = String(key).match(/^(.+?)(?:Metal|Matel)$/i);
+          return m ? m[1].toLowerCase() : '';
+        };
+        const isKarat = (key) => /karat|carat.?gold/i.test(key) && String(key).toLowerCase() !== 'carat';
+        const bases = new Set(list.map((axis) => axis.key.toLowerCase()));
+        const paired = list.filter((axis) => bases.has(metalOf(axis.key)));
+        const karats = list.filter((axis) => isKarat(axis.key));
+        const out = [];
+        list.forEach((axis) => {
+          if (paired.indexOf(axis) > -1 || karats.indexOf(axis) > -1) return;
+          out.push(axis);
+          paired.filter((m) => metalOf(m.key) === axis.key.toLowerCase()).forEach((m) => out.push(m));
+        });
+        // Karat after the last metal of any kind, or at the end.
+        let at = -1;
+        out.forEach((axis, i) => {
+          if (/(?:metal|matel)$/i.test(axis.key)) at = i;
+        });
+        out.splice(at > -1 ? at + 1 : out.length, 0, ...karats);
+        return out;
+      }
+
+      fill(row, axis, selector, options, shapeIcon) {
+        const host = row.querySelector(selector);
+        if (!host) return;
+        const all = Array.isArray(options) ? options.filter(Boolean).map((o) => Object.assign({}, o)) : [];
+        const list = all.filter(
+          (option) =>
+            option.state !== 'hidden' &&
+            !this.dropped(option) &&
+            (this.showUnavailable || !unpickable(option))
+        );
+        if (shapeIcon) this.weigh(list, shapeIcon);
+        this.paint(row, host, axis, list);
+        if (selector === '.eso-choices') {
+          // Whether a row is a metal is read off its choices - a colour coin or
+          // a karat - never off the axis key, which iJewel spells as typed
+          // ("shankMatel").
+          row.toggleAttribute('data-metal', !!host.querySelector('.eso-pick--metal, .eso-pick--karat'));
+          this.mark(row, list);
+        }
+      }
+
+      // A row for an axis no block names, built in the same markup the
+      // section prints, so it looks and behaves like the others.
+      makeRow(key) {
+        const row = document.createElement('div');
+        row.className = 'eso-row';
+        row.dataset.axis = key;
+        row.dataset.style = 'tiles';
+        row.setAttribute('data-chosen', 'false');
+        row.innerHTML =
+          '<button class="eso-row__head" type="button" aria-expanded="false">' +
+          '<span class="eso-row__label"></span>' +
+          '<svg class="eso-row__tick" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8.5 6 12.5 14 3.5" fill="none" stroke="currentColor" stroke-width="2"></path></svg>' +
+          '<span class="eso-row__value"></span>' +
+          '<span class="eso-row__chev" aria-hidden="true"></span>' +
+          '</button>' +
+          '<div class="eso-row__panel"><div class="eso-choices"></div></div>';
+        if (this.list) this.list.appendChild(row);
+        this.rows.push(row);
+        this.arm(row);
+        return row;
+      }
+
+      arm(row) {
+        const head = row.querySelector('.eso-row__head');
+        if (head) head.addEventListener('click', () => this.toggle(row));
       }
 
       load(row, axis, selector) {
@@ -364,9 +499,22 @@ if (!customElements.get('studio-options')) {
           // a studio, which read as photographs of a room, not as gold.
           // A choice with no material to show (a carat weight) is its name in a
           // box, not an empty swatch over its name.
-          const plain = style === 'tiles' && !option.stone && !option.icon && !this.colour(option);
+          // A gold karat (10 Karat, 14K) is drawn as a ring with its figure
+          // inside - 14K - the way the metal colours are coins, so the two
+          // metal rows read as one family. Its full name sits underneath.
+          const karat = style === 'tiles' && !option.stone && !option.icon && !this.colour(option)
+            ? String(option.label || option.key || '').match(/^\s*(\d{1,2})\s*(?:k\b|kt\b|karat|carat gold)/i)
+            : null;
+          if (karat) {
+            button.classList.add('eso-pick--karat');
+            const coin = document.createElement('span');
+            coin.className = 'eso-pick__swatch';
+            coin.textContent = karat[1] + 'K';
+            button.appendChild(coin);
+          }
+          const plain = !karat && style === 'tiles' && !option.stone && !option.icon && !this.colour(option);
           if (plain) button.classList.add('eso-pick--text');
-          if ((style === 'tiles' && !plain) || style === 'grid') {
+          if ((style === 'tiles' && !plain && !karat) || style === 'grid') {
             const swatch = document.createElement('span');
             swatch.className = 'eso-pick__swatch';
             const colour = style === 'tiles' ? this.colour(option) : '';
@@ -391,6 +539,7 @@ if (!customElements.get('studio-options')) {
               swatch.style.background = colour;
             }
             if (colour && !option.icon) button.style.setProperty('--eso-tile-fill', colour);
+            if (colour) button.classList.add('eso-pick--metal');
             button.appendChild(swatch);
           }
 
@@ -538,6 +687,7 @@ if (!customElements.get('studio-options')) {
 }
 
 function noop() {}
+
 
 // The two states the builder answers with for an option it cannot put on the
 // ring as things stand: `blocked` is ruled out by the rest of the design,

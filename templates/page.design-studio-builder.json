@@ -12,7 +12,7 @@
     "studio": {
       "type": "ijewel-studio",
       "settings": {
-        "embed_url": "https://ijewel3d.com/drive/files/COlDZlgWRV626zRNLFxU4g/view",
+        "embed_url": "https://ijewel3d.com/drive/files/Ub0nTEIPRnuXnkCeLbBBfg/view",
         "guided_mobile": false,
         "embed_title": "Build your ring - Este Lalonde Collection",
         "lazy_load": true,
@@ -203,6 +203,16 @@
             "sub_axis": "none"
           }
         },
+        "row-karat": {
+          "type": "row",
+          "settings": {
+            "label": "Metal Karat",
+            "question": "Which karat of gold?",
+            "axis": "metalKarat",
+            "style": "tiles",
+            "sub_axis": "none"
+          }
+        },
         "row-head-metal": {
           "type": "row",
           "settings": {
@@ -251,7 +261,8 @@
         "row-setting",
         "row-head-metal",
         "row-band",
-        "row-metal"
+        "row-metal",
+        "row-karat"
       ],
       "settings": {
         "show_unavailable": false,

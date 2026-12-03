@@ -434,15 +434,35 @@
 /* Metals come in three colours, each in 9K, 14K and 18K. Three to a line
    keeps every carat of a colour stacked in the same column instead of the
    nine tiles wrapping five and four. */
-.eso-row[data-axis$="Metal"] .eso-choices--tiles {
+.eso-row[data-metal] .eso-choices--tiles {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 /* A metal is shown as a round swatch - a coin of the metal - in both the band
    and the setting rows. The one exception to the theme's square corners; the
    chosen ring's outline follows the curve. */
-.eso-row[data-axis$="Metal"] .eso-pick__swatch {
+.eso-row[data-metal] .eso-pick__swatch,
+.eso-pick--metal .eso-pick__swatch,
+.eso-pick--karat .eso-pick__swatch {
   border-radius: 50%;
+}
+
+/* A karat is the same coin, empty: an outlined circle with its figure inside. */
+.eso-choices--tiles .eso-pick--karat .eso-pick__swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--eso-rule, var(--eso-line));
+  color: var(--eso-ink);
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.eso-choices--tiles .eso-pick--karat[aria-pressed="true"] .eso-pick__swatch {
+  box-shadow: inset 0 0 0 1px var(--eso-chosen-color, var(--eso-ink));
 }
 
 /* Flat colour reads as paint, so a soft light falls across it from the top
