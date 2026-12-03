@@ -138,6 +138,7 @@ const DEFAULT_FILES = [
   'band-style-plain-metal.png',
   'band-style-wedding.png',
   'ring-style-bridal-sets.png',
+  'ring-style-cocktail.png',
   'ring-style-halo.png',
   'ring-style-hidden-halo.png',
   'ring-style-nature-inspired.png',
