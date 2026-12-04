@@ -3975,5 +3975,15 @@
         "label": "Sterling silver"
       }
     ]
+  },
+  {
+    "name": "Ring Finder",
+    "settings": [
+      { "type": "paragraph", "content": "The quiz itself is the Ring finder section on \/pages\/ring-finder. These settings are for the line that offers it on an empty category page and when filters find nothing." },
+      { "type": "checkbox", "id": "ring_finder_prompt", "label": "Offer the Ring Finder on empty ring pages", "default": true },
+      { "type": "url", "id": "ring_finder_link", "label": "Ring Finder page", "info": "Left empty it opens \/pages\/ring-finder." },
+      { "type": "text", "id": "ring_finder_prompt_text", "label": "Line", "default": "Not finding the one? Answer four quick questions and we will show you the rings that fit." },
+      { "type": "text", "id": "ring_finder_prompt_label", "label": "Link label", "default": "Try the Ring Finder" }
+    ]
   }
 ]

@@ -9,6 +9,10 @@
  */
 {
   "sections": {
+    "ring_finder_banner": {
+      "type": "ring-finder-banner", "disabled": true,
+      "settings": { "button_link": "/pages/ring-finder", "padding_top": 40, "padding_bottom": 40, "padding_top_mobile": 32, "padding_bottom_mobile": 32 }
+    },
     "banner": {
       "type": "main-collection-banner",
       "blocks": {
@@ -2475,7 +2479,7 @@
     "banner",
     "breadcrumb_ztwnCj",
     "section_zQ9rxr",
-    "section_xyhtgf",
+    "section_xyhtgf", "ring_finder_banner",
     "product-grid",
     "recently_viewed_products_PjBQye",
     "section_MwTpBq"

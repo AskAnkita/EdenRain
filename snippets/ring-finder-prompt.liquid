@@ -1,0 +1,58 @@
+{%- doc -%}
+  One line offering the Ring Finder where a ring page has come up empty: a filter that matched
+  nothing, a ring collection with nothing in it, or a /collections/ URL with no collection
+  behind it ('empty-category'). The copy and the link are theme settings (Theme settings >
+  Ring Finder), so every empty page says the same thing.
+
+  @param {string} [handle] - the collection's handle. A handle that is not a ring one (earrings
+    included) prints nothing; with no handle at all the line is printed, which is the 404 case,
+    where Liquid cannot see the handle.
+{%- enddoc -%}
+
+{%- liquid
+  assign show_prompt = true
+  if settings.ring_finder_prompt == false
+    assign show_prompt = false
+  endif
+
+  if handle != blank
+    assign ring_page = false
+    assign ring_words = 'ring,solitaire,halo,side-stone,three-stone,bridal' | split: ','
+    for word in ring_words
+      if handle contains word
+        assign ring_page = true
+      endif
+    endfor
+    if handle contains 'earring'
+      assign ring_page = false
+    endif
+    unless ring_page
+      assign show_prompt = false
+    endunless
+  endif
+
+  assign finder_url = settings.ring_finder_link | default: '/pages/ring-finder'
+  assign finder_text = settings.ring_finder_prompt_text | default: 'Not finding the one? Answer four quick questions and we will show you the rings that fit.'
+  assign finder_label = settings.ring_finder_prompt_label | default: 'Try the Ring Finder'
+-%}
+
+{%- if show_prompt -%}
+  <p class="ring-finder-prompt">
+    <span class="ring-finder-prompt__text">{{ finder_text | escape }}</span>
+    <a class="eden-link" href="{{ finder_url }}">{{ finder_label | escape }}</a>
+  </p>
+  <style>
+    .ring-finder-prompt {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.6rem 1.6rem;
+      margin: 2.4rem auto 0;
+      max-width: 60rem;
+      font-size: 1.5rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+  </style>
+{%- endif -%}

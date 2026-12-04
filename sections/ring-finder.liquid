@@ -1,0 +1,446 @@
+{% comment %}
+  Ring Finder - four questions (shape, setting, metal, budget), then the rings that match.
+
+  Lives on /pages/ring-finder (templates/page.ring-finder.json). The homepage banner, the
+  Engagement collection banner, the Engagement menu's Guides column and the empty category
+  page all link here ('ring-finder-banner', 'ring-finder-prompt', 'menu-static-items').
+
+  The questions are drawn here in Liquid; assets/ring-finder.js (a custom element, so it
+  survives a theme-dev hot reload) walks through them and draws the results.
+
+  The rings come from the collection picked below, written once into a JSON block as one row
+  per product, shape and metal colour: the lowest price and the photo of that combination.
+  Karats collapse into the colour, so "10k White Gold" and "18k White Gold" are one row priced
+  at the cheaper of the two. Variants run in option order, so the first variant of a shape and
+  colour is its lightest karat and smallest size, which is the price the row keeps.
+
+  Shape and setting are read in the browser, not here, because the catalogue says them in
+  three places: a merged product's Shape option, the shape:/style: tags, and the title. The
+  script reads all three (see `shapesOf` and `stylesOf` in assets/ring-finder.js).
+
+  Answers go into the address (?shape=oval&style=halo&metal=yellow&budget=1&show=results), so a result can
+  be shared and a banner can open the quiz with an answer already picked. A link that names an
+  answer only pre-selects it; the shopper still sees every question.
+
+  Looks: assets/ring-finder.css. Buttons: assets/eden-actions.css, which owns their hover.
+{% endcomment %}
+
+{{ 'ring-finder.css' | asset_url | stylesheet_tag }}
+{{ 'eden-actions.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ring-finder.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign s = section.settings
+  assign transparent = 'rgba(0,0,0,0)'
+  assign rf_collection = s.collection | default: collections['engagement-rings']
+
+  assign heading_size = s.heading_size | plus: 0
+  assign heading_size_mobile = s.heading_size_mobile | plus: 0
+  assign question_size = s.question_size | plus: 0
+  assign question_size_mobile = s.question_size_mobile | plus: 0
+  assign text_size = s.text_size | plus: 0
+  assign option_size = s.option_size | plus: 0
+  assign icon_size = s.icon_size | plus: 0
+  assign content_width = s.content_width | plus: 0
+
+  assign shapes = 'round,oval,cushion,emerald,pear,princess,radiant,marquise,asscher,heart' | split: ','
+
+  comment
+    The settings and the icon each draws. Bridal sets uses the drawing the menu already gives it.
+  endcomment
+  assign styles = 'solitaire:Solitaire:solitaire,halo:Halo:halo,three-stone:Three stone:three-stone,side-stone:Side stone & pavé:side-stone,bridal-set:Bridal set:bridal-sets' | split: ','
+  assign metals = 'yellow:Yellow gold,white:White gold,rose:Rose gold,silver:Sterling silver' | split: ','
+
+  comment
+    The budget bands. "1000, 1500, 2500" is four bands: under the first, between each pair, and
+    the last one and over. Amounts are whole pounds in the setting and pence in the script.
+  endcomment
+  assign budget_steps = s.budget_steps | default: '1000, 1500, 2500' | remove: ' ' | remove: '£' | split: ','
+-%}
+
+{%- capture section_styles -%}
+  {%- if s.background != blank and s.background != transparent -%}--erf-bg: {{ s.background }};{%- endif -%}
+  {%- if s.card_background != blank and s.card_background != transparent -%}--erf-card-bg: {{ s.card_background }};{%- endif -%}
+  {%- if s.card_border != blank and s.card_border != transparent -%}--erf-card-rule: {{ s.card_border }};{%- endif -%}
+  {%- if s.accent != blank and s.accent != transparent -%}--erf-accent: {{ s.accent }};{%- endif -%}
+  {%- if s.heading_color != blank and s.heading_color != transparent -%}--erf-heading: {{ s.heading_color }};{%- endif -%}
+  {%- if s.text_color != blank and s.text_color != transparent -%}--erf-text: {{ s.text_color }};{%- endif -%}
+  {%- if s.icon_color != blank and s.icon_color != transparent -%}--erf-icon: {{ s.icon_color }};{%- endif -%}
+  {%- if s.consult_background != blank and s.consult_background != transparent -%}--erf-consult-bg: {{ s.consult_background }};{%- endif -%}
+  {%- if s.button_background != blank and s.button_background != transparent -%}--eden-action-ink: {{ s.button_background }};{%- endif -%}
+  {%- if s.button_text_color != blank and s.button_text_color != transparent -%}--eden-action-on-ink: {{ s.button_text_color }};{%- endif -%}
+  {%- if heading_size > 0 -%}--erf-heading-size: {{ heading_size }}px;{%- endif -%}
+  {%- if heading_size_mobile > 0 -%}--erf-heading-size-mobile: {{ heading_size_mobile }}px;{%- endif -%}
+  {%- if question_size > 0 -%}--erf-question-size: {{ question_size }}px;{%- endif -%}
+  {%- if question_size_mobile > 0 -%}--erf-question-size-mobile: {{ question_size_mobile }}px;{%- endif -%}
+  {%- if text_size > 0 -%}--erf-text-size: {{ text_size }}px;{%- endif -%}
+  {%- if option_size > 0 -%}--erf-option-size: {{ option_size }}px;{%- endif -%}
+  {%- if icon_size > 0 -%}--erf-icon-size: {{ icon_size }}px;{%- endif -%}
+  {%- if content_width > 0 -%}--erf-max: {{ content_width }}px;{%- endif -%}
+  --erf-pad-top: {{ s.padding_top }}px;
+  --erf-pad-bottom: {{ s.padding_bottom }}px;
+  --erf-pad-top-mobile: {{ s.padding_top_mobile }}px;
+  --erf-pad-bottom-mobile: {{ s.padding_bottom_mobile }}px;
+{%- endcapture -%}
+
+<ring-finder
+  class="erf"
+  style="{{ section_styles | strip_newlines | strip }}"
+  data-currency="{{ cart.currency.iso_code | default: shop.currency }}"
+  data-collection-url="{{ rf_collection.url }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="erf-shell">
+    {%- comment -%} Intro {%- endcomment -%}
+    <div class="erf-screen erf-intro" data-screen="intro">
+      <div class="erf-intro__copy">
+        {%- if s.eyebrow != blank -%}
+          <p class="erf-eyebrow">{{ s.eyebrow | escape }}</p>
+        {%- endif -%}
+        <h1 class="erf-heading">{{ s.heading | escape }}</h1>
+        {%- if s.intro_text != blank -%}
+          <div class="erf-text">{{ s.intro_text }}</div>
+        {%- endif -%}
+        <div class="erf-actions">
+          <button type="button" class="eden-action eden-action--solid" data-start>
+            {{- s.start_label | default: 'Start' | escape -}}
+          </button>
+          {%- if s.browse_label != blank -%}
+            <a class="eden-link" href="{{ s.browse_link | default: rf_collection.url }}">{{ s.browse_label | escape }}</a>
+          {%- endif -%}
+        </div>
+        <ol class="erf-intro__steps" aria-label="The questions">
+          <li>{{ s.shape_title | escape }}</li>
+          <li>{{ s.style_title | escape }}</li>
+          <li>{{ s.metal_title | escape }}</li>
+          <li>{{ s.budget_title | escape }}</li>
+        </ol>
+      </div>
+      {%- if s.intro_image != blank or s.intro_asset != blank -%}
+        <div class="erf-intro__media">
+          {%- render 'homepage-journey-image',
+            image: s.intro_image,
+            asset: s.intro_asset,
+            alt: s.intro_alt,
+            class: 'erf-intro__img',
+            sizes: '(min-width: 990px) 45vw, 100vw',
+            width: 1200,
+            height: 1200
+          -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} The four questions. Progress is drawn once, above them. {%- endcomment -%}
+    <div class="erf-quiz" data-quiz hidden>
+      <div class="erf-progress">
+        <button type="button" class="erf-back" data-back>
+          <span aria-hidden="true">←</span> {{ s.back_label | default: 'Back' | escape }}
+        </button>
+        <p class="erf-progress__count" aria-live="polite">
+          <span data-step-number>1</span> / 4
+        </p>
+      </div>
+      <div class="erf-progress__bar" aria-hidden="true"><span data-progress-fill></span></div>
+
+      <fieldset class="erf-screen erf-step" data-screen="shape" data-key="shape" hidden>
+        <legend class="erf-question" tabindex="-1">{{ s.shape_title | escape }}</legend>
+        {%- if s.shape_text != blank -%}<p class="erf-hint">{{ s.shape_text | escape }}</p>{%- endif -%}
+        <div class="erf-options erf-options--shapes">
+          {%- for shape in shapes -%}
+            <button type="button" class="erf-option" data-value="{{ shape }}" aria-pressed="false">
+              <span class="erf-option__icon">{%- render 'icon-diamond-shape', shape: shape -%}</span>
+              <span class="erf-option__label">{{ shape | capitalize }}</span>
+            </button>
+          {%- endfor -%}
+        </div>
+        <button type="button" class="erf-skip" data-value="">{{ s.skip_label | default: 'Not sure yet' | escape }}</button>
+      </fieldset>
+
+      <fieldset class="erf-screen erf-step" data-screen="style" data-key="style" hidden>
+        <legend class="erf-question" tabindex="-1">{{ s.style_title | escape }}</legend>
+        {%- if s.style_text != blank -%}<p class="erf-hint">{{ s.style_text | escape }}</p>{%- endif -%}
+        <div class="erf-options erf-options--styles">
+          {%- for entry in styles -%}
+            {%- assign parts = entry | split: ':' -%}
+            <button type="button" class="erf-option" data-value="{{ parts[0] }}" aria-pressed="false">
+              <span class="erf-option__icon">{%- render 'icon-ring-style', style: parts[2] -%}</span>
+              <span class="erf-option__label">{{ parts[1] }}</span>
+            </button>
+          {%- endfor -%}
+        </div>
+        <button type="button" class="erf-skip" data-value="">{{ s.skip_label | default: 'Not sure yet' | escape }}</button>
+      </fieldset>
+
+      <fieldset class="erf-screen erf-step" data-screen="metal" data-key="metal" hidden>
+        <legend class="erf-question" tabindex="-1">{{ s.metal_title | escape }}</legend>
+        {%- if s.metal_text != blank -%}<p class="erf-hint">{{ s.metal_text | escape }}</p>{%- endif -%}
+        <div class="erf-options erf-options--metals">
+          {%- for entry in metals -%}
+            {%- assign parts = entry | split: ':' -%}
+            <button type="button" class="erf-option" data-value="{{ parts[0] }}" aria-pressed="false">
+              <span class="erf-option__metal erf-option__metal--{{ parts[0] }}" aria-hidden="true"></span>
+              <span class="erf-option__label">{{ parts[1] }}</span>
+            </button>
+          {%- endfor -%}
+        </div>
+        <button type="button" class="erf-skip" data-value="">{{ s.skip_label | default: 'Not sure yet' | escape }}</button>
+      </fieldset>
+
+      <fieldset class="erf-screen erf-step" data-screen="budget" data-key="budget" hidden>
+        <legend class="erf-question" tabindex="-1">{{ s.budget_title | escape }}</legend>
+        {%- if s.budget_text != blank -%}<p class="erf-hint">{{ s.budget_text | escape }}</p>{%- endif -%}
+        <div class="erf-options erf-options--budgets">
+          {%- liquid
+            assign band_low = 0
+            assign band_count = budget_steps.size | plus: 1
+          -%}
+          {%- for i in (1..band_count) -%}
+            {%- liquid
+              assign index = forloop.index0
+              assign band_high = ''
+              if index < budget_steps.size
+                assign band_high = budget_steps[index] | plus: 0 | times: 100
+              endif
+            -%}
+            <button
+              type="button"
+              class="erf-option erf-option--text"
+              data-value="{{ index | plus: 1 }}"
+              data-min="{{ band_low }}"
+              data-max="{{ band_high }}"
+              aria-pressed="false"
+            >
+              <span class="erf-option__label">
+                {%- if index == 0 -%}
+                  Under {{ band_high | money_without_trailing_zeros }}
+                {%- elsif band_high == '' -%}
+                  {{ band_low | money_without_trailing_zeros }} and over
+                {%- else -%}
+                  {{ band_low | money_without_trailing_zeros }} – {{ band_high | money_without_trailing_zeros }}
+                {%- endif -%}
+              </span>
+            </button>
+            {%- assign band_low = band_high -%}
+          {%- endfor -%}
+        </div>
+        <button type="button" class="erf-skip" data-value="">{{ s.budget_skip_label | default: 'No set budget' | escape }}</button>
+      </fieldset>
+    </div>
+
+    {%- comment -%} Results, drawn by the script from the template below. {%- endcomment -%}
+    <div class="erf-screen erf-results" data-screen="results" hidden>
+      <div class="erf-results__head">
+        <h2 class="erf-question" tabindex="-1">{{ s.results_title | escape }}</h2>
+        <p class="erf-hint" data-results-count
+          data-one="{{ s.results_one | default: '1 ring matches your answers.' | escape }}"
+          data-many="{{ s.results_many | default: '[count] rings match your answers.' | escape }}"
+          data-relaxed="{{ s.relaxed_text | escape }}"
+        ></p>
+        <ul class="erf-chips" data-chips aria-label="{{ s.chips_label | default: 'Your answers' | escape }}"></ul>
+      </div>
+
+      <ul class="erf-grid" data-grid></ul>
+
+      <div class="erf-results__actions">
+        <button type="button" class="eden-action eden-action--outline" data-restart>{{ s.restart_label | default: 'Start again' | escape }}</button>
+        <a class="eden-link" href="{{ rf_collection.url }}">{{ s.all_label | default: 'See every engagement ring' | escape }}</a>
+      </div>
+
+      {%- if s.consult_heading != blank or s.consult_button_label != blank -%}
+        <div class="erf-consult">
+          <div>
+            {%- if s.consult_heading != blank -%}<h3 class="erf-consult__heading">{{ s.consult_heading | escape }}</h3>{%- endif -%}
+            {%- if s.consult_text != blank -%}<div class="erf-text">{{ s.consult_text }}</div>{%- endif -%}
+          </div>
+          {%- if s.consult_button_label != blank -%}
+            <a class="eden-action eden-action--solid" href="{{ s.consult_button_link | default: '/pages/book-a-consultation' }}">{{ s.consult_button_label | escape }}</a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <template data-card>
+    <li class="erf-card">
+      <a class="erf-card__link" href="">
+        <span class="erf-card__media"><img src="" alt="" loading="lazy" width="640" height="640"></span>
+        <span class="erf-card__title"></span>
+        <span class="erf-card__price"></span>
+        <span class="erf-card__cta">{{ s.view_label | default: 'View ring' | escape }} <span aria-hidden="true">→</span></span>
+      </a>
+    </li>
+  </template>
+
+  {%- comment -%}
+    Labels the script prints in the answer chips and on the cards. Kept here so the words match
+    the buttons above.
+  {%- endcomment -%}
+  <script type="application/json" data-labels>
+    {
+      "style": {
+        {%- for entry in styles -%}{%- assign parts = entry | split: ':' -%}{{ parts[0] | json }}: {{ parts[1] | json }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}
+      },
+      "metal": {
+        {%- for entry in metals -%}{%- assign parts = entry | split: ':' -%}{{ parts[0] | json }}: {{ parts[1] | json }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}
+      },
+      "from": {{ s.price_prefix | default: 'From' | json }},
+      "in": {{ s.metal_prefix | default: 'in' | json }}
+    }
+  </script>
+
+  <script type="application/json" data-rings>
+    [
+    {%- paginate rf_collection.products by 250 -%}
+      {%- for product in rf_collection.products -%}
+        {%- liquid
+          assign shape_index = -1
+          for option in product.options_with_values
+            assign option_name = option.name | downcase
+            if option_name contains 'shape'
+              assign shape_index = forloop.index0
+            endif
+          endfor
+
+          assign seen = '|'
+          assign row_count = 0
+          assign tags = product.tags | join: '|' | downcase | split: '|'
+        -%}
+        {
+          "t": {{ product.title | json }},
+          "u": {{ product.url | json }},
+          "g": [
+            {%- assign printed_tag = false -%}
+            {%- for tag in tags -%}
+              {%- if tag contains 'shape:' or tag contains 'style:' -%}
+                {%- if printed_tag -%},{%- endif -%}{{ tag | json }}{%- assign printed_tag = true -%}
+              {%- endif -%}
+            {%- endfor -%}
+          ],
+          "r": [
+            {%- for variant in product.variants -%}
+              {%- liquid
+                assign shape = ''
+                if shape_index >= 0
+                  assign shape = variant.options[shape_index] | handle
+                endif
+
+                assign metal = ''
+                for value in variant.options
+                  assign v = value | downcase
+                  if v contains 'yellow'
+                    assign metal = 'yellow'
+                  elsif v contains 'rose'
+                    assign metal = 'rose'
+                  elsif v contains 'white'
+                    assign metal = 'white'
+                  elsif v contains 'silver' or v contains 'platinum'
+                    assign metal = 'silver'
+                  endif
+                endfor
+
+                assign key = shape | append: ':' | append: metal | append: '|'
+                assign probe = '|' | append: key
+              -%}
+              {%- unless seen contains probe -%}
+                {%- liquid
+                  assign seen = seen | append: key
+                  assign photo = variant.featured_image | default: product.featured_image
+                -%}
+                {%- if row_count > 0 -%},{%- endif -%}
+                [{{ shape | json }},{{ metal | json }},{{ variant.price }},{% if photo %}{{ photo | image_url: width: 640 | json }}{% else %}""{% endif %},{{ variant.id }}]
+                {%- assign row_count = row_count | plus: 1 -%}
+              {%- endunless -%}
+            {%- endfor -%}
+          ]
+        }{%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    {%- endpaginate -%}
+    ]
+  </script>
+</ring-finder>
+
+{% schema %}
+{
+  "name": "Ring finder",
+  "tag": "section",
+  "class": "section-ring-finder",
+  "settings": [
+    { "type": "header", "content": "Rings" },
+    { "type": "collection", "id": "collection", "label": "Rings to choose from", "info": "Left empty the quiz uses Engagement Rings." },
+    { "type": "text", "id": "budget_steps", "label": "Budget bands (£)", "default": "1000, 1500, 2500", "info": "Where one band ends and the next starts. 1000, 1500, 2500 gives: under £1,000, £1,000-£1,500, £1,500-£2,500, £2,500 and over." },
+
+    { "type": "header", "content": "Start screen" },
+    { "type": "text", "id": "eyebrow", "label": "Small line above the heading", "default": "Ring Finder" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Find your ring in 60 seconds" },
+    { "type": "richtext", "id": "intro_text", "label": "Text", "default": "<p>Four quick questions about the shape, setting, metal and budget you have in mind, and we will show you the rings that fit.</p>" },
+    { "type": "text", "id": "start_label", "label": "Start button", "default": "Start" },
+    { "type": "text", "id": "browse_label", "label": "Second link label", "default": "Browse every ring instead" },
+    { "type": "url", "id": "browse_link", "label": "Second link", "info": "Left empty it opens the collection above." },
+    { "type": "image_picker", "id": "intro_image", "label": "Picture" },
+    { "type": "text", "id": "intro_asset", "label": "Or a file name in Content > Files" },
+    { "type": "text", "id": "intro_alt", "label": "Picture alt text", "default": "An engagement ring on a hand" },
+
+    { "type": "header", "content": "Questions" },
+    { "type": "text", "id": "shape_title", "label": "Question 1", "default": "Which diamond shape do you love?" },
+    { "type": "text", "id": "shape_text", "label": "Question 1 hint", "default": "The shape is the first thing anyone notices." },
+    { "type": "text", "id": "style_title", "label": "Question 2", "default": "Which setting suits her?" },
+    { "type": "text", "id": "style_text", "label": "Question 2 hint", "default": "How the stones sit around the centre diamond." },
+    { "type": "text", "id": "metal_title", "label": "Question 3", "default": "Which metal?" },
+    { "type": "text", "id": "metal_text", "label": "Question 3 hint", "default": "Every ring is made in all four." },
+    { "type": "text", "id": "budget_title", "label": "Question 4", "default": "What is your budget?" },
+    { "type": "text", "id": "budget_text", "label": "Question 4 hint", "default": "Prices are for the lightest karat of the metal you picked." },
+    { "type": "text", "id": "skip_label", "label": "Skip button", "default": "Not sure yet" },
+    { "type": "text", "id": "budget_skip_label", "label": "Skip button on the budget question", "default": "No set budget" },
+    { "type": "text", "id": "back_label", "label": "Back button", "default": "Back" },
+
+    { "type": "header", "content": "Results" },
+    { "type": "text", "id": "results_title", "label": "Heading", "default": "Your matches" },
+    { "type": "text", "id": "results_one", "label": "One match", "default": "1 ring matches your answers." },
+    { "type": "text", "id": "results_many", "label": "Several matches", "default": "[count] rings match your answers.", "info": "[count] is replaced with the number." },
+    { "type": "text", "id": "relaxed_text", "label": "No exact match", "default": "Nothing matches every answer yet, so these are the closest rings to what you asked for." },
+    { "type": "text", "id": "chips_label", "label": "Answers list name (for screen readers)", "default": "Your answers" },
+    { "type": "text", "id": "price_prefix", "label": "Word before the price", "default": "From" },
+    { "type": "text", "id": "metal_prefix", "label": "Word before the metal", "default": "in" },
+    { "type": "text", "id": "view_label", "label": "Card link", "default": "View ring" },
+    { "type": "text", "id": "restart_label", "label": "Start again button", "default": "Start again" },
+    { "type": "text", "id": "all_label", "label": "Collection link", "default": "See every engagement ring" },
+
+    { "type": "header", "content": "Talk to a designer" },
+    { "type": "text", "id": "consult_heading", "label": "Heading", "default": "Rather talk it through?" },
+    { "type": "richtext", "id": "consult_text", "label": "Text", "default": "<p>Book a free consultation and one of our designers will help you choose, or make one just for you.</p>" },
+    { "type": "text", "id": "consult_button_label", "label": "Button label", "default": "Book a consultation" },
+    { "type": "url", "id": "consult_button_link", "label": "Button link", "info": "Left empty it opens \/pages\/book-a-consultation." },
+
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "background", "label": "Background", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "card_background", "label": "Answer card background", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "card_border", "label": "Answer card border", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "accent", "label": "Chosen answer and progress bar", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "heading_color", "label": "Headings", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "icon_color", "label": "Icons", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "consult_background", "label": "Talk to a designer panel", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "button_background", "label": "Button fill", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "button_text_color", "label": "Button text", "default": "rgba(0,0,0,0)" },
+
+    { "type": "header", "content": "Type" },
+    { "type": "paragraph", "content": "A size of 0 keeps the stylesheet's own value." },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size on mobile", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "question_size", "label": "Question size", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "question_size_mobile", "label": "Question size on mobile", "min": 0, "max": 48, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "text_size", "label": "Text size", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "option_size", "label": "Answer label size", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "icon_size", "label": "Answer icon size", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 0 },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "content_width", "label": "Maximum width", "min": 0, "max": 1800, "step": 20, "unit": "px", "default": 0, "info": "0 keeps the default of 1200px." },
+    { "type": "range", "id": "padding_top", "label": "Space above", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Space above on mobile", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Space below on mobile", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "presets": [{ "name": "Ring finder" }]
+}
+{% endschema %}

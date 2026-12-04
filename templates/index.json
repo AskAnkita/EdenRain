@@ -9,6 +9,10 @@
  */
 {
   "sections": {
+    "ring_finder_banner": {
+      "type": "ring-finder-banner", "disabled": true,
+      "settings": { "button_link": "/pages/ring-finder", "padding_top": 56, "padding_bottom": 48 }
+    },
     "17834970463ab381ed": {
       "type": "_blocks",
       "blocks": {
@@ -1959,7 +1963,7 @@
   "order": [
     "17834970463ab381ed",
     "service_marquee",
-    "category_tiles",
+    "category_tiles", "ring_finder_banner",
     "design_split",
     "favourites_carousel",
     "eden_quote",

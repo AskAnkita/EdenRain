@@ -1,0 +1,462 @@
+/*
+  Ring Finder - sections/ring-finder.liquid.
+
+  Every look is a custom property with its default written here; a setting left at "use the
+  default" writes nothing and this value stands. Square corners throughout, like the rest of
+  the theme. Buttons are assets/eden-actions.css and keep its hover.
+*/
+
+.erf {
+  --erf-bg: transparent;
+  --erf-card-bg: #ffffff;
+  --erf-card-rule: #e8e3dd;
+  --erf-accent: #171714;
+  --erf-heading: #171714;
+  --erf-text: #6b6862;
+  --erf-icon: #171714;
+  --erf-consult-bg: #f4f3ef;
+
+  --erf-heading-size: 52px;
+  --erf-heading-size-mobile: 34px;
+  --erf-question-size: 36px;
+  --erf-question-size-mobile: 26px;
+  --erf-text-size: 16px;
+  --erf-option-size: 14px;
+  --erf-icon-size: 44px;
+  --erf-max: 1200px;
+
+  display: block;
+  background: var(--erf-bg);
+  padding: var(--erf-pad-top-mobile) 2rem var(--erf-pad-bottom-mobile);
+  color: var(--erf-text);
+  font-family: var(--font-body--family);
+}
+
+.erf-shell {
+  max-width: var(--erf-max);
+  margin: 0 auto;
+}
+
+.erf [hidden] {
+  display: none !important;
+}
+
+.erf-screen:not([hidden]) {
+  animation: erf-in 0.35s ease both;
+}
+
+@keyframes erf-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .erf-screen:not([hidden]) { animation: none; }
+}
+
+/* ------------------------------------------------------------------ type */
+
+.erf-eyebrow {
+  margin: 0 0 1.2rem;
+  color: var(--erf-text);
+  font-size: 1.2rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.erf-heading,
+.erf-question,
+.erf-consult__heading {
+  margin: 0;
+  color: var(--erf-heading);
+  font-family: var(--font-heading--family);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.erf-heading { font-size: var(--erf-heading-size-mobile); }
+.erf-question { font-size: var(--erf-question-size-mobile); outline: none; padding: 0; }
+.erf-consult__heading { font-size: calc(var(--erf-question-size-mobile) * 0.85); }
+
+.erf-text,
+.erf-hint {
+  font-size: var(--erf-text-size);
+  line-height: 1.6;
+}
+
+.erf-text > :first-child { margin-top: 0; }
+.erf-text > :last-child { margin-bottom: 0; }
+
+.erf-hint { margin: 0.8rem 0 0; }
+
+.erf-actions,
+.erf-results__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.6rem 2.8rem;
+}
+
+/* ----------------------------------------------------------------- intro */
+
+.erf-intro {
+  display: grid;
+  gap: 3.2rem;
+  align-items: center;
+}
+
+.erf-intro__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 52rem;
+}
+
+.erf-intro__copy .erf-text { max-width: 44ch; }
+
+.erf-intro__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 1.2rem 0 0;
+  padding: 2rem 0 0;
+  border-top: 1px solid var(--erf-card-rule);
+  counter-reset: erf-step;
+  list-style: none;
+  font-size: 1.4rem;
+}
+
+.erf-intro__steps li {
+  counter-increment: erf-step;
+}
+
+.erf-intro__steps li::before {
+  content: counter(erf-step, decimal-leading-zero);
+  display: inline-block;
+  min-width: 3.2rem;
+  color: var(--erf-heading);
+  letter-spacing: 0.08em;
+}
+
+.erf-intro__media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--erf-consult-bg);
+}
+
+.erf-intro__media :is(img, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* -------------------------------------------------------------- progress */
+
+.erf-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.2rem;
+}
+
+.erf-back,
+.erf-skip,
+.erf-chip {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--erf-text);
+  font: inherit;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.erf-back:hover,
+.erf-skip:hover { color: var(--erf-heading); }
+
+.erf-progress__count {
+  margin: 0;
+  font-size: 1.3rem;
+  letter-spacing: 0.12em;
+}
+
+.erf-progress__bar {
+  height: 2px;
+  margin-bottom: 3.2rem;
+  background: var(--erf-card-rule);
+}
+
+.erf-progress__bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--erf-accent);
+  transition: width 0.35s ease;
+}
+
+/* --------------------------------------------------------------- answers */
+
+.erf-step {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.erf-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2.8rem;
+}
+
+.erf-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  min-height: 12rem;
+  padding: 2rem 1.2rem;
+  border: 1px solid var(--erf-card-rule);
+  border-radius: 0;
+  background: var(--erf-card-bg);
+  color: var(--erf-heading);
+  font: inherit;
+  font-size: var(--erf-option-size);
+  letter-spacing: 0.04em;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (hover: hover) {
+  .erf-option:hover { border-color: var(--erf-accent); }
+}
+
+.erf-option[aria-pressed='true'] {
+  border-color: var(--erf-accent);
+  box-shadow: inset 0 0 0 1px var(--erf-accent);
+}
+
+.erf-option:focus-visible {
+  outline: 2px solid var(--erf-accent);
+  outline-offset: 2px;
+}
+
+.erf-option--text { min-height: 8rem; }
+
+.erf-option__icon {
+  display: block;
+  width: var(--erf-icon-size);
+  height: var(--erf-icon-size);
+  color: var(--erf-icon);
+}
+
+.erf-option__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.erf-option__metal {
+  display: block;
+  width: calc(var(--erf-icon-size) * 0.8);
+  height: calc(var(--erf-icon-size) * 0.8);
+  border-radius: 50%;
+  background: var(--erf-metal);
+  box-shadow: inset 0 0 0 1px rgba(23, 23, 20, 0.08);
+}
+
+/* The same tones as the metal filter in the collection drawer (component-facets.css). */
+.erf-option__metal--yellow { --erf-metal: linear-gradient(140deg, #f3dfa6, #e7cd87); }
+.erf-option__metal--white { --erf-metal: linear-gradient(140deg, #e9e9e9, #d9dadc); }
+.erf-option__metal--rose { --erf-metal: linear-gradient(140deg, #e8c3b4, #dcae9c); }
+.erf-option__metal--silver { --erf-metal: linear-gradient(140deg, #eceef0, #d5d9dd); }
+
+.erf-skip {
+  display: block;
+  margin: 2.4rem auto 0;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* --------------------------------------------------------------- results */
+
+.erf-results__head {
+  margin-bottom: 3.2rem;
+}
+
+.erf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.erf-chip {
+  padding: 0.8rem 1.4rem;
+  border: 1px solid var(--erf-accent);
+  color: var(--erf-heading);
+  font-size: 1.3rem;
+}
+
+.erf-chip::after {
+  content: '✎';
+  margin-inline-start: 0.8rem;
+  opacity: 0.5;
+}
+
+.erf-chip--empty {
+  border-color: var(--erf-card-rule);
+  color: var(--erf-text);
+}
+
+.erf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.4rem 1.2rem;
+  margin: 0 0 4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.erf-card__link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  color: var(--erf-heading);
+  text-decoration: none;
+}
+
+.erf-card__media {
+  display: block;
+  aspect-ratio: 1 / 1;
+  margin-bottom: 0.8rem;
+  overflow: hidden;
+  background: var(--erf-consult-bg);
+}
+
+.erf-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+@media (hover: hover) {
+  .erf-card__link:hover .erf-card__media img { transform: scale(1.04); }
+}
+
+.erf-card__title {
+  font-size: 1.4rem;
+  line-height: 1.4;
+}
+
+.erf-card__price {
+  color: var(--erf-text);
+  font-size: 1.4rem;
+}
+
+.erf-card__cta {
+  margin-top: 0.4rem;
+  font-size: 1.2rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.erf-consult {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-top: 4.8rem;
+  padding: 3.2rem 2.4rem;
+  background: var(--erf-consult-bg);
+}
+
+.erf-consult .erf-text { margin-top: 0.8rem; }
+
+/* --------------------------------------------------------------- desktop */
+
+@media screen and (min-width: 750px) {
+  .erf {
+    padding: var(--erf-pad-top) 4rem var(--erf-pad-bottom);
+  }
+
+  .erf-heading { font-size: var(--erf-heading-size); }
+  .erf-question { font-size: var(--erf-question-size); }
+  .erf-consult__heading { font-size: calc(var(--erf-question-size) * 0.75); }
+
+  .erf-intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: 6.4rem;
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) .erf-intro__copy { align-items: center; }
+
+  .erf-step,
+  .erf-progress,
+  .erf-progress__bar {
+    max-width: 96rem;
+    margin-inline: auto;
+  }
+
+  .erf-step { text-align: center; }
+
+  .erf-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6rem; }
+  .erf-options--shapes { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .erf-options--styles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+  .erf-option { min-height: 15rem; }
+  .erf-option--text { min-height: 10rem; }
+
+  .erf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4rem 2.4rem; }
+
+  .erf-consult {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4rem 4.8rem;
+  }
+}
+
+@media screen and (min-width: 1100px) {
+  .erf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/*
+  On a phone the answers are a compact list of two across, icon beside the label, so ten shapes
+  fit in five short rows instead of four tall ones with Heart left alone at the bottom.
+*/
+@media screen and (max-width: 749px) {
+  .erf-options { gap: 0.8rem; margin-top: 2rem; }
+
+  .erf-option {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 1rem;
+    min-height: 6.4rem;
+    padding: 1rem 1.2rem;
+    text-align: left;
+  }
+
+  .erf-option__icon {
+    width: calc(var(--erf-icon-size) * 0.7);
+    height: calc(var(--erf-icon-size) * 0.7);
+    flex: 0 0 auto;
+  }
+
+  .erf-option__metal { flex: 0 0 auto; }
+  .erf-option--text { justify-content: center; min-height: 6.4rem; text-align: center; }
+}

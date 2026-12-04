@@ -300,5 +300,13 @@
         >{{ button_label }}</a>
       {%- endif -%}
     </div>
+
+    {%- comment -%}
+      A ring page that came up empty offers the quiz ('ring-finder-prompt' decides from the
+      handle; on the 404 there is none, so it is always offered there).
+    {%- endcomment -%}
+    {%- unless coming_soon -%}
+      {%- render 'ring-finder-prompt', handle: category.handle -%}
+    {%- endunless -%}
   </div>
 </empty-category-page>

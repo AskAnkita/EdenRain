@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "finder": {
+      "type": "ring-finder",
+      "settings": {
+        "collection": "engagement-rings",
+        "consult_button_link": "/pages/book-a-consultation"
+      }
+    }
+  },
+  "order": ["finder"]
+}

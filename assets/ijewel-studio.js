@@ -36,14 +36,30 @@ if (!customElements.get('ijewel-studio')) {
         // It is read here rather than in Liquid because Liquid cannot see a
         // query parameter at all, and because this is the one place the frame's
         // address is assembled.
+        //
+        // With no key in the address, the design this tab was last working on
+        // comes back instead. The builder runs in a cross-origin frame that a
+        // page change destroys, so its screen cannot be kept - but its state
+        // string can, in sessionStorage, which lives as long as the tab and is
+        // gone when it closes. Leaving the studio and coming back then reopens
+        // the same ring rather than the default one.
+        this.memoryKey = 'eden:studio:' + this.src;
+        let state = null;
         try {
-          const state = new URL(window.location.href).searchParams.get('state');
-          if (state) {
-            this.src += (this.src.indexOf('?') === -1 ? '?' : '&') + 'state=' + encodeURIComponent(state);
-          }
+          state = new URL(window.location.href).searchParams.get('state');
         } catch (error) {
-          /* an address we cannot parse - the studio opens on a fresh design */
+          /* an address we cannot parse - fall through to the remembered design */
         }
+        if (!state) state = this.recall('state');
+        if (state) {
+          this.src += (this.src.indexOf('?') === -1 ? '?' : '&') + 'state=' + encodeURIComponent(state);
+        }
+
+        // The cover's hold is sized for a first visit, when the builder still
+        // has its scene to download after it says it is ready. Back in the same
+        // tab those files come from the browser's cache, so the ring paints far
+        // sooner and the full hold is just a wait.
+        this.returning = this.recall('seen') === '1';
 
         if (this.dataset.lazy === 'false' || !('IntersectionObserver' in window)) {
           this.build();
@@ -63,7 +79,43 @@ if (!customElements.get('ijewel-studio')) {
 
       disconnectedCallback() {
         this.observer?.disconnect();
+        clearTimeout(this.keepTimer);
         if (this.listen) window.removeEventListener('message', this.listen);
+      }
+
+      // sessionStorage can be missing or refuse writes (private modes, a full
+      // quota), and the studio must open either way.
+      recall(name) {
+        try {
+          return window.sessionStorage.getItem(this.memoryKey + ':' + name);
+        } catch (error) {
+          return null;
+        }
+      }
+
+      remember(name, value) {
+        try {
+          window.sessionStorage.setItem(this.memoryKey + ':' + name, value);
+        } catch (error) {
+          /* nothing kept - the next visit opens on a fresh design */
+        }
+      }
+
+      // Asks the builder for its state string a moment after the shopper stops
+      // changing things, and keeps it for this tab. The request carries an id
+      // far above the ones ijewel-design.js counts from, so neither element
+      // mistakes the other's reply for its own.
+      keepState() {
+        clearTimeout(this.keepTimer);
+        this.keepTimer = setTimeout(() => {
+          const frame = this.querySelector('iframe');
+          if (!frame || !frame.contentWindow) return;
+          this.keepId = 900000 + Math.floor(Math.random() * 90000);
+          frame.contentWindow.postMessage(
+            { source: 'ijewel', v: 2, id: this.keepId, method: 'getState', params: {} },
+            this.dataset.origin || '*'
+          );
+        }, 600);
       }
 
       build() {
@@ -93,6 +145,15 @@ if (!customElements.get('ijewel-studio')) {
           if (this.dataset.origin && event.origin !== this.dataset.origin) return;
           const message = event.data;
           if (!message || typeof message !== 'object' || message.source !== 'ijewel') return;
+          if (message.id && message.id === this.keepId) {
+            if (typeof message.result === 'string' && message.result) this.remember('state', message.result);
+            return;
+          }
+          if (message.event === 'selection:changed' || message.event === 'price:changed') this.keepState();
+          if (message.event === 'ready') {
+            this.remember('seen', '1');
+            this.keepState();
+          }
           this.setAttribute('data-live', 'true');
           this.progress(0.75, 6000);
           if (this.waitReady && message.event === 'ready') this.ready();
@@ -171,7 +232,8 @@ if (!customElements.get('ijewel-studio')) {
         // thing the cover exists to hide. So the hold applies to both: it is the
         // rope after the signal, not instead of it. Then faded rather than cut,
         // so an early reveal is a soft one.
-        const hold = parseInt(this.dataset.hold || '0', 10) || 0;
+        let hold = parseInt(this.dataset.hold || '0', 10) || 0;
+        if (this.returning) hold = Math.min(hold, 2000);
         const fade = () => {
           poster.setAttribute('data-fading', 'true');
           setTimeout(() => poster.remove(), 500);

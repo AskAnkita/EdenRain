@@ -1,0 +1,172 @@
+{% comment %}
+  Ring Finder banner - a quiet, centred invitation into the quiz on /pages/ring-finder.
+
+  On the homepage below the category tiles, and on the Engagement collection template above
+  the grid. No box: a small eyebrow, a large serif heading, the four questions on one line
+  (01 Shape - 02 Setting - 03 Metal - 04 Budget) and an outlined button.
+
+  On a shape or setting collection (oval-engagement-rings, halo, solitaire...) the link opens
+  the quiz with that answer already picked, so the shopper does not have to say it twice. The
+  quiz still shows every question: a pre-picked answer is only highlighted.
+
+  Looks: assets/ring-finder-banner.css. Button: assets/eden-actions.css, which owns its hover.
+{% endcomment %}
+
+{{ 'ring-finder-banner.css' | asset_url | stylesheet_tag }}
+{{ 'eden-actions.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign transparent = 'rgba(0,0,0,0)'
+
+  assign finder_url = s.button_link | default: '/pages/ring-finder'
+  assign preset = ''
+  if s.preset_from_collection and collection.handle != blank
+    assign shapes = 'round,oval,cushion,emerald,pear,princess,radiant,marquise,asscher,heart' | split: ','
+    for shape in shapes
+      assign shape_handle = shape | append: '-engagement-rings'
+      if collection.handle == shape_handle
+        assign preset = 'shape=' | append: shape
+      endif
+    endfor
+    case collection.handle
+      when 'solitaire'
+        assign preset = 'style=solitaire'
+      when 'halo' or 'hidden-halo'
+        assign preset = 'style=halo'
+      when 'three-stone'
+        assign preset = 'style=three-stone'
+      when 'side-stone'
+        assign preset = 'style=side-stone'
+      when 'bridal-sets'
+        assign preset = 'style=bridal-set'
+    endcase
+  endif
+  if preset != blank
+    if finder_url contains '?'
+      assign finder_url = finder_url | append: '&' | append: preset
+    else
+      assign finder_url = finder_url | append: '?' | append: preset
+    endif
+  endif
+
+  assign heading_size = s.heading_size | plus: 0
+  assign heading_size_mobile = s.heading_size_mobile | plus: 0
+  assign text_size = s.text_size | plus: 0
+  assign steps_size = s.steps_size | plus: 0
+  assign content_width = s.content_width | plus: 0
+-%}
+
+{%- capture section_styles -%}
+  {%- if s.background != blank and s.background != transparent -%}--erfb-bg: {{ s.background }};{%- endif -%}
+  {%- if s.rule_color != blank and s.rule_color != transparent -%}--erfb-rule: {{ s.rule_color }};{%- endif -%}
+  {%- if s.eyebrow_color != blank and s.eyebrow_color != transparent -%}--erfb-eyebrow: {{ s.eyebrow_color }};{%- endif -%}
+  {%- if s.heading_color != blank and s.heading_color != transparent -%}--erfb-heading: {{ s.heading_color }};{%- endif -%}
+  {%- if s.text_color != blank and s.text_color != transparent -%}--erfb-text: {{ s.text_color }};{%- endif -%}
+  {%- if s.button_background != blank and s.button_background != transparent -%}--eden-action-ink: {{ s.button_background }};{%- endif -%}
+  {%- if s.button_text_color != blank and s.button_text_color != transparent -%}--eden-action-on-ink: {{ s.button_text_color }};{%- endif -%}
+  {%- if heading_size > 0 -%}--erfb-heading-size: {{ heading_size }}px;{%- endif -%}
+  {%- if heading_size_mobile > 0 -%}--erfb-heading-size-mobile: {{ heading_size_mobile }}px;{%- endif -%}
+  {%- if text_size > 0 -%}--erfb-text-size: {{ text_size }}px;{%- endif -%}
+  {%- if steps_size > 0 -%}--erfb-steps-size: {{ steps_size }}px;{%- endif -%}
+  {%- if content_width > 0 -%}--erfb-max: {{ content_width }}px;{%- endif -%}
+  --erfb-pad-top: {{ s.padding_top }}px;
+  --erfb-pad-bottom: {{ s.padding_bottom }}px;
+  --erfb-pad-top-mobile: {{ s.padding_top_mobile }}px;
+  --erfb-pad-bottom-mobile: {{ s.padding_bottom_mobile }}px;
+{%- endcapture -%}
+
+<div class="erfb{% if s.full_width %} erfb--full{% endif %}" style="{{ section_styles | strip_newlines | strip }}">
+  <div class="erfb-inner">
+    {%- if s.eyebrow != blank -%}
+      <p class="erfb-eyebrow">{{ s.eyebrow | escape }}</p>
+    {%- endif -%}
+
+    {%- if s.heading != blank -%}
+      <h2 class="erfb-heading">{{ s.heading | escape }}</h2>
+    {%- endif -%}
+
+    {%- if s.text != blank -%}
+      <p class="erfb-text">{{ s.text | escape }}</p>
+    {%- endif -%}
+
+    {%- if s.show_steps -%}
+      <ol class="erfb-steps">
+        {%- assign step_labels = s.step_1 | append: '|' | append: s.step_2 | append: '|' | append: s.step_3 | append: '|' | append: s.step_4 | split: '|' -%}
+        {%- for label in step_labels -%}
+          {%- if label != blank -%}
+            <li class="erfb-step"><span class="erfb-step__number">0{{ forloop.index }}</span> {{ label | escape }}</li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ol>
+    {%- endif -%}
+
+    {%- if s.button_label != blank -%}
+      <a class="eden-action eden-action--{{ s.button_style }} erfb-button" href="{{ finder_url }}">
+        {{- s.button_label | escape -}}
+        <span aria-hidden="true">&nbsp;→</span>
+      </a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Ring finder banner",
+  "tag": "section",
+  "class": "section-ring-finder-banner",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Small line above the heading", "default": "Ring Finder" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Not sure where to start?" },
+    { "type": "text", "id": "text", "label": "Text under the heading", "info": "Optional. Leave empty for the heading and the steps alone." },
+
+    { "type": "header", "content": "The four steps" },
+    { "type": "checkbox", "id": "show_steps", "label": "Show the steps", "default": true },
+    { "type": "text", "id": "step_1", "label": "Step 1", "default": "Shape" },
+    { "type": "text", "id": "step_2", "label": "Step 2", "default": "Setting" },
+    { "type": "text", "id": "step_3", "label": "Step 3", "default": "Metal" },
+    { "type": "text", "id": "step_4", "label": "Step 4", "default": "Budget" },
+
+    { "type": "header", "content": "Button" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Find your ring" },
+    { "type": "url", "id": "button_link", "label": "Link", "info": "Left empty it opens \/pages\/ring-finder." },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "options": [
+        { "value": "outline", "label": "Outlined" },
+        { "value": "solid", "label": "Filled" }
+      ],
+      "default": "outline"
+    },
+    { "type": "checkbox", "id": "preset_from_collection", "label": "Pick the collection's shape or setting for the shopper", "default": true, "info": "On Oval Engagement Rings the quiz opens with Oval already chosen; on Halo, with Halo." },
+
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "background", "label": "Background", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "eyebrow_color", "label": "Small line", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "text_color", "label": "Text and steps", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "rule_color", "label": "Dashes between the steps", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "button_background", "label": "Button colour", "default": "rgba(0,0,0,0)", "info": "The outline and text of an outlined button, the fill of a filled one." },
+    { "type": "color", "id": "button_text_color", "label": "Button text on hover (or on a filled button)", "default": "rgba(0,0,0,0)" },
+
+    { "type": "header", "content": "Type" },
+    { "type": "paragraph", "content": "A size of 0 keeps the stylesheet's own value." },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size on mobile", "min": 0, "max": 50, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "text_size", "label": "Text size", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "steps_size", "label": "Steps size", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 0 },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "checkbox", "id": "full_width", "label": "Full width background", "default": false },
+    { "type": "range", "id": "content_width", "label": "Maximum width", "min": 0, "max": 1800, "step": 20, "unit": "px", "default": 0, "info": "0 keeps the default of 900px." },
+    { "type": "range", "id": "padding_top", "label": "Space above", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Space above on mobile", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Space below on mobile", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "presets": [{ "name": "Ring finder banner" }]
+}
+{% endschema %}

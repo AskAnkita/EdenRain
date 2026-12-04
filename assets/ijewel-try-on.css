@@ -1,0 +1,188 @@
+/*
+  "Try it on your hand" (blocks/ijewel-try-on.liquid). Square corners like the
+  rest of the theme; the button's colours and hover belong to eden-actions.css,
+  so nothing here paints the button or writes a :hover.
+*/
+.ijewel-try-on {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-block: var(--tryon-pad-top, 4px) var(--tryon-pad-bottom, 4px);
+}
+
+/* Details placement with no model for the chosen variant: nothing to show. */
+.ijewel-try-on--details[data-no-model]:not(.shopify-design-mode *) {
+  display: none;
+}
+
+/*
+  Gallery placement: the block itself only holds the dialog. It must not be
+  display:none, or the dialog inside it could never open - so it collapses to
+  nothing instead, and its button (the pattern the script copies) is hidden.
+*/
+.ijewel-try-on--gallery {
+  display: contents;
+}
+
+.ijewel-try-on--gallery > .ijewel-try-on__button {
+  display: none;
+}
+
+/* ---------------------------------------------------- the pill on a photo */
+
+:is(.media-gallery__grid-item, .swiper-slide):has(> .ijewel-try-on__pill) {
+  position: relative;
+}
+
+.ijewel-try-on__pill.eden-action {
+  position: absolute;
+  z-index: 3;
+  width: auto;
+  gap: 0.6rem;
+  padding: 0.7rem 1.2rem;
+  font-size: var(--tryon-font-size-mobile, 11px);
+  letter-spacing: 0.04em;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.08);
+  --tryon-edge: var(--tryon-offset-mobile, 12px);
+}
+
+@media screen and (min-width: 750px) {
+  .ijewel-try-on__pill.eden-action {
+    padding: 0.8rem 1.4rem;
+    font-size: var(--tryon-font-size, 12px);
+    --tryon-edge: var(--tryon-offset, 16px);
+  }
+}
+
+.ijewel-try-on__pill .ijewel-try-on__icon {
+  width: 1.6em;
+  height: 1.6em;
+}
+
+.ijewel-try-on__button--top-right.ijewel-try-on__pill { top: var(--tryon-edge); right: var(--tryon-edge); }
+.ijewel-try-on__button--top-left.ijewel-try-on__pill { top: var(--tryon-edge); left: var(--tryon-edge); }
+.ijewel-try-on__button--bottom-right.ijewel-try-on__pill { bottom: var(--tryon-edge); right: var(--tryon-edge); }
+.ijewel-try-on__button--bottom-left.ijewel-try-on__pill { bottom: var(--tryon-edge); left: var(--tryon-edge); }
+
+.ijewel-try-on--start { align-items: flex-start; }
+.ijewel-try-on--center { align-items: center; text-align: center; }
+.ijewel-try-on--end { align-items: flex-end; text-align: end; }
+
+.ijewel-try-on__button {
+  gap: 1rem;
+  font-size: var(--tryon-font-size, 13px);
+}
+
+.ijewel-try-on--full .ijewel-try-on__button {
+  width: 100%;
+}
+
+.ijewel-try-on__icon {
+  flex: none;
+}
+
+.ijewel-try-on__hint {
+  margin: 0;
+  font-size: var(--tryon-hint-size, 12px);
+  line-height: 1.4;
+  color: var(--tryon-hint-color, rgb(var(--color-foreground-rgb, 23 23 20) / 0.7));
+}
+
+.ijewel-try-on__dialog {
+  width: min(96rem, 100vw);
+  height: min(84rem, 100svh);
+  max-width: 100vw;
+  max-height: 100svh;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--tryon-dialog-bg, #fff);
+  color: var(--tryon-dialog-text, #171714);
+}
+
+.ijewel-try-on__dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ijewel-try-on__dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.ijewel-try-on__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.6rem;
+  padding: 1.6rem 2rem;
+  text-align: start;
+}
+
+.ijewel-try-on__title {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-heading--family, inherit);
+  font-size: var(--tryon-dialog-heading-size, 20px);
+  line-height: 1.2;
+  color: var(--tryon-dialog-heading, inherit);
+}
+
+.ijewel-try-on__text,
+.ijewel-try-on__text p {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+
+.ijewel-try-on__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ijewel-try-on__close svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.ijewel-try-on__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #f6f6f4;
+}
+
+.ijewel-try-on__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+html.ijewel-try-on-open {
+  overflow: hidden;
+}
+
+.ijewel-try-on__empty {
+  margin: 0;
+  padding: 3rem 2rem;
+  text-align: center;
+  font-size: 1.4rem;
+}
+
+.ijewel-try-on__editor-note {
+  padding: 1.2rem 1.4rem;
+  border: 1px dashed currentColor;
+  font-size: 1.3rem;
+  line-height: 1.5;
+  opacity: 0.75;
+}

@@ -3022,6 +3022,12 @@
                 "accordion_row_Y4HyfT",
                 "accordion_row_A3WmwK"
               ]
+            },
+            "ijewel_try_on": {
+              "type": "ijewel-try-on",
+              "settings": {
+                "enabled": false
+              }
             }
           },
           "block_order": [
@@ -3030,6 +3036,7 @@
             "price_wUxKFf",
             "product_info_TLqmLe",
             "variant_picker_4bEjyW",
+            "ijewel_try_on",
             "perks_hgR3cW",
             "buy_buttons_eYQEYi",
             "delivery_time_743JXB",

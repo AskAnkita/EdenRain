@@ -1,0 +1,125 @@
+/*
+  Ring Finder banner - sections/ring-finder-banner.liquid.
+
+  Centred and quiet: no box, no fill. The page's own white, ink type, and the theme's rose
+  (#ceada7, the consultation banner's divider) for the small line and the dashes between the
+  steps. The button is the outlined eden-action, which fills with ink on hover.
+  Defaults live here; a setting left at "use the default" writes nothing.
+*/
+
+.erfb {
+  --erfb-bg: transparent;
+  --erfb-eyebrow: #a67f78;
+  --erfb-heading: #171714;
+  --erfb-text: #6b6862;
+  --erfb-rule: #ceada7;
+  --erfb-heading-size: 44px;
+  --erfb-heading-size-mobile: 30px;
+  --erfb-text-size: 16px;
+  --erfb-steps-size: 14px;
+  --erfb-max: 900px;
+
+  padding: var(--erfb-pad-top-mobile) 2rem var(--erfb-pad-bottom-mobile);
+  background: var(--erfb-bg);
+}
+
+.erfb-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: var(--erfb-max);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.erfb-eyebrow {
+  margin: 0 0 1.4rem;
+  color: var(--erfb-eyebrow);
+  font-family: var(--font-body--family);
+  font-size: 1.2rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.erfb-heading {
+  margin: 0;
+  color: var(--erfb-heading);
+  font-family: var(--font-heading--family);
+  font-size: var(--erfb-heading-size-mobile);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.erfb-text {
+  max-width: 48ch;
+  margin: 1.4rem 0 0;
+  color: var(--erfb-text);
+  font-family: var(--font-body--family);
+  font-size: var(--erfb-text-size);
+  line-height: 1.6;
+}
+
+/*
+  The four questions on one line, a short rose dash between each. On a phone they wrap two
+  and two, and the dash before the third is dropped so no line starts with one.
+*/
+.erfb-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1.2rem 0;
+  margin: 2.8rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--erfb-text);
+  font-family: var(--font-body--family);
+  font-size: var(--erfb-steps-size);
+  letter-spacing: 0.06em;
+}
+
+.erfb-step {
+  display: inline-flex;
+  align-items: center;
+}
+
+.erfb-step + .erfb-step::before {
+  content: '';
+  display: inline-block;
+  width: 2.4rem;
+  height: 1px;
+  margin: 0 1.6rem;
+  background: var(--erfb-rule);
+}
+
+.erfb-step__number {
+  margin-inline-end: 0.6rem;
+  color: var(--erfb-eyebrow);
+  font-size: 0.85em;
+  letter-spacing: 0.1em;
+}
+
+.erfb-button {
+  margin-top: 3.2rem;
+}
+
+@media screen and (max-width: 749px) {
+  .erfb-step {
+    flex: 0 0 50%;
+    justify-content: center;
+  }
+
+  .erfb-step + .erfb-step::before {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .erfb {
+    padding: var(--erfb-pad-top) 4rem var(--erfb-pad-bottom);
+  }
+
+  .erfb-heading {
+    font-size: var(--erfb-heading-size);
+  }
+}
