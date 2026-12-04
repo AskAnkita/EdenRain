@@ -3107,6 +3107,10 @@
         "padding-block-end": 70
       }
     },
+    "product_certification": {
+      "type": "product-certification",
+      "settings": {}
+    },
     "product_delivery_returns": {
       "type": "product-delivery-returns",
       "settings": {
@@ -5190,6 +5194,7 @@
   "order": [
     "breadcrumb_NKGGwM",
     "main",
+    "product_certification",
     "product_delivery_returns",
     "product_packaging",
     "skin_tone_preview",

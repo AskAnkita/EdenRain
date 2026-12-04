@@ -28,7 +28,9 @@ const log = (...m) => console.log(...m);
 
 const ALL = { handle: 'wedding-rings', title: 'Wedding Rings', templateSuffix: 'wedding-collections' };
 const BANDS = 'wedding-bands';
-const notABand = (tags) => tags.includes('style:anniversary') || tags.includes('style:eternity');
+// Anniversary rings count as bands since 2026-12-04: the client dropped Anniversary from the
+// Wedding menu and wanted its rings under Wedding Bands. Only eternity stays out.
+const notABand = (tags) => tags.includes('style:eternity');
 
 async function collection(handle) {
   const d = await gql(

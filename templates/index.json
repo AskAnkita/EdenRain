@@ -11,7 +11,7 @@
   "sections": {
     "ring_finder_banner": {
       "type": "ring-finder-banner", "disabled": true,
-      "settings": { "button_link": "/pages/ring-finder", "padding_top": 56, "padding_bottom": 48 }
+      "settings": { "button_link": "/pages/ring-finder", "padding_top": 44, "padding_bottom": 44, "padding_top_mobile": 32, "padding_bottom_mobile": 32 }
     },
     "17834970463ab381ed": {
       "type": "_blocks",
@@ -1963,11 +1963,12 @@
   "order": [
     "17834970463ab381ed",
     "service_marquee",
-    "category_tiles", "ring_finder_banner",
+    "category_tiles",
     "design_split",
     "favourites_carousel",
     "eden_quote",
     "featured_collection_QbxCWk",
+    "ring_finder_banner",
     "1795088593abef82fe",
     "eden_reviews",
     "consultation_banner",

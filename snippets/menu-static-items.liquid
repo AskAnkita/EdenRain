@@ -198,9 +198,10 @@
       echo '::Round|round-engagement-rings~Oval|oval-engagement-rings~Cushion|cushion-engagement-rings~Emerald|emerald-engagement-rings~Pear|pear-engagement-rings~Princess|princess-engagement-rings~Radiant|radiant-engagement-rings~Marquise|marquise-engagement-rings~Asscher|asscher-engagement-rings~Heart|heart-engagement-rings'
     when 'wedding/by-style' or 'wedding/womens'
       # Plain Metal was removed at the client's request on 2026-11-14: the shop has no plain bands.
-      # Wedding Bands is the bands alone; the whole range (bands, anniversary, eternity) is
-      # wedding-rings, which the top-level Wedding link and the strip's "All" card open (2026-12-01).
-      echo '::Wedding Bands|wedding-bands~Anniversary|anniversary-rings~Eternity|eternity-rings'
+      # The whole range (bands, anniversary, eternity) is wedding-rings, which the top-level
+      # Wedding link and the strip's "All" card open (2026-12-01). Anniversary was dropped as a
+      # sub-option on 2026-12-04 at the client's request; its rings sit in Wedding Bands instead.
+      echo '::Wedding Bands|wedding-bands~Eternity|eternity-rings'
     when 'diamonds/lab-grown-diamonds'
       echo '::Round|round-diamonds~Oval|oval-diamonds~Emerald|emerald-diamonds~Cushion|cushion-diamonds~Marquise|marquise-diamonds~Radiant|radiant-diamonds~Pear|pear-diamonds~Princess|princess-diamonds~Asscher|asscher-diamonds~Heart|heart-diamonds'
     when 'diamonds/learn'

@@ -85,7 +85,7 @@
     "cart_type": "page",
     "show_vendor": true,
     "show_cart_note": true,
-    "show_cart_estimate_shipping": true,
+    "show_cart_estimate_shipping": false,
     "show_cart_coupon": true,
     "gift_wrap_product": "gift-wrapping",
     "swatch": "Metal Type",

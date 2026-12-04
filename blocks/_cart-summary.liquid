@@ -38,17 +38,71 @@
       >
         <p class="text-block__text uppercase font-bold">{{ 'content.cart.order_summary' | t }}</p>
       </div>
-      {% content_for 'block', id: 'cart-shipping-calculator', type: '_cart-shipping-calculator' %}
-      {% content_for 'block', id: 'cart-summary-divider-1', type: '_divider' %}
-      {% content_for 'block', id: 'cart-discounts', type: '_cart-discounts' %}
+      {%- comment -%} Shopping-bag order: total, then checkout, then the coupon code. {%- endcomment -%}
       {% content_for 'block', id: 'cart-summary-divider-2', type: '_divider' %}
       {% content_for 'block', id: 'cart-total', type: '_cart-total' %}
       {% content_for 'block', id: 'cart-summary-divider-3', type: '_divider' %}
       {% content_for 'block', id: 'cart-checkout', type: '_cart-checkout' %}
+      {% content_for 'block', id: 'cart-discounts', type: '_cart-discounts' %}
       {% content_for 'blocks' %}
     </div>
   </div>
 </div>
+
+{%- if bl_stts.help_show and cart.item_count > 0 -%}
+  {%- liquid
+    assign help_tel = bl_stts.help_phone | remove: '(0)' | remove: ' ' | remove: '(' | remove: ')' | remove: '-' | remove: '.'
+    assign help_link = bl_stts.help_link_url | default: '/pages/book-a-consultation'
+  -%}
+  <div
+    class="bag-help"
+    style="--bag-help-heading: {{ bl_stts.help_heading_color }}; --bag-help-text: {{ bl_stts.help_text_color }}; --bag-help-heading-size: {{ bl_stts.help_heading_size }}px; --bag-help-text-size: {{ bl_stts.help_text_size }}px;"
+  >
+    {%- if bl_stts.help_heading != blank -%}
+      <h2 class="bag-help__heading">{{ bl_stts.help_heading | escape }}</h2>
+    {%- endif -%}
+    {%- if bl_stts.help_text != blank -%}
+      <p>{{ bl_stts.help_text | escape }}</p>
+    {%- endif -%}
+    {%- if bl_stts.help_phone != blank or bl_stts.help_email != blank -%}
+      <p>
+        {%- if bl_stts.help_phone != blank -%}
+          <a href="tel:{{ help_tel }}">{{ bl_stts.help_phone | escape }}</a>
+        {%- endif -%}
+        {%- if bl_stts.help_phone != blank and bl_stts.help_email != blank %} &middot; {% endif -%}
+        {%- if bl_stts.help_email != blank -%}
+          <a href="mailto:{{ bl_stts.help_email | escape }}">{{ bl_stts.help_email | escape }}</a>
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+    {%- if bl_stts.help_link_label != blank -%}
+      <p><a href="{{ help_link }}">{{ bl_stts.help_link_label | escape }}</a></p>
+    {%- endif -%}
+
+    {%- if bl_stts.assure_1_title != blank or bl_stts.assure_2_title != blank or bl_stts.assure_3_title != blank -%}
+      <ul class="bag-assure" role="list">
+        {%- if bl_stts.assure_1_title != blank -%}
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7M7 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>
+            <div><b>{{ bl_stts.assure_1_title | escape }}</b>{% if bl_stts.assure_1_text != blank %}<span>{{ bl_stts.assure_1_text | escape }}</span>{% endif %}</div>
+          </li>
+        {%- endif -%}
+        {%- if bl_stts.assure_2_title != blank -%}
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>
+            <div><b>{{ bl_stts.assure_2_title | escape }}</b>{% if bl_stts.assure_2_text != blank %}<span>{{ bl_stts.assure_2_text | escape }}</span>{% endif %}</div>
+          </li>
+        {%- endif -%}
+        {%- if bl_stts.assure_3_title != blank -%}
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <div><b>{{ bl_stts.assure_3_title | escape }}</b>{% if bl_stts.assure_3_text != blank %}<span>{{ bl_stts.assure_3_text | escape }}</span>{% endif %}</div>
+          </li>
+        {%- endif -%}
+      </ul>
+    {%- endif -%}
+  </div>
+{%- endif -%}
 
 {% schema %}
 {
@@ -185,6 +239,140 @@
       "unit": "px",
       "default": 0,
       "visible_if": "{{ block.settings.border != 'none' }}"
+    },
+    {
+      "type": "header",
+      "content": "Need help block",
+      "info": "Sits under the order summary: your contact details, then up to three reassurance lines."
+    },
+    {
+      "type": "checkbox",
+      "id": "help_show",
+      "label": "Show the help block",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "help_heading",
+      "label": "Heading",
+      "default": "Need help?",
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "text",
+      "id": "help_text",
+      "label": "Text",
+      "default": "Our team can help with sizing, metals and stones.",
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "text",
+      "id": "help_phone",
+      "label": "Phone number",
+      "info": "Leave empty to hide it.",
+      "default": "+44 7879 914339",
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "text",
+      "id": "help_email",
+      "label": "Email address",
+      "info": "Leave empty to hide it.",
+      "default": "sales@edenraine.co.uk",
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "text",
+      "id": "help_link_label",
+      "label": "Link label",
+      "default": "Book a consultation",
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "url",
+      "id": "help_link_url",
+      "label": "Link",
+      "info": "Empty opens /pages/book-a-consultation.",
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "color",
+      "id": "help_heading_color",
+      "label": "Heading colour",
+      "default": "#171714",
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "color",
+      "id": "help_text_color",
+      "label": "Text and link colour",
+      "default": "#171714",
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "range",
+      "id": "help_heading_size",
+      "label": "Heading size",
+      "min": 14,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "range",
+      "id": "help_text_size",
+      "label": "Text size",
+      "min": 11,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "text",
+      "id": "assure_1_title",
+      "label": "Reassurance 1 (delivery icon)",
+      "info": "Leave a title empty to hide that line.",
+      "default": "Free shipping",
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "text",
+      "id": "assure_1_text",
+      "label": "Reassurance 1 detail",
+      "default": "UK and worldwide, on every order",
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "text",
+      "id": "assure_2_title",
+      "label": "Reassurance 2 (shield icon)",
+      "default": "5-year warranty",
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "text",
+      "id": "assure_2_text",
+      "label": "Reassurance 2 detail",
+      "default": "On every piece",
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "text",
+      "id": "assure_3_title",
+      "label": "Reassurance 3 (padlock icon)",
+      "default": "Secure checkout",
+      "visible_if": "{{ block.settings.help_show }}"
+    },
+    {
+      "type": "text",
+      "id": "assure_3_text",
+      "label": "Reassurance 3 detail",
+      "default": "Shop Pay, Google Pay and all major cards",
+      "visible_if": "{{ block.settings.help_show }}"
     }
   ],
   "presets": [

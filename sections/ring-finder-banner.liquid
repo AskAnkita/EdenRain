@@ -1,9 +1,10 @@
 {% comment %}
   Ring Finder banner - a quiet, centred invitation into the quiz on /pages/ring-finder.
 
-  On the homepage below the category tiles, and on the Engagement collection template above
-  the grid. No box: a small eyebrow, a large serif heading, the four questions on one line
-  (01 Shape - 02 Setting - 03 Metal - 04 Budget) and an outlined button.
+  On the homepage after Trending Styles, and on the Engagement collection template above the
+  grid. Styled like the product page's Delivery and Returns band: a grey band, an uppercase
+  spaced serif heading, one line of text and a solid black button. The small line above the
+  heading and the numbered steps (01 Shape - 02 Setting - 03 Metal - 04 Budget) are optional.
 
   On a shape or setting collection (oval-engagement-rings, halo, solitaire...) the link opens
   the quiz with that answer already picked, so the shopper does not have to say it twice. The
@@ -67,7 +68,7 @@
   {%- if s.button_text_color != blank and s.button_text_color != transparent -%}--eden-action-on-ink: {{ s.button_text_color }};{%- endif -%}
   {%- if heading_size > 0 -%}--erfb-heading-size: {{ heading_size }}px;{%- endif -%}
   {%- if heading_size_mobile > 0 -%}--erfb-heading-size-mobile: {{ heading_size_mobile }}px;{%- endif -%}
-  {%- if text_size > 0 -%}--erfb-text-size: {{ text_size }}px;{%- endif -%}
+  {%- if text_size > 0 -%}--erfb-text-size: {{ text_size }}px;--erfb-text-size-mobile: {{ text_size | times: 0.85 | round }}px;{%- endif -%}
   {%- if steps_size > 0 -%}--erfb-steps-size: {{ steps_size }}px;{%- endif -%}
   {%- if content_width > 0 -%}--erfb-max: {{ content_width }}px;{%- endif -%}
   --erfb-pad-top: {{ s.padding_top }}px;
@@ -76,7 +77,7 @@
   --erfb-pad-bottom-mobile: {{ s.padding_bottom_mobile }}px;
 {%- endcapture -%}
 
-<div class="erfb{% if s.full_width %} erfb--full{% endif %}" style="{{ section_styles | strip_newlines | strip }}">
+<div class="erfb{% if s.full_width %} erfb--full{% endif %}{% if s.heading_caps %} erfb--caps{% endif %}" style="{{ section_styles | strip_newlines | strip }}">
   <div class="erfb-inner">
     {%- if s.eyebrow != blank -%}
       <p class="erfb-eyebrow">{{ s.eyebrow | escape }}</p>
@@ -104,7 +105,7 @@
     {%- if s.button_label != blank -%}
       <a class="eden-action eden-action--{{ s.button_style }} erfb-button" href="{{ finder_url }}">
         {{- s.button_label | escape -}}
-        <span aria-hidden="true">&nbsp;→</span>
+        {%- if s.button_arrow -%}<span aria-hidden="true">&nbsp;→</span>{%- endif -%}
       </a>
     {%- endif -%}
   </div>
@@ -119,10 +120,10 @@
     { "type": "header", "content": "Content" },
     { "type": "text", "id": "eyebrow", "label": "Small line above the heading", "default": "Ring Finder" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Not sure where to start?" },
-    { "type": "text", "id": "text", "label": "Text under the heading", "info": "Optional. Leave empty for the heading and the steps alone." },
+    { "type": "text", "id": "text", "label": "Text under the heading", "default": "Four quick questions on shape, setting, metal and budget, and we will show you the rings that fit." },
 
     { "type": "header", "content": "The four steps" },
-    { "type": "checkbox", "id": "show_steps", "label": "Show the steps", "default": true },
+    { "type": "checkbox", "id": "show_steps", "label": "Show the steps", "default": false },
     { "type": "text", "id": "step_1", "label": "Step 1", "default": "Shape" },
     { "type": "text", "id": "step_2", "label": "Step 2", "default": "Setting" },
     { "type": "text", "id": "step_3", "label": "Step 3", "default": "Metal" },
@@ -139,8 +140,9 @@
         { "value": "outline", "label": "Outlined" },
         { "value": "solid", "label": "Filled" }
       ],
-      "default": "outline"
+      "default": "solid"
     },
+    { "type": "checkbox", "id": "button_arrow", "label": "Arrow after the label", "default": false },
     { "type": "checkbox", "id": "preset_from_collection", "label": "Pick the collection's shape or setting for the shopper", "default": true, "info": "On Oval Engagement Rings the quiz opens with Oval already chosen; on Halo, with Halo." },
 
     { "type": "header", "content": "Colours" },
@@ -153,6 +155,7 @@
     { "type": "color", "id": "button_text_color", "label": "Button text on hover (or on a filled button)", "default": "rgba(0,0,0,0)" },
 
     { "type": "header", "content": "Type" },
+    { "type": "checkbox", "id": "heading_caps", "label": "Uppercase, spaced heading", "default": true },
     { "type": "paragraph", "content": "A size of 0 keeps the stylesheet's own value." },
     { "type": "range", "id": "heading_size", "label": "Heading size", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 0 },
     { "type": "range", "id": "heading_size_mobile", "label": "Heading size on mobile", "min": 0, "max": 50, "step": 2, "unit": "px", "default": 0 },
@@ -161,7 +164,7 @@
 
     { "type": "header", "content": "Layout" },
     { "type": "checkbox", "id": "full_width", "label": "Full width background", "default": false },
-    { "type": "range", "id": "content_width", "label": "Maximum width", "min": 0, "max": 1800, "step": 20, "unit": "px", "default": 0, "info": "0 keeps the default of 900px." },
+    { "type": "range", "id": "content_width", "label": "Maximum width", "min": 0, "max": 1800, "step": 20, "unit": "px", "default": 0, "info": "Width of the text inside the band. 0 keeps the default of 760px." },
     { "type": "range", "id": "padding_top", "label": "Space above", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 56 },
     { "type": "range", "id": "padding_bottom", "label": "Space below", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 56 },
     { "type": "range", "id": "padding_top_mobile", "label": "Space above on mobile", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 40 },

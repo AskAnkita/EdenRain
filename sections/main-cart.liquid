@@ -3,6 +3,7 @@
 <link rel="stylesheet" href="{{ 'component-totals.css' | asset_url }}" media="print" fetchpriority="low" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'quantity-popover.css' | asset_url }}" media="print" fetchpriority="low" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'component-discounts.css' | asset_url }}" media="print" fetchpriority="low" onload="this.media='all'">
+{{ 'eden-cart-page.css' | asset_url | stylesheet_tag }}
 <noscript>
   <link rel="stylesheet" href="{{ 'component-cart.css' | asset_url }}">
   <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}">
@@ -26,6 +27,7 @@
       {% endif %}
     "
   >
+    <eden-cart-columns hidden></eden-cart-columns>
     <div class="cart-page__title">
       {%- content_for 'block', id: 'cart-page-title', type: '_cart-title' %}
     </div>
@@ -60,6 +62,7 @@
 </cart-items-component>
 
 <script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'eden-cart-columns.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'quantity-popover.js' | asset_url }}" defer="defer"></script>
 
 {% schema %}

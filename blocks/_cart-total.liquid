@@ -5,6 +5,26 @@
   style="{% render 'spacing-style', settings: bl_stts %}"
   {{ block.shopify_attributes }}
 >
+  {%- if bl_stts.show_lines and cart.item_count > 0 -%}
+    {%- liquid
+      assign item_word = 'items'
+      if cart.item_count == 1
+        assign item_word = 'item'
+      endif
+    -%}
+    <ul class="bag-lines" role="list">
+      <li>
+        <span>{{ bl_stts.subtotal_label | escape }} ({{ cart.item_count }} {{ item_word }})</span>
+        <span>{{ cart.items_subtotal_price | money }}</span>
+      </li>
+      {%- if bl_stts.shipping_label != blank -%}
+        <li>
+          <span>{{ bl_stts.shipping_label | escape }}</span>
+          <span>{{ bl_stts.shipping_value | escape }}</span>
+        </li>
+      {%- endif -%}
+    </ul>
+  {%- endif -%}
   {% render 'cart-total' %}
 </div>
 
@@ -13,6 +33,43 @@
   "name": "t:names.cart_subtotal",
   "tag": null,
   "settings": [
+    {
+      "type": "header",
+      "content": "Subtotal and shipping lines"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_lines",
+      "label": "Show subtotal and shipping above the total",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "subtotal_label",
+      "label": "Subtotal label",
+      "default": "Subtotal",
+      "visible_if": "{{ block.settings.show_lines }}"
+    },
+    {
+      "type": "text",
+      "id": "shipping_label",
+      "label": "Shipping label",
+      "info": "Leave empty to hide the shipping line.",
+      "default": "Shipping",
+      "visible_if": "{{ block.settings.show_lines }}"
+    },
+    {
+      "type": "text",
+      "id": "shipping_value",
+      "label": "Shipping value",
+      "info": "Shipping is free on every order today. Change this if that ever changes.",
+      "default": "Free",
+      "visible_if": "{{ block.settings.show_lines }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
     {
       "type": "select",
       "id": "alignment",

@@ -1,26 +1,42 @@
 /*
   Ring Finder banner - sections/ring-finder-banner.liquid.
 
-  Centred and quiet: no box, no fill. The page's own white, ink type, and the theme's rose
-  (#ceada7, the consultation banner's divider) for the small line and the dashes between the
-  steps. The button is the outlined eden-action, which fills with ink on hover.
+  Laid out like the product page's Delivery and Returns band (an uppercase, widely spaced
+  serif heading, one centred line of text, a solid black button whose hover comes from
+  assets/eden-actions.css) but dressed for the homepage, where it sits between Trending
+  Styles and the reviews carousel: the band is 1320px wide, the same as the reviews panel
+  below it, and in the same warm off-white (#f6f5f4) instead of a cool grey, so the two
+  line up. Square corners, like the rest of the theme. "Full width background" lets it run
+  edge to edge.
   Defaults live here; a setting left at "use the default" writes nothing.
 */
 
 .erfb {
-  --erfb-bg: transparent;
+  --erfb-bg: #f6f5f4;
   --erfb-eyebrow: #a67f78;
-  --erfb-heading: #171714;
-  --erfb-text: #6b6862;
-  --erfb-rule: #ceada7;
-  --erfb-heading-size: 44px;
-  --erfb-heading-size-mobile: 30px;
+  --erfb-heading: #222222;
+  --erfb-text: #55524c;
+  --erfb-rule: #b9b6b0;
+  --erfb-heading-size: 34px;
+  --erfb-heading-size-mobile: 22px;
   --erfb-text-size: 16px;
+  --erfb-text-size-mobile: 15px;
   --erfb-steps-size: 14px;
-  --erfb-max: 900px;
+  --erfb-max: 760px;
+  --erfb-band-max: 1320px;
+  --eden-action-ink: #000000;
+  --eden-action-on-ink: #ffffff;
 
-  padding: var(--erfb-pad-top-mobile) 2rem var(--erfb-pad-bottom-mobile);
+  max-width: var(--erfb-band-max);
+  margin-inline: 16px;
+  padding: var(--erfb-pad-top-mobile) 18px var(--erfb-pad-bottom-mobile);
   background: var(--erfb-bg);
+}
+
+.erfb.erfb--full {
+  width: auto;
+  max-width: none;
+  margin-inline: 0;
 }
 
 .erfb-inner {
@@ -47,20 +63,24 @@
   font-family: var(--font-heading--family);
   font-size: var(--erfb-heading-size-mobile);
   font-weight: 400;
-  line-height: 1.1;
+  line-height: 1.2;
+}
+
+.erfb--caps .erfb-heading {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .erfb-text {
-  max-width: 48ch;
   margin: 1.4rem 0 0;
   color: var(--erfb-text);
   font-family: var(--font-body--family);
-  font-size: var(--erfb-text-size);
-  line-height: 1.6;
+  font-size: var(--erfb-text-size-mobile);
+  line-height: 1.55;
 }
 
 /*
-  The four questions on one line, a short rose dash between each. On a phone they wrap two
+  The four questions on one line, a short dash between each. On a phone they wrap two
   and two, and the dash before the third is dropped so no line starts with one.
 */
 .erfb-steps {
@@ -69,7 +89,7 @@
   justify-content: center;
   align-items: center;
   gap: 1.2rem 0;
-  margin: 2.8rem 0 0;
+  margin: 2.4rem 0 0;
   padding: 0;
   list-style: none;
   color: var(--erfb-text);
@@ -100,7 +120,7 @@
 }
 
 .erfb-button {
-  margin-top: 3.2rem;
+  margin-top: 2rem;
 }
 
 @media screen and (max-width: 749px) {
@@ -116,10 +136,24 @@
 
 @media screen and (min-width: 750px) {
   .erfb {
-    padding: var(--erfb-pad-top) 4rem var(--erfb-pad-bottom);
+    width: calc(100% - 48px);
+    margin-inline: auto;
+    padding: var(--erfb-pad-top) 24px var(--erfb-pad-bottom);
   }
 
   .erfb-heading {
     font-size: var(--erfb-heading-size);
+  }
+
+  .erfb-heading + .erfb-text {
+    margin-top: 1.8rem;
+  }
+
+  .erfb-text {
+    font-size: var(--erfb-text-size);
+  }
+
+  .erfb-button {
+    margin-top: 2.8rem;
   }
 }
