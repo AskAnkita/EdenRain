@@ -2,7 +2,11 @@
   {%- comment -%} Skip schema when no product is available. {%- endcomment -%}
 {%- else -%}
   {%- liquid
-    assign product_description = product.description | default: product.title | strip_html | strip_newlines | truncate: 300
+    capture product_description
+      assign seo_text = product.metafields.global.description_tag | default: product.description
+      render 'clean-description', text: seo_text, product: product
+    endcapture
+    assign product_description = product_description | default: product.title | replace: '&amp;', '&' | replace: '&#39;', "'" | replace: '&quot;', '"'
     assign price_valid_until = 'now' | date: '%s' | plus: 31536000 | date: '%Y-%m-%d'
     assign product_id = shop.url | append: product.url | append: '#product'
     assign product_url = shop.url | append: product.url

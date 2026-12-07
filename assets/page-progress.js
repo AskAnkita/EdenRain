@@ -37,6 +37,7 @@
   let watchdogTimer = null;
   let hideTimer = null;
   let syncFrame = null;
+  let anchor = null;
 
   function mount() {
     if (root) return;
@@ -59,12 +60,39 @@
      transparent on some, and slides out of the way on scroll-up, and the announcement
      bar above it is editable, so its height is not ours to hardcode. */
   function syncPosition() {
+    const style = document.documentElement.style;
+
+    /* A click from inside a floating panel -- the predictive search dropdown hangs
+       over the header's bottom edge -- puts the bar along that panel's top edge, at
+       the panel's width, so it reads as the panel loading instead of a line struck
+       through the results. If the panel closes mid-flight, back to the header. */
+    const panelRect = anchor && anchor.isConnected ? anchor.getBoundingClientRect() : null;
+    if (panelRect && panelRect.width > 0 && panelRect.height > 0) {
+      style.setProperty('--page-progress-top', `${Math.round(Math.max(0, panelRect.top))}px`);
+      style.setProperty('--page-progress-left', `${Math.round(panelRect.left)}px`);
+      style.setProperty('--page-progress-width', `${Math.round(panelRect.width)}px`);
+      return;
+    }
+
     const header = document.querySelector('#header-component');
     const bottom = header ? header.getBoundingClientRect().bottom : 0;
     /* A header that has scrolled away, or slid up out of view, leaves the bar at the
        top of the viewport rather than following it off-screen. */
     const top = Math.max(0, Math.min(bottom, window.innerHeight));
-    document.documentElement.style.setProperty('--page-progress-top', `${Math.round(top)}px`);
+    style.setProperty('--page-progress-top', `${Math.round(top)}px`);
+    style.removeProperty('--page-progress-left');
+    style.removeProperty('--page-progress-width');
+  }
+
+  /* The panel a click came from, if it floats over the header's bottom edge. Any
+     element can opt in with data-progress-anchor; the predictive search dropdown is
+     known here because the theme renders it from several snippets. */
+  function findAnchor(trigger) {
+    if (!(trigger instanceof Element)) return null;
+    const optedIn = trigger.closest('[data-progress-anchor]');
+    if (optedIn) return optedIn;
+    const search = trigger.closest('predictive-search');
+    return search ? search.querySelector('[data-predictive-search]') : null;
   }
 
   /* Measured every frame the bar is on screen, not once when it appears. A document
@@ -102,10 +130,11 @@
     clearTimeout(hideTimer);
   }
 
-  function start() {
+  function start(trigger) {
     if (root && root.dataset.state === 'loading') return;
     stopTimers();
     mount();
+    anchor = findAnchor(trigger);
 
     /* Opens at a width you can see, in one frame, with the transition off: the bar has
        to be present the instant it is asked for, not slide in from nothing. */
@@ -178,9 +207,9 @@
    * cart-drawer handlers only call it once the event has reached them, which is after
    * the capture phase, and a task scheduled from capture runs after the whole dispatch
    * has finished. So both kinds of intercepted click are read correctly. */
-  function decideLater(event, isWanted) {
+  function decideLater(event, isWanted, trigger) {
     setTimeout(() => {
-      if (!event.defaultPrevented && isWanted()) start();
+      if (!event.defaultPrevented && isWanted()) start(trigger);
     }, 0);
   }
 
@@ -192,7 +221,7 @@
       if (!(event.target instanceof Element)) return;
 
       const link = event.target.closest('a[href]');
-      if (link) decideLater(event, () => navigates(link));
+      if (link) decideLater(event, () => navigates(link), link);
     },
     true
   );
@@ -204,7 +233,7 @@
     (event) => {
       const form = event.target;
       if (form instanceof HTMLFormElement) {
-        decideLater(event, () => !('noProgress' in form.dataset));
+        decideLater(event, () => !('noProgress' in form.dataset), form);
       }
     },
     true

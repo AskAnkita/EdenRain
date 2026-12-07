@@ -172,6 +172,8 @@ if (!customElements.get('zoom-dialog')) {
       newImage.className = image.className;
       newImage.alt = image.alt;
       newImage.setAttribute('data_max_resolution', highResolutionUrl);
+      const mediaGroup = image.getAttribute('data_media_group');
+      if (mediaGroup) newImage.setAttribute('data_media_group', mediaGroup);
 
       newImage.onload = () => {
         image.replaceWith(newImage);

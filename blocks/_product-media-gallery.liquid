@@ -630,6 +630,7 @@
             {% if bl_stts.video_type == 'inline' %}
               {% if sorted_media.size > 1 %}
                 {%- for media in sorted_media -%}
+                  {%- capture thumb_alt -%}{%- render 'media-alt', media: media, product: closest.product -%}{%- endcapture -%}
                   {% liquid
                     assign aspect_ratio = bl_stts.aspect_ratio
                     if bl_stts.aspect_ratio == 'adapt'
@@ -641,7 +642,7 @@
                     class="button button-unstyled dialog-thumbnails-list__thumbnail{% if show_variant_media_grouped %} filter-{{ media.alt | escape | downcase | replace: ' ', '-' | replace: '(', '-' | replace: ')', '-' }}{% endif %}"
                     data-zoom-index="{{ forloop.index0 }}"
                     data-zoom-target="#zoom-dialog-{{ block.id }}"
-                    aria-label="{{ 'accessibility.scroll_to' | t: title: media.alt | default: media.media_type }}"
+                    aria-label="{{ 'accessibility.scroll_to' | t: title: thumb_alt }}"
                     style="--aspect-ratio: {{ aspect_ratio }}; --gallery-aspect-ratio: {{ aspect_ratio }};"
                     {% if forloop.first %}
                       aria-selected="true"
@@ -654,7 +655,8 @@
                         loading: 'lazy',
                         sizes: 'auto, 110, (min-width: 750px) 160',
                         widths: '240, 352, 832, 1200',
-                        alt: media.alt
+                        alt: thumb_alt,
+                        data_media_group: media.alt
                       | escape
                     }}
                   </button>
@@ -665,6 +667,7 @@
                 {% assign index = 0 %}
                 {%- for media in sorted_media -%}
                   {% if media.media_type != 'video' %}
+                    {%- capture thumb_alt -%}{%- render 'media-alt', media: media, product: closest.product -%}{%- endcapture -%}
                     {% liquid
                       assign aspect_ratio = bl_stts.aspect_ratio
                       if bl_stts.aspect_ratio == 'adapt'
@@ -676,7 +679,7 @@
                       class="button button-unstyled dialog-thumbnails-list__thumbnail{% if show_variant_media_grouped %} filter-{{ media.alt | escape | downcase | replace: ' ', '-' | replace: '(', '-' | replace: ')', '-' }}{% endif %}"
                       data-zoom-index="{{ index }}"
                       data-zoom-target="#zoom-dialog-{{ block.id }}"
-                      aria-label="{{ 'accessibility.scroll_to' | t: title: media.alt | default: media.media_type }}"
+                      aria-label="{{ 'accessibility.scroll_to' | t: title: thumb_alt }}"
                       style="--aspect-ratio: {{ aspect_ratio }}; --gallery-aspect-ratio: {{ aspect_ratio }};"
                       {% if index == 0 %}
                         aria-selected="true"
@@ -689,7 +692,8 @@
                           loading: 'lazy',
                           sizes: 'auto, 110, (min-width: 750px) 160',
                           widths: '240, 352, 832, 1200',
-                          alt: media.alt
+                          alt: thumb_alt,
+                          data_media_group: media.alt
                         | escape
                       }}
                     </button>

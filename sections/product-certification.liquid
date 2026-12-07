@@ -1,10 +1,8 @@
 {%- comment -%}
-  Certification card for the product page: the two grading labs' marks, a heading, a line of copy
-  and an "included with every piece" badge.
-
-  The labs' seals are uploaded in the editor (Logo 1 / Logo 2 image). Until one is, its short mark
-  ("IGI", "IDT") is set in type in its place, so the card never shows an empty slot and never
-  ships a hand-drawn imitation of a lab's seal.
+  Certification card for the product page: the two grading labs' seals with their names set in type
+  beside them, a heading, a line of copy and an "included with every piece" badge. The official IGI
+  and IDT seals ship in assets/ (certification-igi-seal.png, certification-idt-seal.png) and are
+  picked by the short mark; an uploaded image replaces either.
 {%- endcomment -%}
 {%- liquid
   assign s = section.settings
@@ -23,31 +21,41 @@
       <div class="product-cert__logos{% if logo_count == 2 %} product-cert__logos--pair{% endif %}">
         {%- for i in (1..2) -%}
           {%- liquid
-            assign show_key = 'logo_' | append: i | append: '_show'
-            assign image_key = 'logo_' | append: i | append: '_image'
-            assign mark_key = 'logo_' | append: i | append: '_mark'
-            assign name_key = 'logo_' | append: i | append: '_name'
-            assign link_key = 'logo_' | append: i | append: '_link'
+            assign prefix = 'logo_' | append: i
+            assign show_key = prefix | append: '_show'
+            assign image_key = prefix | append: '_image'
+            assign mark_key = prefix | append: '_mark'
+            assign name_key = prefix | append: '_name'
+            assign link_key = prefix | append: '_link'
+            assign style_key = prefix | append: '_style'
             assign logo_image = s[image_key]
             assign logo_mark = s[mark_key]
             assign logo_name = s[name_key]
             assign logo_link = s[link_key]
+            assign logo_style = s[style_key]
+            assign seal_asset = 'certification-' | append: logo_mark | downcase | append: '-seal.png'
+            assign logo_alt = logo_name | newline_to_br | replace: '<br />', ' ' | strip_newlines | default: logo_mark
           -%}
           {%- if s[show_key] -%}
             {%- if logo_link != blank -%}
-              <a class="product-cert__logo" href="{{ logo_link }}" target="_blank" rel="noopener">
+              <a class="product-cert__logo product-cert__logo--{{ logo_style }}" href="{{ logo_link }}" target="_blank" rel="noopener">
             {%- else -%}
-              <div class="product-cert__logo">
+              <div class="product-cert__logo product-cert__logo--{{ logo_style }}">
             {%- endif -%}
+              {%- comment -%} The seal: an uploaded image wins, else the lab's seal shipped in assets/ (IGI, IDT) {%- endcomment -%}
               {%- if logo_image != blank -%}
-                {%- assign logo_alt = logo_image.alt | default: logo_name | default: logo_mark -%}
-                {{ logo_image | image_url: width: 600 | image_tag: class: 'product-cert__logo-image', loading: 'lazy', alt: logo_alt, widths: '200, 400, 600', sizes: '300px' }}
-              {%- elsif logo_mark != blank -%}
-                <span class="product-cert__logo-mark">{{ logo_mark | escape }}</span>
+                {{ logo_image | image_url: width: 400 | image_tag: class: 'product-cert__seal', loading: 'lazy', alt: logo_alt, widths: '200, 400', sizes: '120px' }}
+              {%- elsif logo_mark == 'IGI' or logo_mark == 'IDT' -%}
+                <img class="product-cert__seal" src="{{ seal_asset | asset_url }}" alt="{{ logo_alt | escape }} seal" width="400" height="400" loading="lazy">
               {%- endif -%}
-              {%- if logo_name != blank -%}
-                <span class="product-cert__logo-name">{{ logo_name | escape | newline_to_br }}</span>
-              {%- endif -%}
+              <span class="product-cert__logo-copy">
+                {%- if logo_style == 'wordmark' and logo_mark != blank -%}
+                  <span class="product-cert__logo-mark">{{ logo_mark | escape }}</span>
+                {%- endif -%}
+                {%- if logo_name != blank -%}
+                  <span class="product-cert__logo-name">{{ logo_name | escape | newline_to_br }}</span>
+                {%- endif -%}
+              </span>
             {%- if logo_link != blank -%}
               </a>
             {%- else -%}
@@ -109,14 +117,14 @@
     color: {{ s.text_color }};
     margin-inline: auto;
     max-width: {{ s.max_width }}px;
-    padding: clamp(32px, 4vw, 56px) clamp(20px, 5vw, 72px);
+    padding: clamp(28px, 3vw, 44px) clamp(20px, 5vw, 80px);
     text-align: center;
   }
   #shopify-section-{{ section.id }} .product-cert__logos {
     align-items: center;
     display: flex;
     justify-content: center;
-    margin-bottom: 36px;
+    margin-bottom: 26px;
   }
   #shopify-section-{{ section.id }} .product-cert__logos--pair > * {
     flex: 1 1 0;
@@ -129,33 +137,45 @@
     align-items: center;
     color: inherit;
     display: flex;
-    gap: 16px;
+    gap: 18px;
     padding-inline: clamp(12px, 3vw, 32px);
     text-decoration: none;
   }
-  #shopify-section-{{ section.id }} .product-cert__logo-image {
+  #shopify-section-{{ section.id }} .product-cert__seal {
     display: block;
+    flex: none;
     height: {{ s.logo_height }}px;
     object-fit: contain;
-    width: auto;
-    max-width: 100%;
+    width: {{ s.logo_height }}px;
+  }
+  #shopify-section-{{ section.id }} .product-cert__logo-copy {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
   }
   #shopify-section-{{ section.id }} .product-cert__logo-mark {
-    font-family: var(--font-heading--family, inherit);
-    font-size: {{ s.logo_height | times: 0.6 | round }}px;
-    font-weight: 600;
-    letter-spacing: .04em;
-    line-height: 1;
+    font-family: var(--font-body--family, Arial, sans-serif);
+    font-size: {{ s.logo_height | times: 0.62 | round }}px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: .95;
   }
   #shopify-section-{{ section.id }} .product-cert__logo-name {
-    border-left: 1px solid {{ s.text_color }};
     font-size: {{ s.logo_name_size }}px;
     font-weight: 500;
     letter-spacing: .06em;
-    line-height: 1.35;
-    padding-left: 16px;
-    text-align: left;
+    line-height: 1.4;
     text-transform: uppercase;
+  }
+  #shopify-section-{{ section.id }} .product-cert__logo--wordmark .product-cert__logo-name {
+    font-size: {{ s.logo_name_size | times: 0.8 | round }}px;
+    letter-spacing: .1em;
+    margin-top: 8px;
+  }
+  #shopify-section-{{ section.id }} .product-cert__logo--name .product-cert__logo-name {
+    border-left: 1px solid {{ s.text_color }};
+    font-weight: 600;
+    padding-left: 16px;
   }
   #shopify-section-{{ section.id }} .product-cert__ornament {
     align-items: center;
@@ -163,14 +183,14 @@
     display: flex;
     gap: 14px;
     justify-content: center;
-    margin-bottom: 14px;
+    margin-bottom: 8px;
   }
   #shopify-section-{{ section.id }} .product-cert__rule {
     background: currentColor;
     height: 1px;
-    width: 110px;
+    width: 140px;
   }
-  #shopify-section-{{ section.id }} .product-cert__gem { height: 20px; width: 24px; }
+  #shopify-section-{{ section.id }} .product-cert__gem { height: 26px; width: 32px; }
   #shopify-section-{{ section.id }} .product-cert__heading {
     color: inherit;
     font-family: var(--font-heading--family, inherit);
@@ -183,7 +203,7 @@
     color: {{ s.accent_color }};
     display: flex;
     justify-content: center;
-    margin: 14px 0 18px;
+    margin: 10px 0 12px;
   }
   #shopify-section-{{ section.id }} .product-cert__dots span {
     background: currentColor;
@@ -209,10 +229,10 @@
     align-items: center;
     display: inline-flex;
     gap: 16px;
-    margin-top: 30px;
+    margin-top: 22px;
     text-align: left;
   }
-  #shopify-section-{{ section.id }} .product-cert__shield { color: {{ s.accent_color }}; height: 34px; width: 30px; flex: none; }
+  #shopify-section-{{ section.id }} .product-cert__shield { color: {{ s.accent_color }}; height: 46px; width: 40px; flex: none; }
   #shopify-section-{{ section.id }} .product-cert__badge-rule { align-self: stretch; background: {{ s.border_color }}; width: 1px; }
   #shopify-section-{{ section.id }} .product-cert__badge-copy { display: flex; flex-direction: column; gap: 2px; }
   #shopify-section-{{ section.id }} .product-cert__badge-title {
@@ -239,7 +259,7 @@
     #shopify-section-{{ section.id }} .product-cert { padding-block: {{ s.padding_mobile }}px; }
     #shopify-section-{{ section.id }} .product-cert__logos { flex-direction: column; gap: 24px; margin-bottom: 26px; }
     #shopify-section-{{ section.id }} .product-cert__logos--pair > * + * { border-left: 0; }
-    #shopify-section-{{ section.id }} .product-cert__logo-image { height: {{ s.logo_height | times: 0.75 | round }}px; }
+    #shopify-section-{{ section.id }} .product-cert__seal { height: {{ s.logo_height | times: 0.8 | round }}px; width: {{ s.logo_height | times: 0.8 | round }}px; }
     #shopify-section-{{ section.id }} .product-cert__rule { width: 64px; }
     #shopify-section-{{ section.id }} .product-cert__text { font-size: {{ s.text_size_mobile }}px; }
   }
@@ -253,28 +273,30 @@
   "settings": [
     { "type": "header", "content": "Logo 1" },
     { "type": "checkbox", "id": "logo_1_show", "label": "Show logo 1", "default": true },
-    { "type": "image_picker", "id": "logo_1_image", "label": "Logo image", "info": "Upload the lab's official seal. Until then the short mark below is set in type." },
-    { "type": "text", "id": "logo_1_mark", "label": "Short mark (shown without an image)", "default": "IGI" },
+    { "type": "image_picker", "id": "logo_1_image", "label": "Logo image", "info": "Optional: replaces the bundled seal. Upload the seal only; the text is set beside it." },
+    { "type": "text", "id": "logo_1_mark", "label": "Short mark", "default": "IGI" },
+    { "type": "select", "id": "logo_1_style", "label": "Text beside the seal", "options": [{ "value": "wordmark", "label": "Short mark, name underneath" }, { "value": "name", "label": "Name only, with a rule" }], "default": "wordmark" },
     { "type": "textarea", "id": "logo_1_name", "label": "Name beside the logo", "default": "International\nGemological Institute" },
     { "type": "url", "id": "logo_1_link", "label": "Logo link" },
     { "type": "header", "content": "Logo 2" },
     { "type": "checkbox", "id": "logo_2_show", "label": "Show logo 2", "default": true },
-    { "type": "image_picker", "id": "logo_2_image", "label": "Logo image", "info": "Upload the lab's official seal. Until then the short mark below is set in type." },
-    { "type": "text", "id": "logo_2_mark", "label": "Short mark (shown without an image)", "default": "IDT" },
+    { "type": "image_picker", "id": "logo_2_image", "label": "Logo image", "info": "Optional: replaces the bundled seal. Upload the seal only; the text is set beside it." },
+    { "type": "text", "id": "logo_2_mark", "label": "Short mark", "default": "IDT" },
+    { "type": "select", "id": "logo_2_style", "label": "Text beside the seal", "options": [{ "value": "wordmark", "label": "Short mark, name underneath" }, { "value": "name", "label": "Name only, with a rule" }], "default": "name" },
     { "type": "textarea", "id": "logo_2_name", "label": "Name beside the logo", "default": "IDT Gemological\nLaboratories\nWorldwide" },
     { "type": "url", "id": "logo_2_link", "label": "Logo link" },
-    { "type": "range", "id": "logo_height", "label": "Logo height", "min": 40, "max": 140, "step": 4, "unit": "px", "default": 88 },
-    { "type": "range", "id": "logo_name_size", "label": "Logo name size", "min": 10, "max": 20, "step": 1, "unit": "px", "default": 13 },
+    { "type": "range", "id": "logo_height", "label": "Logo height", "min": 40, "max": 140, "step": 4, "unit": "px", "default": 96 },
+    { "type": "range", "id": "logo_name_size", "label": "Logo name size", "min": 10, "max": 20, "step": 1, "unit": "px", "default": 16 },
     { "type": "header", "content": "Content" },
     { "type": "checkbox", "id": "show_ornament", "label": "Show diamond ornament and rules", "default": true },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Certified Diamond Jewellery" },
-    { "type": "range", "id": "heading_size", "label": "Heading size (desktop)", "min": 20, "max": 60, "step": 2, "unit": "px", "default": 42 },
+    { "type": "range", "id": "heading_size", "label": "Heading size (desktop)", "min": 20, "max": 60, "step": 2, "unit": "px", "default": 48 },
     { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Independent certification for confidence in quality and authenticity.</p>" },
-    { "type": "range", "id": "text_size", "label": "Text size (desktop)", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 15 },
-    { "type": "range", "id": "text_size_mobile", "label": "Text size (mobile)", "min": 12, "max": 20, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "text_size", "label": "Text size (desktop)", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "text_size_mobile", "label": "Text size (mobile)", "min": 12, "max": 20, "step": 1, "unit": "px", "default": 15 },
     { "type": "text", "id": "badge_title", "label": "Badge title", "default": "IGI Certification" },
     { "type": "text", "id": "badge_subtitle", "label": "Badge subtitle", "default": "Included with every piece" },
-    { "type": "range", "id": "badge_title_size", "label": "Badge title size", "min": 10, "max": 20, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "badge_title_size", "label": "Badge title size", "min": 10, "max": 20, "step": 1, "unit": "px", "default": 16 },
     { "type": "text", "id": "link_label", "label": "Link label", "info": "Optional. Shown only with a link URL." },
     { "type": "url", "id": "link_url", "label": "Link URL" },
     { "type": "header", "content": "Colours" },
@@ -284,9 +306,9 @@
     { "type": "color", "id": "accent_color", "label": "Accent (ornament and shield)", "default": "#a8874f" },
     { "type": "color", "id": "link_color", "label": "Link", "default": "#222222" },
     { "type": "header", "content": "Layout" },
-    { "type": "range", "id": "max_width", "label": "Card max width", "min": 600, "max": 1400, "step": 20, "unit": "px", "default": 980 },
-    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 },
-    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "max_width", "label": "Card max width", "min": 600, "max": 1400, "step": 20, "unit": "px", "default": 1180 },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 16 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 32 },
     { "type": "range", "id": "padding_mobile", "label": "Padding (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 24 }
   ],
   "presets": [{ "name": "Product certification" }]

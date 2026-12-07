@@ -14,8 +14,10 @@
   position: fixed;
   /* Written by page-progress.js; 0 only until the first measurement. */
   top: var(--page-progress-top, 0px);
-  left: 0;
-  right: 0;
+  /* Full width under the header; narrowed to a panel's own width when the click came
+     from inside one, such as the predictive search dropdown. */
+  left: var(--page-progress-left, 0px);
+  width: var(--page-progress-width, 100%);
   height: 3px;
   z-index: 10001;
   pointer-events: none;

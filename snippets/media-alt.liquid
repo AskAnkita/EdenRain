@@ -1,0 +1,59 @@
+{%- doc -%}
+  Prints a product photo's alt text for people and search engines, as plain unescaped text.
+
+  Product media alt text in the admin is a machine tag, "#Jewelry material_Pear Rose gold": the
+  metal swap (product-metal-media.js), the shape swap, the filter-* gallery classes and the
+  store scripts all group photos by it, so it must stay as it is in the admin. Printed straight
+  into alt="" it is what Google Images and screen readers get, so this turns it into
+  "Three Stone Engagement Ring, pear cut, in rose gold". Print the tag itself in
+  data-media-group for the scripts.
+
+  A photo with a real alt keeps it; a photo with none gets the product title.
+
+  @param {object} media - the product media
+  @param {object} product - the product the media belongs to
+{%- enddoc -%}
+{%- liquid
+  assign raw = media.alt | strip
+  assign title = product.title | default: media.alt
+  assign marker = raw | slice: 0
+  assign out = title
+
+  if raw != blank and marker != '#'
+    assign out = raw
+  elsif marker == '#'
+    assign tag = raw | split: '_' | slice: 1, 9 | join: '_' | downcase
+    assign metal = ''
+    assign shape = ''
+    if tag contains 'white_gold' or tag contains 'white gold'
+      assign metal = 'white gold'
+      assign shape = tag | remove: 'white_gold' | remove: 'white gold' | strip
+    elsif tag contains 'rose gold' or tag contains 'rose_gold'
+      assign metal = 'rose gold'
+      assign shape = tag | remove: 'rose gold' | remove: 'rose_gold' | strip
+    elsif tag contains 'platinum'
+      assign metal = 'platinum'
+      assign shape = tag | remove: 'platinum' | strip
+    elsif tag contains 'silver'
+      assign metal = 'sterling silver'
+      assign shape = tag | remove: 'sterling' | remove: 'silver' | strip
+    elsif tag contains 'gold'
+      assign metal = 'yellow gold'
+      assign shape = tag | remove: 'yellow' | remove: 'gold' | strip
+    endif
+
+    assign title_down = title | downcase
+    assign joiner = ' in '
+    if shape != blank
+      unless title_down contains shape
+        assign out = out | append: ', ' | append: shape | append: ' cut'
+        assign joiner = ', in '
+      endunless
+    endif
+    if metal != blank
+      assign out = out | append: joiner | append: metal
+    endif
+  endif
+
+  echo out
+-%}

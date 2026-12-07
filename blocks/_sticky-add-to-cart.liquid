@@ -93,7 +93,8 @@ style="
       <div class="sticky-atc__content w-full flex items-center small-hide" style="--gap: {{ content_gap }};">
         <div class="sticky-atc__media">
           {%- assign current_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media -%}
-          {{- current_media | image_url: width: 64 | image_tag: height: '64', sizes: '64px', widths: '64', loading: 'lazy', class: 'w-full h-auto object-cover' -}}
+          {%- capture current_media_alt -%}{%- render 'media-alt', media: current_media, product: product -%}{%- endcapture -%}
+          {{- current_media | image_url: width: 64 | image_tag: height: '64', sizes: '64px', widths: '64', loading: 'lazy', alt: current_media_alt, class: 'w-full h-auto object-cover' -}}
         </div>
         <div class="sticky-atc__info">
           <div class="sticky-atc__title">

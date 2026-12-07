@@ -38,14 +38,17 @@
       assign image_class = class
     endif
     assign product_media_image_class = image_class | append: ' product-media__image '
+    assign alt_product = closest.product | default: product
   %}
+  {%- capture readable_alt -%}{%- render 'media-alt', media: media, product: alt_product -%}{%- endcapture -%}
   {%- render 'loading-spinner' -%}
   {{
     media.preview_image
     | image_url: width: 3840
     | image_tag:
       widths: widths,
-      alt: media.alt,
+      alt: readable_alt,
+      data_media_group: media.alt,
       sizes: sizes,
       loading: loading,
       class: product_media_image_class,
@@ -84,7 +87,8 @@
               | image_url: width: 3840
               | image_tag:
                 widths: widths,
-                alt: media.alt,
+                alt: readable_alt,
+                data_media_group: media.alt,
                 sizes: sizes,
                 loading: loading,
                 class: 'deferred-media__poster-image'

@@ -4,7 +4,7 @@
  * Product media carry Shopify's media-grouping alt text -- "#Jewelry material_Gold",
  * "#Jewelry material_white_gold" -- and every variant's own photo sits in one of those
  * groups. main-product.liquid prints the variant -> group map; this reads each photo's
- * alt and hides the ones from other groups. Media with no "#" alt is never hidden, so a
+ * tag (data_media_group, or the alt where that is missing) and hides the ones from other groups. Media with no "#" alt is never hidden, so a
  * product that does not use the convention keeps its whole gallery.
  */
 (function () {
@@ -21,8 +21,10 @@
      (which means it is an ancestor of the real items, not one of them). */
   function itemGroup(item) {
     let group = null;
-    for (const img of item.querySelectorAll('img[alt]')) {
-      const alt = normalise(img.alt);
+    /* The gallery prints readable alt text and keeps the admin tag in data_media_group;
+       an image printed by older markup still carries the tag in its alt. */
+    for (const img of item.querySelectorAll('img[data_media_group], img[alt]')) {
+      const alt = normalise(img.getAttribute('data_media_group') || img.alt);
       if (alt.charAt(0) !== '#') continue;
       if (group && group !== alt) return null;
       group = alt;

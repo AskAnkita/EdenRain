@@ -353,6 +353,50 @@
 
 /* ------------------------------------------------------------- the field itself */
 
+/* The clear (x) and the magnifier are absolutely placed over the input's end,
+   two 4.4rem touch targets side by side. base.css cut the inline field's
+   right padding to 0.5rem, so a long query (a pasted URL) ran underneath both
+   icons and the x sat in the middle of the text. Keep the text clear of them. */
+#header-component .header__search--inline .search__input.field__input {
+  padding-inline-end: 7.6rem;
+}
+
+/* The x used to sit centred in its own 4.4rem box a full button-width from the
+   magnifier, which left a wide hole between them. Pull it in beside the
+   magnifier as a smaller glyph, with no divider: one icon pair at the end of
+   the underline. */
+@media screen and (min-width: 1025px) {
+  #header-component .header__search--inline .reset__button {
+    right: 3.6rem;
+    width: 3.2rem;
+  }
+
+  #header-component .header__search--inline .reset__button .svg-wrapper {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  #header-component .header__search--inline .reset__button::after {
+    display: none;
+  }
+
+  /* Once there is a query the x takes the magnifier's place at the end of the
+     underline and the magnifier goes; Enter still submits. Empty again, the
+     magnifier comes back. */
+  #header-component .header__search--inline .field:has(.search__input:not(:placeholder-shown)) .search__button {
+    display: none;
+  }
+
+  #header-component .header__search--inline .field:has(.search__input:not(:placeholder-shown)) .reset__button {
+    right: 0;
+    justify-content: flex-end;
+  }
+
+  #header-component .header__search--inline .field:has(.search__input:not(:placeholder-shown)) .search__input.field__input {
+    padding-inline-end: 4rem;
+  }
+}
+
 /* The divider between "clear" and the magnifier was a 8%-black rule at a
    different weight to every other line in the panel. */
 .header__search--inline .reset__button:not(:focus-visible)::after,
@@ -369,10 +413,12 @@
    has no children; it comes back by itself as soon as results load or quick
    links are configured. The [open]/[loading] variants are listed because
    component-search.css turns the panel back on with those, at a higher
-   specificity than the bare class. */
-.predictive-search:has(.predictive-search-results__inner:not(:has(> *))):not(:has(.predictive-search-skeleton)),
-predictive-search[open] .predictive-search:has(.predictive-search-results__inner:not(:has(> *))):not(:has(.predictive-search-skeleton)),
-predictive-search[loading] .predictive-search:has(.predictive-search-results__inner:not(:has(> *))):not(:has(.predictive-search-skeleton)) {
+   specificity than the bare class.
+   No :has() inside :has() here: browsers reject a nested :has, and one invalid
+   selector drops the whole rule, which is how the stray line came back. */
+.predictive-search:has(.predictive-search-results__inner):not(:has(.predictive-search-results__inner > *)):not(:has(.predictive-search-skeleton)),
+predictive-search[open] .predictive-search:has(.predictive-search-results__inner):not(:has(.predictive-search-results__inner > *)):not(:has(.predictive-search-skeleton)),
+predictive-search[loading] .predictive-search:has(.predictive-search-results__inner):not(:has(.predictive-search-results__inner > *)):not(:has(.predictive-search-skeleton)) {
   display: none;
 }
 

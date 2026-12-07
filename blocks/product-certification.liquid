@@ -1,0 +1,266 @@
+{%- comment -%}
+  Certification card for the product page's buy column, built to the client's reference: the IGI
+  seal and wordmark beside the IDT seal and name, a diamond ornament, "Certified Diamond
+  Jewellery", a line of copy and an "IGI certification" shield badge. Sits under "We've Got You
+  Covered", above the accordions.
+
+  The official seals ship in assets/ (certification-igi-seal.png, certification-idt-seal.png); an
+  image uploaded in the editor replaces either one.
+{%- endcomment -%}
+{%- assign b = block.settings -%}
+<div class="product-cert-card" {{ block.shopify_attributes }}>
+  {%- if b.show_seal_1 or b.show_seal_2 -%}
+    <div class="product-cert-card__logos{% if b.show_seal_1 and b.show_seal_2 %} product-cert-card__logos--pair{% endif %}">
+      {%- if b.show_seal_1 -%}
+        <div class="product-cert-card__logo product-cert-card__logo--igi">
+          <div class="product-cert-card__logo-row">
+            {%- if b.seal_1_image != blank -%}
+              {{ b.seal_1_image | image_url: width: 240 | image_tag: class: 'product-cert-card__seal', loading: 'lazy', alt: b.seal_1_alt }}
+            {%- else -%}
+              <img class="product-cert-card__seal" src="{{ 'certification-igi-seal.png' | asset_url }}" alt="{{ b.seal_1_alt | escape }}" width="400" height="400" loading="lazy">
+            {%- endif -%}
+            {%- if b.logo_1_mark != blank -%}
+              <span class="product-cert-card__mark">{{ b.logo_1_mark | escape }}</span>
+            {%- endif -%}
+          </div>
+          {%- if b.logo_1_name != blank -%}
+            <span class="product-cert-card__caption">{{ b.logo_1_name | escape }}</span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      {%- if b.show_seal_2 -%}
+        <div class="product-cert-card__logo product-cert-card__logo--idt">
+          <div class="product-cert-card__logo-row">
+            {%- if b.seal_2_image != blank -%}
+              {{ b.seal_2_image | image_url: width: 240 | image_tag: class: 'product-cert-card__seal', loading: 'lazy', alt: b.seal_2_alt }}
+            {%- else -%}
+              <img class="product-cert-card__seal" src="{{ 'certification-idt-seal.png' | asset_url }}" alt="{{ b.seal_2_alt | escape }}" width="400" height="400" loading="lazy">
+            {%- endif -%}
+            {%- if b.logo_2_name != blank -%}
+              <span class="product-cert-card__name">{{ b.logo_2_name | escape | newline_to_br }}</span>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  {%- if b.show_ornament -%}
+    <div class="product-cert-card__ornament" aria-hidden="true">
+      <span class="product-cert-card__rule"></span>
+      <svg class="product-cert-card__gem" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round">
+        <path d="M6 1h12l5 6-11 12L1 7z"/><path d="M1 7h22M9 1 7 7l5 12 5-12-2-6M7 7l5-6 5 6"/>
+      </svg>
+      <span class="product-cert-card__rule"></span>
+    </div>
+  {%- endif -%}
+
+  {%- if b.heading != blank -%}
+    <div class="product-cert-card__heading">{{ b.heading | escape }}</div>
+  {%- endif -%}
+
+  {%- if b.show_ornament and b.text != blank -%}
+    <div class="product-cert-card__dots" aria-hidden="true"><span></span></div>
+  {%- endif -%}
+
+  {%- if b.text != blank -%}
+    <div class="product-cert-card__text">{{ b.text }}</div>
+  {%- endif -%}
+
+  {%- if b.badge_title != blank or b.badge_subtitle != blank -%}
+    <div class="product-cert-card__badge">
+      <svg class="product-cert-card__shield" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M16 1.5 3 6.5v10c0 8.2 5.6 14.6 13 17.5 7.4-2.9 13-9.3 13-17.5v-10z"/><path d="m10.5 18 4 4 7.5-8"/>
+      </svg>
+      <span class="product-cert-card__badge-rule" aria-hidden="true"></span>
+      <span class="product-cert-card__badge-copy">
+        {%- if b.badge_title != blank -%}<span class="product-cert-card__badge-title">{{ b.badge_title | escape }}</span>{%- endif -%}
+        {%- if b.badge_subtitle != blank -%}<span class="product-cert-card__badge-subtitle">{{ b.badge_subtitle | escape }}</span>{%- endif -%}
+      </span>
+    </div>
+  {%- endif -%}
+
+  {%- if b.link_label != blank and b.link_url != blank -%}
+    <a class="product-cert-card__link" href="{{ b.link_url }}">{{ b.link_label | escape }}</a>
+  {%- endif -%}
+</div>
+
+<style>
+  .product-cert-card {
+    background: {{ b.background_color }};
+    border: 1px solid {{ b.border_color }};
+    color: {{ b.text_color }};
+    margin-block: {{ b.margin_top }}px {{ b.margin_bottom }}px;
+    padding: {{ b.padding }}px {{ b.padding | times: 0.75 | round }}px;
+    text-align: center;
+  }
+  .product-cert-card__logos {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 22px;
+  }
+  .product-cert-card__logos--pair > * { flex: 1 1 0; min-width: 0; }
+  .product-cert-card__logos--pair > * + * { border-left: 1px solid {{ b.border_color }}; }
+  .product-cert-card__logo {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  .product-cert-card__logo-row { align-items: center; display: flex; gap: 10px; }
+  .product-cert-card__seal {
+    display: block;
+    flex: none;
+    height: {{ b.seal_size }}px;
+    object-fit: contain;
+    width: {{ b.seal_size }}px;
+  }
+  .product-cert-card .product-cert-card__mark {
+    font-family: var(--font-body--family, Arial, sans-serif);
+    font-size: {{ b.seal_size | times: 0.72 | round }}px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1;
+  }
+  .product-cert-card .product-cert-card__caption {
+    font-size: {{ b.logo_text_size | times: 0.85 | round }}px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+  .product-cert-card .product-cert-card__name {
+    border-left: 1px solid {{ b.text_color }};
+    font-size: {{ b.logo_text_size }}px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    line-height: 1.3;
+    padding-left: 10px;
+    text-align: left;
+    text-transform: uppercase;
+  }
+  .product-cert-card__ornament {
+    align-items: center;
+    color: {{ b.accent_color }};
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .product-cert-card__rule { background: currentColor; height: 1px; width: 72px; }
+  .product-cert-card__gem { height: 18px; width: 22px; }
+  .product-cert-card .product-cert-card__heading {
+    font-family: var(--font-heading--family, inherit);
+    font-size: {{ b.heading_size }}px;
+    font-weight: 400;
+    line-height: 1.15;
+  }
+  .product-cert-card__dots {
+    color: {{ b.accent_color }};
+    display: flex;
+    justify-content: center;
+    margin: 10px 0 12px;
+  }
+  .product-cert-card__dots span { background: currentColor; height: 1px; position: relative; width: 70px; }
+  .product-cert-card__dots span::before,
+  .product-cert-card__dots span::after {
+    background: currentColor;
+    content: '';
+    height: 4px;
+    position: absolute;
+    top: -1.5px;
+    transform: rotate(45deg);
+    width: 4px;
+  }
+  .product-cert-card__dots span::before { left: -2px; }
+  .product-cert-card__dots span::after { right: -2px; }
+  .product-cert-card .product-cert-card__text { font-size: {{ b.text_size }}px; line-height: 1.5; }
+  .product-cert-card .product-cert-card__text p { font-size: inherit; line-height: inherit; margin: 0; }
+  .product-cert-card__badge {
+    align-items: center;
+    display: inline-flex;
+    gap: 12px;
+    margin-top: 18px;
+    text-align: left;
+  }
+  .product-cert-card__shield { color: {{ b.accent_color }}; flex: none; height: 30px; width: 26px; }
+  .product-cert-card__badge-rule { align-self: stretch; background: {{ b.border_color }}; width: 1px; }
+  .product-cert-card__badge-copy { display: flex; flex-direction: column; gap: 2px; }
+  .product-cert-card .product-cert-card__badge-title {
+    font-size: {{ b.badge_size }}px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .product-cert-card .product-cert-card__badge-subtitle {
+    font-size: {{ b.badge_size | times: 0.78 | round }}px;
+    letter-spacing: .1em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .product-cert-card__link {
+    color: {{ b.link_color }};
+    display: block;
+    font-size: {{ b.text_size }}px;
+    margin-top: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media screen and (max-width: 749px) {
+    .product-cert-card { padding: {{ b.padding | times: 0.75 | round }}px 14px; }
+    .product-cert-card__logo { padding-inline: 8px; }
+    .product-cert-card__seal { height: {{ b.seal_size | times: 0.8 | round }}px; width: {{ b.seal_size | times: 0.8 | round }}px; }
+    .product-cert-card .product-cert-card__mark { font-size: {{ b.seal_size | times: 0.58 | round }}px; }
+    .product-cert-card .product-cert-card__name { font-size: {{ b.logo_text_size | times: 0.85 | round }}px; }
+    .product-cert-card .product-cert-card__caption { font-size: {{ b.logo_text_size | times: 0.72 | round }}px; }
+    .product-cert-card .product-cert-card__heading { font-size: {{ b.heading_size | times: 0.85 | round }}px; }
+    .product-cert-card__rule { width: 48px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Certification",
+  "tag": null,
+  "settings": [
+    { "type": "header", "content": "IGI (left)" },
+    { "type": "checkbox", "id": "show_seal_1", "label": "Show", "default": true },
+    { "type": "image_picker", "id": "seal_1_image", "label": "Seal image", "info": "Optional. Defaults to the IGI seal." },
+    { "type": "text", "id": "seal_1_alt", "label": "Seal description", "default": "International Gemological Institute (IGI) seal" },
+    { "type": "text", "id": "logo_1_mark", "label": "Wordmark", "default": "IGI" },
+    { "type": "text", "id": "logo_1_name", "label": "Caption", "default": "International Gemological Institute" },
+    { "type": "header", "content": "IDT (right)" },
+    { "type": "checkbox", "id": "show_seal_2", "label": "Show", "default": true },
+    { "type": "image_picker", "id": "seal_2_image", "label": "Seal image", "info": "Optional. Defaults to the IDT seal." },
+    { "type": "text", "id": "seal_2_alt", "label": "Seal description", "default": "IDT Gemological Laboratories Worldwide seal" },
+    { "type": "textarea", "id": "logo_2_name", "label": "Name beside the seal", "default": "IDT Gemological\nLaboratories\nWorldwide" },
+    { "type": "range", "id": "seal_size", "label": "Seal size", "min": 32, "max": 96, "step": 2, "unit": "px", "default": 56 },
+    { "type": "range", "id": "logo_text_size", "label": "Lab name size", "min": 8, "max": 16, "step": 1, "unit": "px", "default": 11 },
+    { "type": "header", "content": "Content" },
+    { "type": "checkbox", "id": "show_ornament", "label": "Show diamond ornament and rules", "default": true },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Certified Diamond Jewellery" },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 16, "max": 40, "step": 1, "unit": "px", "default": 28 },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Independent certification for confidence in quality and authenticity.</p>" },
+    { "type": "range", "id": "text_size", "label": "Text size", "min": 11, "max": 20, "step": 1, "unit": "px", "default": 13 },
+    { "type": "text", "id": "badge_title", "label": "Badge title", "default": "IGI Certification" },
+    { "type": "text", "id": "badge_subtitle", "label": "Badge subtitle", "default": "Included with every piece" },
+    { "type": "range", "id": "badge_size", "label": "Badge title size", "min": 9, "max": 18, "step": 1, "unit": "px", "default": 12 },
+    { "type": "text", "id": "link_label", "label": "Link label", "info": "Optional. Shown only with a link URL." },
+    { "type": "url", "id": "link_url", "label": "Link URL" },
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "border_color", "label": "Border and dividers", "default": "#d9d9d9" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#222222" },
+    { "type": "color", "id": "accent_color", "label": "Accent (ornament and shield)", "default": "#a8874f" },
+    { "type": "color", "id": "link_color", "label": "Link", "default": "#222222" },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "padding", "label": "Inner padding", "min": 8, "max": 48, "step": 2, "unit": "px", "default": 28 },
+    { "type": "range", "id": "margin_top", "label": "Space above", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 8 },
+    { "type": "range", "id": "margin_bottom", "label": "Space below", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 24 }
+  ],
+  "presets": [{ "name": "Certification" }]
+}
+{% endschema %}

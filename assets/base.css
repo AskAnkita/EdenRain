@@ -21475,6 +21475,15 @@ footer.section-footer .email-signup__input {
   #header-component .header__column--left .search-action {
     width: 100%;
     max-width: 25rem;
+    transition: max-width 0.35s ease;
+  }
+
+  /* Compact at rest; it opens out while someone is typing in it, and stays open
+     while it holds a query, so a pasted product name is readable. The cap keeps
+     it clear of the centred logo on narrow desktops. */
+  #header-component .header__column--left .search-action:has(.search__input:focus),
+  #header-component .header__column--left .search-action:has(.search__input:not(:placeholder-shown)) {
+    max-width: min(46rem, calc(50vw - 22rem));
   }
 
   /* The theme draws the field's underline on .field::after, which carries both

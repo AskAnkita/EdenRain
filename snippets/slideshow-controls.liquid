@@ -119,6 +119,7 @@
       {% case style %}
         {% when 'thumbnails' %}
           {% for media in thumbnails %}
+            {%- capture thumb_alt -%}{%- render 'media-alt', media: media, product: closest.product -%}{%- endcapture -%}
             {% if media.media_type == 'image' %}
               <button
                 class="swiper-slide swiper-control button button-unstyled swiper-controls__thumbnail{% if show_variant_media_grouped %} filter-{{ media.alt | escape | downcase | replace: ' ', '-' | replace: '(', '-' | replace: ')', '-' }}{% endif %}"
@@ -133,7 +134,8 @@
                     loading: 'lazy',
                     sizes: thumbnail_sizes,
                     widths: thumbnail_widths,
-                    alt: media.alt
+                    alt: thumb_alt,
+                    data_media_group: media.alt
                 }}
               </button>
             {%- elsif media.media_type == 'model' -%}
@@ -150,7 +152,8 @@
                     loading: 'lazy',
                     sizes: thumbnail_sizes,
                     widths: thumbnail_widths,
-                    alt: media.alt
+                    alt: thumb_alt,
+                    data_media_group: media.alt
                 }}
 
                 <span class="swiper-controls__thumbnail-badge">
@@ -180,7 +183,8 @@
                     loading: 'lazy',
                     sizes: thumbnail_sizes,
                     widths: thumbnail_widths,
-                    alt: media.alt
+                    alt: thumb_alt,
+                    data_media_group: media.alt
                 }}
 
                 <span class="swiper-controls__thumbnail-badge">
