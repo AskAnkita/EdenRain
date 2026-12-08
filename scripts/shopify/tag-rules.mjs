@@ -116,7 +116,15 @@ export const metal = [
 // The setting, not the shape. `anniversary-rings`, `eternity-rings`, `curved-wedding-bands` and
 // `stackable-rings` are already automated on these tags and were standing empty.
 export const style = [
-  rule('solitaire', [/\bsolitaire\b/], { from: 'all' }),
+  // A solitaire is one stone on a plain band. A pave band, a halo, a hidden halo or side stones
+  // make it something else, and since this rule reads the product's own tags, a stale
+  // `style:solitaire` would otherwise keep itself alive. A solitaire bridal set is two rings
+  // (the solitaire plus a pave band), so it lives in Bridal Sets only: next to single solitaires
+  // its price reads as one ring's.
+  rule('solitaire', [/\bsolitaire\b/], {
+    from: 'all',
+    not: [/\bbridal[\s-]sets?\b/, /\bpav[e\u00e9]/, /\bhalo\b/, /side[\s-]stone/],
+  }),
   // `not` on hidden halo, which would otherwise match twice over: `\bhalo\b` finds the "halo"
   // in the `style:hidden-halo` tag this rule reads, and a hidden halo is the one setting that is
   // NOT a halo ring - the stones sit under the centre stone where no one sees them, which is why

@@ -16,6 +16,7 @@
 //   (up to three levels: Engagement > Shop by Style > Solitaire).
 
 const tag = (value) => ({ column: 'TAG', relation: 'EQUALS', condition: value });
+const notTag = (value) => ({ column: 'TAG', relation: 'NOT_EQUALS', condition: value });
 
 export const collections = [
   // Engagement: by style (most already exist in the store; they are only created if missing)
@@ -34,7 +35,8 @@ export const collections = [
   // hand, so setup-store.mjs will not do it unless you pass --convert-manual. The four with
   // rules were converted on 2026-11-13 after checking that every hand-added piece carried the
   // tag, so nothing was lost.
-  { handle: 'solitaire', title: 'Solitaire Engagement Rings', rules: [tag('style:solitaire'), tag('type:engagement-ring')] },
+  // `notTag('style:pave')`: a pave band makes it a side-stone ring, not a solitaire (2026-12-08).
+  { handle: 'solitaire', title: 'Solitaire Engagement Rings', rules: [tag('style:solitaire'), tag('type:engagement-ring'), notTag('style:pave')] },
   { handle: 'side-stone', title: 'Side Stone Engagement Rings', rules: [tag('style:side-stone'), tag('type:engagement-ring')] },
   { handle: 'halo', title: 'Halo Engagement Rings', rules: [tag('style:halo'), tag('type:engagement-ring')] },
   { handle: 'three-stone', title: 'Three Stone Engagement Rings', rules: [tag('style:three-stone'), tag('type:engagement-ring')] },

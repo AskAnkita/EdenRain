@@ -184,6 +184,31 @@ if (!customElements.get('media-gallery')) {
        * @param {HTMLElement} mediaElement - The active media element
        * @param {number} mediaIndex - The index of the media in the gallery
        */
+      /**
+       * Puts the grid's photos in the order of a freshly rendered gallery, when
+       * both hold exactly the same media. Returns false when they differ, so the
+       * caller swaps the gallery as before. Elements that are not photos (the 3D
+       * tile) are left in the DOM where they are: moving an iframe reloads it.
+       */
+      reorderGridFrom(fresh) {
+        const grid = this.querySelector('.media-gallery__grid');
+        const freshGrid = fresh.querySelector('.media-gallery__grid');
+        if (!grid || !freshGrid) return false;
+        const idOf = (item) => item.querySelector('[data-media-id]')?.dataset.mediaId || '';
+        const items = Array.from(grid.children).filter((item) => idOf(item));
+        const wanted = Array.from(freshGrid.children).map(idOf).filter(Boolean);
+        if (!items.length || items.length !== wanted.length) return false;
+        const byId = new Map(items.map((item) => [idOf(item), item]));
+        if (byId.size !== items.length || !wanted.every((id) => byId.has(id))) return false;
+        let next = items[items.length - 1].nextSibling;
+        for (let i = wanted.length - 1; i >= 0; i--) {
+          const item = byId.get(wanted[i]);
+          if (item.nextSibling !== next) grid.insertBefore(item, next);
+          next = item;
+        }
+        return true;
+      }
+
       swapGridMedia() {
         try {
           if (typeof MainEvents !== 'undefined' && MainEvents.variantUpdate) {
@@ -194,6 +219,17 @@ if (!customElements.get('media-gallery')) {
 
                 const newMediaGallery = source.querySelector('media-gallery');
                 if (!newMediaGallery) return;
+                // Same photos, new order: reorder in place. Swapping the whole
+                // gallery threw away what other scripts had put in it, and the
+                // 3D viewer tile reloaded on every metal swatch.
+                if (this.reorderGridFrom(newMediaGallery)) {
+                  try {
+                    this.scrollIntoView({ behavior: 'smooth' });
+                  } catch (e) {
+                    // ignore scrolling errors
+                  }
+                  return;
+                }
                 this.replaceWith(newMediaGallery);
 
                 try {

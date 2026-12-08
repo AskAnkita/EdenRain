@@ -54,9 +54,50 @@
   }
 }
 
+/*
+  "Soft pill": the look of the "Try it on your hand" pill inside the iJewel
+  ring builder - white, a hairline grey edge, grey sentence-case label, fully
+  rounded. Only colours are named here (as --cta-* pairs); the hover itself is
+  still eden-actions.css's shared crossfade.
+*/
+.eden-action--pill {
+  --cta-fill: #ffffff;
+  --cta-ink: #5c5c5c;
+  --cta-edge: #e1e1e1;
+  --cta-fill-hover: #f4f4f4;
+  --cta-ink-hover: #1f1f1f;
+  --cta-edge-hover: #cfcfcf;
+}
+
+.ijewel-try-on__button.eden-action--pill {
+  border-width: 1px;
+  border-radius: var(--tryon-radius, 30px);
+  font-family: var(--font-body--family, inherit);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.ijewel-try-on__button.eden-action {
+  text-transform: var(--tryon-case, none);
+}
+
+.ijewel-try-on__pill.eden-action--pill {
+  min-height: 0;
+  gap: 1rem;
+  padding: 0.75rem 1.8rem 0.75rem 1.5rem;
+  box-shadow: none;
+  line-height: 1.3;
+}
+
+@media screen and (min-width: 750px) {
+  .ijewel-try-on__pill.eden-action--pill {
+    padding: 0.85rem 2rem 0.85rem 1.6rem;
+  }
+}
+
 .ijewel-try-on__pill .ijewel-try-on__icon {
-  width: 1.6em;
-  height: 1.6em;
+  width: 1.35em;
+  height: 1.35em;
 }
 
 .ijewel-try-on__button--top-right.ijewel-try-on__pill { top: var(--tryon-edge); right: var(--tryon-edge); }
@@ -157,15 +198,251 @@
   position: relative;
   flex: 1;
   min-height: 0;
+  overflow: hidden;
   background: #f6f6f4;
 }
 
+/* iJewel paints its round logo down the viewer's left edge (bottom left,
+   and top left too with the camera on) and only lets whitelabel plans switch
+   it off. The frame runs this much past the LEFT of its box, so the logos
+   fall outside the box's hidden overflow while the zoom buttons at the
+   bottom right stay whole. fit() in ijewel-try-on.js sets the same crop
+   inline, scaled; this is the fallback before it runs. */
 .ijewel-try-on__frame {
+  --ijewel-logo-crop: 72px;
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  left: calc(-1 * var(--ijewel-logo-crop));
+  width: calc(100% + var(--ijewel-logo-crop));
   height: 100%;
   border: 0;
+}
+
+/* ---------------------------------------------------- the 3D tile */
+
+/* The model as one of the gallery photos. A cross-origin frame takes every
+   pointer, so on a phone a drag on this slide turns the ring rather than the
+   carousel; the thumbnails and arrows still move on. */
+.ijewel-try-on__tile {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: #f8f8f8; /* iJewel's own viewer backdrop */
+}
+
+.ijewel-try-on__tile .ijewel-try-on__frame {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--ijewel-logo-crop));
+  width: calc(100% + var(--ijewel-logo-crop));
+  height: 100%;
+  border: 0;
+}
+
+/* Focus is parked on the tile while the pointer is on iJewel's AR button
+   (placeSensor); it is not a keyboard stop. */
+.ijewel-try-on__tile:focus {
+  outline: none;
+}
+
+.ijewel-try-on__tile--slide {
+  width: 100%;
+  height: auto;
+}
+
+@media screen and (min-width: 750px) {
+  .ijewel-try-on__tile.media-gallery__grid-item--wide {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* The caption pointing at iJewel's AR button (placeHint in ijewel-try-on.js).
+   It sits under the button (iJewel's hover tooltip owns the space to its
+   left), never over it, and takes no taps. */
+.ijewel-try-on__ar-hint {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.9rem;
+  background: rgb(255 255 255 / 0.9);
+  color: #5c5c5c;
+  font-family: var(--font-body--family, inherit);
+  font-size: 1.3rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* A clear ring round iJewel's AR button (placeSensor in ijewel-try-on.js):
+   the pointer crosses it on the way to the button, which is how the tile
+   knows the next tap into the frame turned the camera on. The hole over the
+   button lets the tap itself through. */
+.ijewel-try-on__ar-sensor {
+  position: absolute;
+  z-index: 4;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.ijewel-try-on__ar-hint-arrow {
+  font-size: 1.4rem;
+}
+
+@media screen and (min-width: 750px) {
+  .ijewel-try-on__ar-hint {
+    font-size: 1.4rem;
+  }
+}
+
+/* The pill laid over iJewel's AR button (fitTiles in ijewel-try-on.js): it
+   only paints, and the clear twin below takes the taps, with a hole over the
+   AR button so a tap on the pill's middle reaches it. */
+/* The hand goes to the right end, over their button: see fitTiles. */
+.ijewel-try-on__pill--over-ar.eden-action {
+  pointer-events: none;
+  flex-direction: row-reverse;
+  justify-content: center;
+}
+
+.ijewel-try-on__pill--over-ar.eden-action--pill {
+  padding-inline: 1.8rem 1.5rem;
+}
+
+@media screen and (min-width: 750px) {
+  .ijewel-try-on__pill--over-ar.eden-action--pill {
+    padding-inline: 2rem 1.6rem;
+  }
+}
+
+/* The invisible viewer whose AR button fills the pill (fitTrigger in
+   ijewel-try-on.js). It takes taps only once its model is ready; once the
+   camera starts it becomes the visible viewer, filling the tile. */
+.ijewel-try-on__trigger {
+  position: absolute;
+  z-index: 5;
+  overflow: hidden;
+  border-radius: var(--tryon-radius, 30px);
+  pointer-events: none;
+}
+
+.ijewel-try-on__trigger[data-ready] {
+  pointer-events: auto;
+}
+
+.ijewel-try-on__trigger-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  opacity: 0;
+  transform-origin: 0 0;
+}
+
+.ijewel-try-on__trigger[data-live] {
+  inset: 0;
+  border-radius: 0;
+  pointer-events: auto;
+}
+
+.ijewel-try-on__trigger[data-live] .ijewel-try-on__trigger-frame {
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+}
+
+.ijewel-try-on__hit {
+  position: absolute;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ijewel-try-on__hit:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.ijewel-try-on__thumb {
+  position: relative;
+}
+
+.ijewel-try-on__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+}
+
+.ijewel-try-on__thumb-badge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  color: #1a1a1a;
+}
+
+/* Our loading cover over iJewel's own splash (blocks/ijewel-try-on.liquid).
+   It takes no clicks, so nothing behind it is ever blocked; the script fills
+   the bar as the viewer loads and fades the cover once the hold has run. */
+.ijewel-try-on__cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4rem;
+  background: var(--tryon-loader-bg, #ffffff);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 400ms ease;
+}
+
+.ijewel-try-on__cover[hidden] {
+  display: none;
+}
+
+.ijewel-try-on__cover[data-fading] {
+  opacity: 0;
+}
+
+.ijewel-try-on__mark {
+  display: block;
+  width: var(--tryon-loader-width-mobile, 160px);
+  max-width: 70%;
+  height: auto;
+}
+
+.ijewel-try-on__progress {
+  position: relative;
+  width: var(--tryon-loader-width-mobile, 160px);
+  max-width: 70%;
+  height: 2px;
+  overflow: hidden;
+  background: var(--tryon-progress-track, #e6e6e6);
+}
+
+.ijewel-try-on__progress-bar {
+  position: absolute;
+  inset: 0;
+  background: var(--tryon-progress, #1a1a1a);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+@media (min-width: 750px) {
+  .ijewel-try-on__mark,
+  .ijewel-try-on__progress {
+    width: var(--tryon-loader-width, 240px);
+  }
 }
 
 html.ijewel-try-on-open {
@@ -185,4 +462,100 @@ html.ijewel-try-on-open {
   font-size: 1.3rem;
   line-height: 1.5;
   opacity: 0.75;
+}
+
+/* The 3D slide shows our metal swatches bottom centre, right where the
+   phone gallery's prev/next arrows sit. While that slide is showing, the
+   arrows move out to the slide's two edges so both stay tappable. */
+.swiper-main:has(.ijewel-try-on__tile.swiper-slide-active) .swiper-actions--bottom_center .swiper-btns-wrap {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding-inline: 12px;
+}
+
+/* Metal swatches on the 3D tile (makeMetalSwatches in ijewel-try-on.js).
+   Drawn like iJewel's own configurator - metal balls on a frosted pill - but
+   ours, so they stay put when the ring is turned. Round on purpose: they are
+   pictures of metal, not buttons of the theme. */
+.ijewel-try-on__metals {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 14px;
+  display: flex;
+  gap: 8px;
+  padding: 5px 8px;
+  transform: translateX(-50%);
+  border: 1px solid #efefef;
+  border-radius: 999px;
+  background: rgba(239, 239, 239, 0.6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.ijewel-try-on__metal {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px transparent, inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+  transition: box-shadow 0.2s ease;
+}
+
+.ijewel-try-on__metal[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #1a1a1a, inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.ijewel-try-on__metal:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 4px;
+}
+
+.ijewel-try-on__metal--yellow {
+  background: radial-gradient(circle at 35% 30%, #fff8d6 0 12%, #f3cf63 30%, #c99a2e 65%, #8a6412 100%);
+}
+
+.ijewel-try-on__metal--white {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0 12%, #e3e4e6 30%, #a9abb0 65%, #6d6f74 100%);
+}
+
+.ijewel-try-on__metal--rose {
+  background: radial-gradient(circle at 35% 30%, #fff0ea 0 12%, #eab3a1 30%, #c27a66 65%, #84493a 100%);
+}
+
+@media screen and (max-width: 749px) {
+  .ijewel-try-on__metals {
+    bottom: 10px;
+    gap: 6px;
+  }
+
+  .ijewel-try-on__metal {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* Plain words laid over iJewel's [AR] button (placeArLabel in
+   ijewel-try-on.js). It paints only: taps fall through to iJewel's button
+   underneath, which is what starts the camera. */
+.ijewel-try-on__ar-label {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.12);
+  color: #1a1a1a;
+  font-family: var(--font-body--family, inherit);
+  font-weight: 600;
+  line-height: 1.05;
+  text-align: center;
+  pointer-events: none;
 }

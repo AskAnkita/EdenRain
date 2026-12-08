@@ -80,14 +80,29 @@
 
   function rebuildSwiper(wrapper, group, filtering) {
     const slides = wrapperSlides.get(wrapper);
-    const shown = slides.filter((slide) => !filtering || itemGroup(slide) === null || itemGroup(slide) === group);
-    const current = Array.from(wrapper.children).filter((el) => el.classList.contains('swiper-slide'));
+    const shown = slides.filter(
+      (slide) =>
+        !slide.hasAttribute('data-ijewel-tile') &&
+        (!filtering || itemGroup(slide) === null || itemGroup(slide) === group)
+    );
+    const all = Array.from(wrapper.children).filter((el) => el.classList.contains('swiper-slide'));
+    /* Slides another script added (the 3D viewer) stay where they are: taking an iframe
+       out and putting it back reloads it, so the ring reloaded on every metal swatch. */
+    const kept = all.filter((el) => el.hasAttribute('data-ijewel-tile'));
+    const current = all.filter((el) => !kept.includes(el));
     const unchanged = current.length === shown.length && current.every((slide, i) => slide === shown[i]);
     for (const slide of slides) slide.hidden = false;
     if (unchanged) return;
 
+    /* Each kept slide keeps its place in the count: the Nth slide before stays the Nth. */
+    const order = shown.slice();
+    kept.forEach((el) => order.splice(Math.min(all.indexOf(el), order.length), 0, el));
     current.forEach((slide) => slide.remove());
-    shown.forEach((slide) => wrapper.appendChild(slide));
+    let next = null;
+    for (let i = order.length - 1; i >= 0; i--) {
+      if (!kept.includes(order[i])) wrapper.insertBefore(order[i], next);
+      next = order[i];
+    }
 
     const swiper = wrapper.parentElement && wrapper.parentElement.swiper;
     if (!swiper || swiper.destroyed) return;

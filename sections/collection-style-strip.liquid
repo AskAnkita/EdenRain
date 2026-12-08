@@ -507,7 +507,32 @@
             if item_photo == blank and item_is_url == false
               assign item_photo = item_collection.image
               if item_photo == blank
-                assign item_photo = item_collection.products.first.featured_image
+                comment
+                  A bridal set is tagged with its ring's style too (the emerald set carries both
+                  style:bridal-set and Style:Solitaire), so it can come first in Solitaire and
+                  put two rings on a card that should show one stone (client, 2026-12-07). Pass
+                  over sets everywhere but the Bridal Sets card; the first piece stays the last
+                  resort if a collection holds nothing else.
+                endcomment
+                assign item_wants_sets = false
+                if item_key contains 'bridal'
+                  assign item_wants_sets = true
+                endif
+                for item_product in item_collection.products limit: 24
+                  if item_wants_sets == false
+                    assign item_product_tags = item_product.tags | join: ',' | downcase
+                    if item_product_tags contains 'style:bridal-set' or item_product.handle contains 'bridal-set'
+                      continue
+                    endif
+                  endif
+                  assign item_photo = item_product.featured_image
+                  if item_photo != blank
+                    break
+                  endif
+                endfor
+                if item_photo == blank
+                  assign item_photo = item_collection.products.first.featured_image
+                endif
               endif
             endif
 

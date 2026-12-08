@@ -3,6 +3,9 @@
   where the viewer's hand button starts the camera try-on.
 
   Which model, in order:
+  0. variant metafield custom.model_source_embed (URL) - one link per variant,
+     for shape-merged products where each cut is its own design code and model;
+     variants without one hide the button;
   1. product metafield custom.model_source_embed (URL) - a full iJewel embed link
      for this one product, as iJewel's own Shopify guide names it;
   2. product metafield custom.model_tag (text) - an iJewel tag for this product;
@@ -27,11 +30,23 @@
   assign url_by_variant = ''
   assign current_url = ''
 
-  if override_url != blank
+  for variant in product.variants
+    assign variant_url = variant.metafields.custom.model_source_embed.value | strip
+    if variant_url != blank
+      assign url_by_variant = url_by_variant | append: variant.id | append: '|' | append: variant_url | append: ' '
+      if variant.id == current.id
+        assign current_url = variant_url
+      endif
+    endif
+  endfor
+
+  if url_by_variant != blank
+    # variant links win: one model per cut; variants without one hide the button
+  elsif override_url != blank
     assign current_url = override_url
   elsif override_tag != blank and folder != blank
     assign tag = override_tag | url_encode
-    assign current_url = base | append: '/embedded?tag=' | append: tag | append: '&scope=' | append: folder
+    assign current_url = base | append: '/embedded?tag=' | append: tag | append: '&scope=' | append: folder | append: '&isAutoplay=true'
   elsif folder != blank
     for variant in product.variants
       case bs.match_by
@@ -62,7 +77,7 @@
         continue
       endunless
       assign key = key | url_encode
-      assign variant_url = base | append: '/embedded?tag=' | append: key | append: '&scope=' | append: folder
+      assign variant_url = base | append: '/embedded?tag=' | append: key | append: '&scope=' | append: folder | append: '&isAutoplay=true'
       if bs.quality != 'standard'
         assign variant_url = variant_url | append: '&quality=' | append: bs.quality
       endif
@@ -81,6 +96,21 @@
   assign clear = 'rgba(0,0,0,0)'
 -%}
 
+{%- comment -%}
+  The mark on the loading cover. iJewel paints its own logo and bar while the
+  model downloads, inside the frame where our CSS cannot reach, so an opaque
+  cover of ours sits over the stage until the model is on screen - the same
+  idea as the ring builder's cover (sections/ijewel-studio.liquid).
+{%- endcomment -%}
+{%- capture loader_src -%}
+  {%- if bs.loader_image != blank -%}
+    {{- bs.loader_image | image_url: width: 720 -}}
+  {%- elsif bs.loader_image_asset != blank -%}
+    {%- render 'image-source', file: bs.loader_image_asset, width: 720 -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- assign loader_src = loader_src | strip -%}
+
 {%- liquid
   assign show = false
   if bs.enabled
@@ -96,14 +126,29 @@
     class="ijewel-try-on ijewel-try-on--{{ bs.placement }} ijewel-try-on--{{ bs.alignment }}{% if bs.full_width %} ijewel-try-on--full{% endif %}"
     data-url="{{ current_url | escape }}"
     data-title="{{ bs.dialog_heading | default: bs.label | escape }}"
+    data-ar-hint="{{ bs.ar_hint | escape }}"
+    data-ar-label="{{ bs.ar_label | escape }}"
     data-placement="{{ bs.placement }}"
     data-media-position="{{ bs.media_position }}"
+    {% if bs.ar_only %}data-ar-only{% endif %}
+    {% if bs.metal_swatches %}data-metal-swatches{% endif %}
+    data-metal-axis="{{ bs.metal_axis | strip | escape }}"
+    data-metal-current="{{ current.title | escape }}"
+    data-metals-label="{{ bs.metals_label | escape }}"
+    data-loader-hold="{{ bs.loader_hold | times: 1000 }}"
+    {% if bs.show_viewer and bs.placement == 'gallery' %}data-viewer{% endif %}
+    data-viewer-position="{{ bs.viewer_position }}"
+    data-viewer-title="{{ product.title | append: ' in 3D' | escape }}"
+    {% if bs.pill_on_viewer %}data-pill-on-viewer{% endif %}
+    {% if bs.pill_on_viewer and bs.cover_ar %}data-cover-ar{% endif %}
     {% if current_url == blank %}data-no-model{% endif %}
     style="
       --tryon-pad-top: {{ bs.padding_top }}px;
       --tryon-pad-bottom: {{ bs.padding_bottom }}px;
       --tryon-font-size: {{ bs.font_size }}px;
       --tryon-font-size-mobile: {{ bs.font_size_mobile }}px;
+      --tryon-radius: {{ bs.radius }}px;
+      --tryon-case: {{ bs.text_case }};
       --tryon-hint-size: {{ bs.hint_font_size }}px;
       --tryon-offset: {{ bs.media_offset }}px;
       --tryon-offset-mobile: {{ bs.media_offset_mobile }}px;
@@ -118,9 +163,15 @@
       {%- if bs.dialog_heading_color != clear %} --tryon-dialog-heading: {{ bs.dialog_heading_color }};{% endif %}
       {%- if bs.dialog_text_color != clear %} --tryon-dialog-text: {{ bs.dialog_text_color }};{% endif %}
       --tryon-dialog-heading-size: {{ bs.dialog_heading_size }}px;
+      --tryon-loader-width: {{ bs.loader_logo_width }}px;
+      --tryon-loader-width-mobile: {{ bs.loader_logo_width_mobile }}px;
+      {%- if bs.loader_background != clear %} --tryon-loader-bg: {{ bs.loader_background }};{% endif %}
+      {%- if bs.progress_color != clear %} --tryon-progress: {{ bs.progress_color }};{% endif %}
+      {%- if bs.progress_track_color != clear %} --tryon-progress-track: {{ bs.progress_track_color }};{% endif %}
     "
     {{ block.shopify_attributes }}
   >
+    <script type="application/json" data-metals>[{"key":"yellow","label":{{ bs.metal_yellow_label | json }},"id":{{ bs.metal_yellow_id | strip | json }}},{"key":"white","label":{{ bs.metal_white_label | json }},"id":{{ bs.metal_white_id | strip | json }}},{"key":"rose","label":{{ bs.metal_rose_label | json }},"id":{{ bs.metal_rose_id | strip | json }}}]</script>
     {%- if url_by_variant != blank -%}
       <script type="text/plain" data-variant-urls>{{ url_by_variant | strip }}</script>
     {%- endif -%}
@@ -139,6 +190,25 @@
       {%- endif -%}
       <span>{{ bs.label }}</span>
     </button>
+    {%- if bs.show_viewer and bs.placement == 'gallery' -%}
+      {%- comment -%}
+        The 3D tile's thumbnail in the phone carousel, copied in by the script
+        at the same position as the tile itself.
+      {%- endcomment -%}
+      <template data-viewer-thumb>
+        <button
+          type="button"
+          class="swiper-slide swiper-control button button-unstyled swiper-controls__thumbnail ijewel-try-on__thumb"
+          aria-label="{{ bs.viewer_thumb_label | default: '3D view' | escape }}"
+          style="--aspect-ratio: 1;"
+        >
+          {%- if product.featured_media -%}
+            {{ product.featured_media.preview_image | image_url: width: 240 | image_tag: loading: 'lazy', alt: '', width: 120, height: 120 }}
+          {%- endif -%}
+          <span class="ijewel-try-on__thumb-badge">{{ bs.viewer_thumb_label | default: '3D' | escape }}</span>
+        </button>
+      </template>
+    {%- endif -%}
     {%- if bs.hint != blank and bs.placement == 'details' -%}
       <p class="ijewel-try-on__hint">{{ bs.hint }}</p>
     {%- endif -%}
@@ -157,6 +227,24 @@
           {{- 'icon-close.svg' | inline_asset_content -}}
         </button>
       </div>
+      {%- if bs.loader_cover -%}
+        {%- comment -%} Moved into the stage by the script on every open. {%- endcomment -%}
+        <div class="ijewel-try-on__cover" data-cover hidden>
+          {%- if loader_src != blank -%}
+            <img
+              class="ijewel-try-on__mark"
+              src="{{ loader_src }}"
+              alt="{{ shop.name | escape }}"
+              width="{{ bs.loader_image.width | default: 1188 }}"
+              height="{{ bs.loader_image.height | default: 158 }}"
+              loading="lazy"
+            >
+          {%- endif -%}
+          <div class="ijewel-try-on__progress" role="progressbar" aria-label="Loading the 3D ring" aria-valuemin="0" aria-valuemax="100">
+            <span class="ijewel-try-on__progress-bar" data-progress></span>
+          </div>
+        </div>
+      {%- endif -%}
       <div class="ijewel-try-on__stage" data-stage>
         {%- unless has_model -%}
           <p class="ijewel-try-on__empty" data-empty>
@@ -245,6 +333,59 @@
     },
     {
       "type": "header",
+      "content": "3D view in the gallery"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_viewer",
+      "label": "Show the 3D model as one of the photos",
+      "info": "The ring itself, turnable, in the gallery on desktop and in the phone carousel. Only on products with a model, and only with Where set to On a product photo.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "viewer_position",
+      "label": "Its place among the photos",
+      "info": "3 is the wide slot on the desktop grid.",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "pill_on_viewer",
+      "label": "Put the try-on button on the 3D view",
+      "info": "Off, it goes on the photo picked under Position.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "cover_ar",
+      "label": "Use the try-on button in place of iJewel's AR button",
+      "info": "Off: the 3D view shows only iJewel's own AR button (top right), which starts the camera and has its own Flip Camera button.",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "ar_label",
+      "label": "Words over iJewel's AR button",
+      "info": "Replaces the [AR] mark with plain words; a tap still starts iJewel's camera. Keep it to about 8 letters. Empty (the default) shows iJewel's AR mark. iJewel moves the button between screen sizes, so words laid over it can land in the wrong place."
+    },
+    {
+      "type": "text",
+      "id": "ar_hint",
+      "label": "Caption beside iJewel's AR button",
+      "info": "Plain words next to the AR button on the 3D view, so shoppers know what it does. Empty (the default) hides it."
+    },
+    {
+      "type": "text",
+      "id": "viewer_thumb_label",
+      "label": "Thumbnail label (phone carousel)",
+      "default": "3D"
+    },
+    {
+      "type": "header",
       "content": "iJewel model"
     },
     {
@@ -274,6 +415,74 @@
       "label": "Show on design codes",
       "info": "Comma separated. Try-on works on rings only, so the default is AJLR. Leave empty to show on every product.",
       "default": "AJLR"
+    },
+    {
+      "type": "checkbox",
+      "id": "ar_only",
+      "label": "Show only the AR button in the viewer",
+      "info": "Hides iJewel's other controls (rotate, zoom, full screen...) so the AR button is the one thing to tap. iJewel cannot start the camera straight from our button.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Metal swatches on the 3D view"
+    },
+    {
+      "type": "checkbox",
+      "id": "metal_swatches",
+      "label": "Show the metal swatches",
+      "info": "Yellow, white and rose balls under the ring. They recolour the model only; the metal picked in the product options also recolours it.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "metals_label",
+      "label": "Swatches label (screen readers)",
+      "default": "Metal in 3D"
+    },
+    {
+      "type": "text",
+      "id": "metal_axis",
+      "label": "iJewel material group",
+      "info": "The Material Configurator group holding the metals, as named in Playground.",
+      "default": "Metal 01"
+    },
+    {
+      "type": "text",
+      "id": "metal_yellow_label",
+      "label": "Yellow label",
+      "default": "Yellow gold"
+    },
+    {
+      "type": "text",
+      "id": "metal_yellow_id",
+      "label": "Yellow material ID",
+      "default": "bb2c84a8-89ba-4fe6-85ce-99a0f7b8ab6e"
+    },
+    {
+      "type": "text",
+      "id": "metal_white_label",
+      "label": "White label",
+      "default": "White gold"
+    },
+    {
+      "type": "text",
+      "id": "metal_white_id",
+      "label": "White material ID",
+      "default": "18f964c8-8b2a-4e7b-bfa5-862ed210cef0"
+    },
+    {
+      "type": "text",
+      "id": "metal_rose_label",
+      "label": "Rose label",
+      "default": "Rose gold"
+    },
+    {
+      "type": "text",
+      "id": "metal_rose_id",
+      "label": "Rose material ID",
+      "info": "IDs come from iJewel's shared metal preset; every model checked so far uses these three.",
+      "default": "ad8687ca-8f4b-4370-a64a-4eefb2376037"
     },
     {
       "type": "select",
@@ -320,11 +529,33 @@
       "id": "button_style",
       "label": "Style",
       "options": [
+        { "value": "pill", "label": "Soft pill (like the ring builder)" },
         { "value": "invert", "label": "White" },
         { "value": "solid", "label": "Black" },
         { "value": "outline", "label": "Outline" }
       ],
-      "default": "invert"
+      "default": "pill"
+    },
+    {
+      "type": "select",
+      "id": "text_case",
+      "label": "Text case",
+      "options": [
+        { "value": "none", "label": "As typed" },
+        { "value": "uppercase", "label": "Capitals" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Corner rounding",
+      "info": "Only for the soft pill style.",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 30
     },
     {
       "type": "checkbox",
@@ -351,7 +582,7 @@
       "max": 20,
       "step": 1,
       "unit": "px",
-      "default": 12
+      "default": 15
     },
     {
       "type": "range",
@@ -361,7 +592,7 @@
       "max": 20,
       "step": 1,
       "unit": "px",
-      "default": 11
+      "default": 14
     },
     {
       "type": "range",
@@ -433,7 +664,7 @@
       "type": "richtext",
       "id": "dialog_text",
       "label": "Instructions",
-      "default": "<p>Tap the ring to load it, then tap the hand button and allow your camera. Hold your hand flat, back of the hand to the camera.</p>"
+      "default": "<p>Tap the AR button and allow your camera. Hold your hand flat, back of the hand to the camera.</p>"
     },
     {
       "type": "range",
@@ -461,6 +692,79 @@
       "type": "color",
       "id": "dialog_text_color",
       "label": "Text colour",
+      "default": "rgba(0,0,0,0)"
+    },
+    {
+      "type": "header",
+      "content": "Loading screen"
+    },
+    {
+      "type": "checkbox",
+      "id": "loader_cover",
+      "label": "Cover iJewel's loading screen with ours",
+      "info": "iJewel shows its own logo while the model downloads. This holds our logo and bar over the viewer until the ring is on screen.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "loader_hold",
+      "label": "Hold the cover after the viewer loads",
+      "info": "The ring needs a few seconds after the viewer's page arrives. Lengthen this if iJewel's logo flashes up at the end.",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "unit": "s",
+      "default": 4
+    },
+    {
+      "type": "image_picker",
+      "id": "loader_image",
+      "label": "Logo on the cover"
+    },
+    {
+      "type": "text",
+      "id": "loader_image_asset",
+      "label": "Or a file name",
+      "info": "A file in Content > Files or in the theme's assets folder.",
+      "default": "eden-raine-logo.png"
+    },
+    {
+      "type": "range",
+      "id": "loader_logo_width",
+      "label": "Logo width (desktop)",
+      "min": 80,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 240
+    },
+    {
+      "type": "range",
+      "id": "loader_logo_width_mobile",
+      "label": "Logo width (mobile)",
+      "min": 60,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 160
+    },
+    {
+      "type": "color",
+      "id": "loader_background",
+      "label": "Cover colour",
+      "info": "Transparent keeps the viewer's own background colour.",
+      "default": "rgba(0,0,0,0)"
+    },
+    {
+      "type": "color",
+      "id": "progress_color",
+      "label": "Progress bar colour",
+      "default": "rgba(0,0,0,0)"
+    },
+    {
+      "type": "color",
+      "id": "progress_track_color",
+      "label": "Progress bar track colour",
       "default": "rgba(0,0,0,0)"
     },
     {

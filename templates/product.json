@@ -3026,7 +3026,7 @@
             "ijewel_try_on": {
               "type": "ijewel-try-on",
               "settings": {
-                "enabled": false
+                "enabled": true
               }
             }
           },

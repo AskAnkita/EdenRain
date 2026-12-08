@@ -9,6 +9,13 @@
 {%- liquid
   assign selected_product = closest.product
   assign selected_variant_media = selected_product.selected_or_first_available_variant.featured_media
+  # The selected variant's photo group: these are the photos on screen at load.
+  assign eager_group = blank
+  # The metal/shape filter groups photos by alt text (media-alt.liquid), whether or
+  # not the theme's own grouping setting is on.
+  if selected_variant_media.alt != blank
+    assign eager_group = selected_variant_media.alt
+  endif
   assign first_3d_model = selected_product.media | where: 'media_type', 'model' | first
   assign hide_variants = bl_stts.hide_variants
   assign show_variant_media_grouped = settings.show_variant_media_grouped
@@ -328,6 +335,21 @@
     {% for media in sorted_media %}
       {% capture children %}
         {%- liquid
+            # Only the photos the shopper can see on arrival load straight away. The gallery
+            # holds every shape x metal x view (~40 on a merged ring) twice over -- the
+            # desktop grid and the mobile slideshow -- and eager loading made the browser
+            # fetch all ~80 at once, so the 4 visible photos queued behind 76 hidden ones.
+            # Hidden lazy images are never fetched; the rest load as they near the screen.
+            if forloop.first
+              assign eager_left = 4
+            endif
+            assign media_loading = 'lazy'
+            if eager_left > 0
+              if forloop.first or eager_group == blank or media.alt == eager_group
+                assign media_loading = 'eager'
+                assign eager_left = eager_left | minus: 1
+              endif
+            endif
             if needs_both_sizes and forloop.first
               assign media_sizes = sizes_single
             else
@@ -344,16 +366,16 @@
                 class="media media--transparent h-full"
                 data-swiper-parallax="35%"
               >
-                {%- render 'product-media', class: image_class, media: media, sizes: media_sizes, is_main_product_media: forloop.first, bl_stts: bl_stts -%}
+                {%- render 'product-media', class: image_class, media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading, bl_stts: bl_stts -%}
               </picture>
             </div>
           {%- elsif media.media_type == 'model' -%}
             <div class="product-media-constraint-wrapper m-auto">
-              {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, bl_stts: bl_stts -%}
+              {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading, bl_stts: bl_stts -%}
             </div>
           {%- elsif bl_stts.video_type == 'inline' -%}
             <div class="product-media-constraint-wrapper m-auto">
-              {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, bl_stts: bl_stts -%}
+              {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading, bl_stts: bl_stts -%}
             </div>
           {%- endif-%}
         {% else %}
@@ -362,12 +384,12 @@
               class="media media--transparent h-full"
               data-swiper-parallax="35%"
             >
-              {%- render 'product-media', class: image_class, media: media, sizes: media_sizes, is_main_product_media: forloop.first, bl_stts: bl_stts -%}
+              {%- render 'product-media', class: image_class, media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading, bl_stts: bl_stts -%}
             </picture>
           {%- elsif media.media_type == 'model' -%}
-            {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, bl_stts: bl_stts -%}
+            {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading, bl_stts: bl_stts -%}
           {%- elsif bl_stts.video_type == 'inline' -%}
-            {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, bl_stts: bl_stts -%}
+            {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading, bl_stts: bl_stts -%}
           {%- endif-%}
         {% endif %}
       {% endcapture %}
@@ -505,6 +527,21 @@
               </button>
             {%- endif -%}
             {%- liquid
+              # Only the photos the shopper can see on arrival load straight away. The gallery
+              # holds every shape x metal x view (~40 on a merged ring) twice over -- the
+              # desktop grid and the mobile slideshow -- and eager loading made the browser
+              # fetch all ~80 at once, so the 4 visible photos queued behind 76 hidden ones.
+              # Hidden lazy images are never fetched; the rest load as they near the screen.
+              if forloop.first
+                assign eager_left = 4
+              endif
+              assign media_loading = 'lazy'
+              if eager_left > 0
+                if forloop.first or eager_group == blank or media.alt == eager_group
+                  assign media_loading = 'eager'
+                  assign eager_left = eager_left | minus: 1
+                endif
+              endif
               if needs_both_sizes and forloop.first
                 assign media_sizes = sizes_single
               else
@@ -518,19 +555,19 @@
               <div class="product-media-constraint-wrapper m-auto">
                 {%- if media.media_type == 'image' -%}
                   <picture class="media media--transparent h-full">
-                    {%- render 'product-media', class: image_class, media: media, sizes: media_sizes, is_main_product_media: forloop.first, bl_stts: bl_stts -%}
+                    {%- render 'product-media', class: image_class, media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading, bl_stts: bl_stts -%}
                   </picture>
                 {%- else -%}
-                  {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, bl_stts: bl_stts -%}
+                  {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading, bl_stts: bl_stts -%}
                 {%- endif-%}
               </div>
             {% else %}
               {%- if media.media_type == 'image' -%}
                 <picture class="media media--transparent h-full">
-                  {%- render 'product-media', class: image_class, media: media, sizes: media_sizes, is_main_product_media: forloop.first, bl_stts: bl_stts -%}
+                  {%- render 'product-media', class: image_class, media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading, bl_stts: bl_stts -%}
                 </picture>
               {%- else -%}
-                {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, bl_stts: bl_stts -%}
+                {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: media_loading, bl_stts: bl_stts -%}
               {%- endif-%}
             {% endif %}
           </li>
