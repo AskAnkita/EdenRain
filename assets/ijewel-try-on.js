@@ -29,6 +29,17 @@ if (!customElements.get('ijewel-try-on')) {
     class IjewelTryOn extends HTMLElement {
       // Frame pixels a frame runs past its box's LEFT edge (see fit).
       static LOGO_CROP = 72;
+
+      // Chromium only. Safari supports `zoom` but applies it twice inside an
+      // iframe: the page still lays out at the frame's own width while every
+      // element in it is drawn `scale` times larger, so iJewel's stage spills
+      // past the frame and the ring lands off to the right. Firefox is
+      // untested. navigator.userAgentData exists only in Chromium browsers.
+      static ZOOM =
+        typeof CSS !== 'undefined' &&
+        CSS.supports('zoom', '2') &&
+        typeof navigator !== 'undefined' &&
+        !!navigator.userAgentData;
       // How long after the pointer reaches iJewel's AR button a tap into the
       // frame still counts as a tap on it (placeSensor).
       static ARM_MS = 2500;
@@ -386,15 +397,7 @@ if (!customElements.get('ijewel-try-on')) {
           const innerH = (th - 2 * cy) / scale + 2 * AR_TOP;
           const left = tw / 2 - (innerW * scale) / 2;
           const top = cy - AR_TOP * scale;
-          Object.assign(frame.style, {
-            inset: 'auto',
-            left: `${left}px`,
-            top: `${top}px`,
-            width: `${innerW}px`,
-            height: `${innerH}px`,
-            transform: scale === 1 ? '' : `scale(${scale})`,
-            transformOrigin: '0 0',
-          });
+          IjewelTryOn.place(frame, left, top, innerW, innerH, scale);
 
           // The pill only paints; this transparent twin takes the taps, with a
           // hole cut where the AR button sits so those taps reach the frame.
@@ -529,13 +532,30 @@ if (!customElements.get('ijewel-try-on')) {
       static fitFrame(frame, box) {
         const fit = IjewelTryOn.fit(box);
         if (!fit.w || !fit.h) return;
+        IjewelTryOn.place(frame, -fit.crop * fit.scale, 0, fit.innerW, fit.innerH, fit.scale);
+      }
+
+      /*
+       * Sizes the frame at innerW x innerH of its own pixels, enlarged by
+       * `scale`, its top-left corner at (left, top) of the tile. CSS zoom, not
+       * transform: a transform stretches the frame's finished picture, so
+       * iJewel's canvas, drawn for a 760px frame, was blown up ~1.5x and went
+       * soft on 1x screens (most Windows desktops). Under zoom the browser
+       * raises the frame's devicePixelRatio instead, the viewer renders at
+       * full size, and its layout width (and so its button rail) is
+       * unchanged. Zoom multiplies the element's own left/top too, hence the
+       * division. Transform stays as the fallback where zoom is missing.
+       */
+      static place(frame, left, top, innerW, innerH, scale) {
+        const zoom = scale !== 1 && IjewelTryOn.ZOOM;
         Object.assign(frame.style, {
           inset: 'auto',
-          left: `${-fit.crop * fit.scale}px`,
-          top: '0',
-          width: `${fit.innerW}px`,
-          height: `${fit.innerH}px`,
-          transform: fit.scale === 1 ? '' : `scale(${fit.scale})`,
+          left: `${zoom ? left / scale : left}px`,
+          top: `${zoom ? top / scale : top}px`,
+          width: `${innerW}px`,
+          height: `${innerH}px`,
+          zoom: zoom ? String(scale) : '',
+          transform: scale === 1 || zoom ? '' : `scale(${scale})`,
           transformOrigin: '0 0',
         });
       }

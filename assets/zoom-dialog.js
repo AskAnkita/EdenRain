@@ -9,8 +9,16 @@ if (!customElements.get('zoom-dialog')) {
 
       this.handleScroll = this.debounce(this.handleScrollEvent.bind(this), 50);
 
+      this.currentIndex = 0;
+      this.handleKeydown = this.handleKeydown.bind(this);
+
+      // Each image takes focus in place of the close button, so the arrow keys
+      // act on the gallery rather than on a button.
+      this.media.forEach((item) => item.setAttribute('tabindex', '-1'));
+
       if (this.dialog) {
         this.dialog.addEventListener('scroll', this.handleScroll);
+        this.dialog.addEventListener('keydown', this.handleKeydown);
       }
     }
 
@@ -27,7 +35,46 @@ if (!customElements.get('zoom-dialog')) {
     disconnectedCallback() {
       if (this.dialog) {
         this.dialog.removeEventListener('scroll', this.handleScroll);
+        this.dialog.removeEventListener('keydown', this.handleKeydown);
       }
+    }
+
+    // Up/Down (and Left/Right) step through the images the metal filter has
+    // left visible; Home/End jump to the first and last.
+    handleKeydown(event) {
+      if (!this.dialog.open && !this.dialog.hasAttribute('open')) return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+      const keys = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1, Home: 'first', End: 'last' };
+      const step = keys[event.key];
+      if (step === undefined) return;
+
+      const visible = this.visibleIndexes();
+      if (!visible.length) return;
+
+      let position = visible.indexOf(this.currentIndex);
+      if (position === -1) position = 0;
+
+      let next;
+      if (step === 'first') next = visible[0];
+      else if (step === 'last') next = visible[visible.length - 1];
+      else next = visible[Math.min(visible.length - 1, Math.max(0, position + step))];
+
+      event.preventDefault();
+      if (next === this.currentIndex) return;
+
+      this.selectThumbnail(next, { behavior: this.prefersReducedMotion() ? 'auto' : 'smooth' });
+      this.focusMedia(next);
+    }
+
+    visibleIndexes() {
+      return this.media
+        .map((item, index) => (item.hidden || getComputedStyle(item).display === 'none' ? -1 : index))
+        .filter((index) => index !== -1);
+    }
+
+    focusMedia(index) {
+      this.media[index]?.focus({ preventScroll: true });
     }
 
     async open(index, event) {
@@ -46,6 +93,11 @@ if (!customElements.get('zoom-dialog')) {
         for (const target of [targetThumbnail, targetImage]) {
           target?.scrollIntoView({ behavior: 'smooth' });
         }
+
+        // showModal() focuses the first button it finds, the close button;
+        // put focus on the image that was opened instead.
+        this.currentIndex = index;
+        this.focusMedia(index);
       };
 
       const sourceImage = event.target instanceof Element ? event.target.closest('li,slideshow-slide') : null;
@@ -117,6 +169,7 @@ if (!customElements.get('zoom-dialog')) {
         button.setAttribute('aria-selected', `${i === activeIndex}`);
       });
 
+      this.currentIndex = activeIndex;
       this.loadHighResolutionImage(mostVisibleElement);
       this.dispatchEvent(new CustomEvent('zoom-media:selected', { detail: { index: activeIndex } }));
     }
@@ -132,6 +185,8 @@ if (!customElements.get('zoom-dialog')) {
 
       const targetThumbnail = this.thumbnails.children[index];
       if (!targetThumbnail || !(targetThumbnail instanceof HTMLElement)) return;
+
+      this.currentIndex = index;
 
       Array.from(this.thumbnails.querySelectorAll('button')).forEach((button, i) => {
         button.setAttribute('aria-selected', `${i === index}`);

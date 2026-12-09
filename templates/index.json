@@ -1114,7 +1114,7 @@
         "pagination_type": "progressbar",
         "dots_top_offset": 40,
         "progress_top_offset": 32,
-        "page_width": "full-width",
+        "page_width": "page-width",
         "page_width_custom": 1570,
         "color_scheme": "scheme-1",
         "columns_mobile": "2",
@@ -1125,8 +1125,8 @@
         "show_dots": true,
         "padding-block-start": 20,
         "padding-block-end": 64,
-        "padding-inline-start": 20,
-        "padding-inline-end": 20
+        "padding-inline-start": 0,
+        "padding-inline-end": 0
       }
     },
     "price_beat_banner": {

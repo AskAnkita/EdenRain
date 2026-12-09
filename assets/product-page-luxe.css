@@ -658,3 +658,48 @@
 .template-product .swiper-slide[hidden] {
   display: none !important;
 }
+
+/* ---------- Zoom dialog (desktop): one whole image per screen, centred ----------
+   The stock dialog stacks each image at 100vw wide, so a square render is taller
+   than the window and opens cropped at the top. Fit each one inside the viewport,
+   leaving room for the close button and the thumbnail rail on the right. */
+@media screen and (min-width: 750px) {
+  .template-product zoom-dialog dialog {
+    scroll-snap-type: y mandatory;
+  }
+
+  .template-product .dialog-zoomed-gallery > .product-media-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    padding: 4rem 10rem;
+    aspect-ratio: auto;
+    scroll-snap-align: center;
+  }
+
+  .template-product .dialog-zoomed-gallery > .product-media-container--image .product-media__drag-zoom-wrapper,
+  .template-product .dialog-zoomed-gallery > .product-media-container--image .product-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .template-product .dialog-zoomed-gallery > .product-media-container--image .product-media__image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+/* The open image holds focus (arrow keys step through the gallery); the
+   thumbnail rail already marks which one, so no ring around the photo. */
+.template-product .dialog-zoomed-gallery > .product-media-container:focus {
+  outline: none;
+}

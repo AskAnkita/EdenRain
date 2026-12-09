@@ -14,7 +14,7 @@
 */
 
 .efp {
-  --efp-max: 1360px;
+  --efp-max: var(--page-content-width, 1360px);
   --efp-finder-bg: #f6f5f4;
   --efp-finder-eyebrow: #8a625b;
   --efp-finder-heading: #171714;
@@ -37,7 +37,7 @@
   --efp-frame: #efedea;
   --efp-text-size-mobile: 16px;
 
-  margin: var(--efp-margin-top-mobile) 16px var(--efp-margin-bottom-mobile);
+  margin: var(--efp-margin-top-mobile) var(--page-margin, 16px) var(--efp-margin-bottom-mobile);
 }
 
 .efp-grid {
@@ -210,7 +210,7 @@
 
 @media screen and (min-width: 990px) {
   .efp {
-    margin: var(--efp-margin-top) 40px var(--efp-margin-bottom);
+    margin: var(--efp-margin-top) var(--page-margin, 40px) var(--efp-margin-bottom);
   }
 
   .efp-grid {
