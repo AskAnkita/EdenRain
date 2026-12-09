@@ -55,7 +55,7 @@
             "media_columns": "two",
             "image_gap": 4,
             "large_first_image": false,
-            "loop": true,
+            "loop": false,
             "navigation": "arrows-pagination",
             "arrows_position": "bottom_right",
             "swiper_buttons_gap": 20,

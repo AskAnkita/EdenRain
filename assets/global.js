@@ -2189,7 +2189,10 @@ class SwiperComponent extends HTMLElement {
           allowTouchMove: true,
           grabCursor: true,
           slideToClickedSlide: true,
-          loop: this._thumbnailSwiper.getAttribute("data-loop") || false,
+          // Never loop the thumbnail strip. The attribute is the string "false" when off, which
+          // is truthy, so the strip always looped: it reshuffled its thumbs on every swipe and
+          // the highlighted thumb slid out of view.
+          loop: false,
           breakpoints: {
             750: { 
               slidesPerView: slidesPerView, 
@@ -2327,17 +2330,25 @@ class SwiperComponent extends HTMLElement {
           // filter (product-metal-media.js) takes other metals' slides out of both rows.
           const slides = Array.from(button.parentElement ? button.parentElement.children : []);
           const current = slides.indexOf(button);
-          mainSwiper.slideTo(current >= 0 ? current : index);
+          const target = current >= 0 ? current : index;
+          // In loop mode the main slides are reordered in the DOM, so a plain slideTo lands
+          // on whichever photo has drifted into that position.
+          if (mainSwiper.params.loop) mainSwiper.slideToLoop(target);
+          else mainSwiper.slideTo(target);
         });
         button._listenerAttached = true;
       }
     });
 
     mainSwiper.on("slideChange", () => {
-      const { activeIndex, realIndex } = mainSwiper;
+      const { realIndex } = mainSwiper;
 
-      thumbnailButtons.forEach((button, index) => {
-        button.classList.toggle("active", index === activeIndex);
+      // realIndex, not activeIndex: once a loop wraps, activeIndex is a DOM position and
+      // the wrong thumb lit up. Thumbs are matched by their place in the row now, as the
+      // metal filter may have taken some out.
+      const rowButtons = Array.from(this._thumbnailSwiper.querySelectorAll(".swiper-controls__thumbnail"));
+      rowButtons.forEach((button, index) => {
+        button.classList.toggle("active", index === realIndex);
       });
 
       if (!thumbsSwiper || thumbsSwiper.destroyed) return;

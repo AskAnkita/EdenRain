@@ -54,6 +54,11 @@
   margin: 0 auto;
 }
 
+/* The same side gap the theme's .page-width sections keep, so the band lines up with them. */
+.eden-consult--page-margins .ecb-shell {
+  padding-inline: var(--page-margin);
+}
+
 .ecb-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

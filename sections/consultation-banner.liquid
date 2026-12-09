@@ -111,7 +111,7 @@
 {%- endcapture -%}
 
 <section
-  class="eden-consult eden-consult--media-{{ section.settings.media_side }}{% if section.settings.centre_text %} eden-consult--centred{% endif %}{% if section.settings.mobile_hide_text %} eden-consult--mobile-no-text{% endif %}"
+  class="eden-consult eden-consult--media-{{ section.settings.media_side }}{% if section.settings.centre_text %} eden-consult--centred{% endif %}{% if section.settings.mobile_hide_text %} eden-consult--mobile-no-text{% endif %}{% if section.settings.page_margins %} eden-consult--page-margins{% endif %}"
   style="{{ section_styles | strip_newlines | strip }}"
   {{ section.shopify_attributes }}
 >
@@ -284,6 +284,7 @@
     { "type": "range", "id": "media_focal_y", "label": "Part of the picture kept in frame, top to bottom", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50 },
     { "type": "checkbox", "id": "centre_text", "label": "Centre the copy", "default": false },
     { "type": "checkbox", "id": "full_width", "label": "Full width", "default": true },
+    { "type": "checkbox", "id": "page_margins", "label": "Keep the page margins at the sides", "default": true, "info": "Leaves the same left and right gap as the other sections, so the picture does not run to the edge of the screen." },
     { "type": "range", "id": "content_width", "label": "Maximum content width", "min": 0, "max": 2400, "step": 40, "unit": "px", "default": 0, "info": "Ignored when the box above is ticked." },
     { "type": "range", "id": "padding_horizontal", "label": "Side padding of the copy panel", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 0, "info": "0 keeps the default of 60px." },
     { "type": "range", "id": "padding_horizontal_mobile", "label": "Side padding of the copy panel on mobile", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 0, "info": "0 keeps the default of 24px. The desktop setting above is too wide for a phone, so the panel uses this one below 750px." },
