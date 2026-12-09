@@ -1,0 +1,277 @@
+/*
+  Price beat banner - sections/price-beat-banner.liquid.
+
+  A low, edge-to-edge band in the theme's near-black (#171714, the same ink as the
+  consultation banner), the blush accent (#ceada7) on the small line, white serif heading
+  and a light outlined button from assets/eden-actions.css. Square corners.
+  Desktop: words left, button right. Mobile: stacked and centred.
+*/
+
+.epb {
+  --epb-bg: #171714;
+  --epb-eyebrow: #ceada7;
+  --epb-heading: #ffffff;
+  --epb-text: rgba(255, 255, 255, 0.78);
+  --epb-heading-size: 26px;
+  --epb-heading-size-mobile: 21px;
+  --epb-text-size: 15px;
+  --epb-text-size-mobile: 14px;
+  --epb-max: 1200px;
+  --eden-action-ink: #171714;
+  --eden-action-on-ink: #ffffff;
+
+  margin: var(--epb-margin-top) 0 var(--epb-margin-bottom);
+  padding: var(--epb-pad-top-mobile) 20px var(--epb-pad-bottom-mobile);
+  background: var(--epb-bg);
+}
+
+.epb-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  max-width: var(--epb-max);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.epb-eyebrow {
+  margin: 0 0 0.8rem;
+  color: var(--epb-eyebrow);
+  font-family: var(--font-body--family);
+  font-size: 1.1rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.epb-heading {
+  margin: 0;
+  color: var(--epb-heading);
+  font-family: var(--font-heading--family);
+  font-size: var(--epb-heading-size-mobile);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.epb--caps .epb-heading {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.epb-text {
+  margin: 0.8rem 0 0;
+  color: var(--epb-text);
+  font-family: var(--font-body--family);
+  font-size: var(--epb-text-size-mobile);
+  line-height: 1.55;
+}
+
+.epb-button {
+  flex-shrink: 0;
+}
+
+@media screen and (min-width: 750px) {
+  .epb {
+    padding: var(--epb-pad-top) 40px var(--epb-pad-bottom);
+  }
+
+  .epb-inner {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 4rem;
+    text-align: left;
+  }
+
+  .epb-heading {
+    font-size: var(--epb-heading-size);
+  }
+
+  .epb-text {
+    font-size: var(--epb-text-size);
+  }
+}
+
+/* ---------------------------------------------------------------- the dialog */
+
+.epb-dialog {
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #ffffff;
+  color: #222222;
+  text-align: left;
+  --eden-action-ink: #171714;
+  --eden-action-on-ink: #ffffff;
+}
+
+.epb-dialog::backdrop {
+  background: rgba(23, 23, 20, 0.55);
+}
+
+.epb-form {
+  position: relative;
+  padding: 36px 28px 28px;
+}
+
+.epb-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #222222;
+  cursor: pointer;
+}
+
+.epb-dialog__title {
+  margin: 0 0 1rem;
+  padding-right: 28px;
+  font-family: var(--font-heading--family);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.epb-dialog__text {
+  margin: 0 0 2.2rem;
+  color: #55524c;
+  font-family: var(--font-body--family);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.epb-field {
+  display: block;
+  margin-bottom: 1.6rem;
+}
+
+.epb-field__label {
+  display: block;
+  margin-bottom: 0.6rem;
+  color: #55524c;
+  font-family: var(--font-body--family);
+  font-size: 1.1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.epb-field input[type='url'],
+.epb-field input[type='text'],
+.epb-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d6d3ce;
+  border-radius: 0;
+  background: #ffffff;
+  color: #222222;
+  font: 15px/1.4 var(--font-body--family);
+}
+
+.epb-field input:focus-visible,
+.epb-field textarea:focus-visible {
+  outline: 1px solid #171714;
+  outline-offset: 0;
+  border-color: #171714;
+}
+
+.epb-field textarea {
+  resize: vertical;
+}
+
+.epb-or {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin: -0.2rem 0 1.4rem;
+  color: #8a8a80;
+  font-family: var(--font-body--family);
+  font-size: 1.1rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.epb-or::before,
+.epb-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e4e1dc;
+}
+
+.epb-upload {
+  position: relative;
+}
+
+.epb-upload input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.epb-upload__box {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px dashed #b9b6b0;
+  background: #faf6f4;
+  color: #55524c;
+  font: 14px/1.4 var(--font-body--family);
+}
+
+.epb-upload:focus-within .epb-upload__box {
+  border-style: solid;
+  border-color: #171714;
+}
+
+.epb-upload__preview {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+}
+
+/* The theme sets img to display: block, which beats [hidden] and left an empty box here. */
+.epb-upload__preview[hidden] {
+  display: none;
+}
+
+.epb-upload__hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.epb-upload__note {
+  margin: -0.8rem 0 1.6rem;
+  color: #6f6c66;
+  font: 13px/1.5 var(--font-body--family);
+}
+
+/* On a phone the share sheet sends the photo with the message, so there is nothing to paste. */
+@media (pointer: coarse) {
+  .epb-upload__note {
+    display: none;
+  }
+}
+
+.epb-error {
+  margin: -0.4rem 0 1.4rem;
+  color: #a63a2b;
+  font: 13px/1.4 var(--font-body--family);
+}
+
+.epb-submit {
+  width: 100%;
+  justify-content: center;
+}

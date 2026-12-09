@@ -46,9 +46,10 @@
   assign shapes = 'round,oval,cushion,emerald,pear,princess,radiant,marquise,asscher,heart' | split: ','
 
   comment
-    The settings and the icon each draws. Bridal sets uses the drawing the menu already gives it.
+    The settings: value, label, the menu picture's handle and, for the two bands, the menu's band set
+    (ring-styles when left off). The pictures are the mega menu's own, through 'menu-link-icon'.
   endcomment
-  assign styles = 'solitaire:Solitaire:solitaire,halo:Halo:halo,three-stone:Three stone:three-stone,side-stone:Side stone & pavé:side-stone,bridal-set:Bridal set:bridal-sets' | split: ','
+  assign styles = 'solitaire:Solitaire:solitaire,halo:Halo:halo,three-stone:Three stone:three-stone,side-stone:Side stone & pavé:side-stone,hidden-halo:Hidden halo:hidden-halo,cocktail:Cocktail:cocktail,bridal-set:Bridal set:bridal-sets,eternity:Eternity:eternity:band-styles,wedding-band:Wedding bands:wedding-bands:band-styles' | split: ','
   assign metals = 'yellow:Yellow gold,white:White gold,rose:Rose gold,silver:Sterling silver' | split: ','
 
   comment
@@ -66,6 +67,8 @@
   {%- if s.heading_color != blank and s.heading_color != transparent -%}--erf-heading: {{ s.heading_color }};{%- endif -%}
   {%- if s.text_color != blank and s.text_color != transparent -%}--erf-text: {{ s.text_color }};{%- endif -%}
   {%- if s.icon_color != blank and s.icon_color != transparent -%}--erf-icon: {{ s.icon_color }};{%- endif -%}
+  {%- if s.step_card_background != blank and s.step_card_background != transparent -%}--erf-step-bg: {{ s.step_card_background }};{%- endif -%}
+  {%- if s.step_card_border != blank and s.step_card_border != transparent -%}--erf-step-rule: {{ s.step_card_border }};{%- endif -%}
   {%- if s.consult_background != blank and s.consult_background != transparent -%}--erf-consult-bg: {{ s.consult_background }};{%- endif -%}
   {%- if s.button_background != blank and s.button_background != transparent -%}--eden-action-ink: {{ s.button_background }};{%- endif -%}
   {%- if s.button_text_color != blank and s.button_text_color != transparent -%}--eden-action-on-ink: {{ s.button_text_color }};{%- endif -%}
@@ -109,11 +112,38 @@
             <a class="eden-link" href="{{ s.browse_link | default: rf_collection.url }}">{{ s.browse_label | escape }}</a>
           {%- endif -%}
         </div>
+        {%- comment -%}
+          The four questions as a row of small picture cards. A card with no picture set is
+          just its number and question.
+        {%- endcomment -%}
         <ol class="erf-intro__steps" aria-label="The questions">
-          <li>{{ s.shape_title | escape }}</li>
-          <li>{{ s.style_title | escape }}</li>
-          <li>{{ s.metal_title | escape }}</li>
-          <li>{{ s.budget_title | escape }}</li>
+          {%- assign step_keys = 'shape,style,metal,budget' | split: ',' -%}
+          {%- for key in step_keys -%}
+            {%- liquid
+              assign title_key = key | append: '_title'
+              assign image_key = key | append: '_card_image'
+              assign asset_key = key | append: '_card_asset'
+              assign step_title = s[title_key]
+              assign step_image = s[image_key]
+              assign step_asset = s[asset_key]
+            -%}
+            <li class="erf-step-card">
+              {%- if step_image != blank or step_asset != blank -%}
+                <div class="erf-step-card__media">
+                  {%- render 'homepage-journey-image',
+                    image: step_image,
+                    asset: step_asset,
+                    alt: '',
+                    class: 'erf-step-card__img',
+                    sizes: '(min-width: 750px) 25vw, 50vw',
+                    width: 800,
+                    height: 600
+                  -%}
+                </div>
+              {%- endif -%}
+              <p class="erf-step-card__body">{{ step_title | escape }}</p>
+            </li>
+          {%- endfor -%}
         </ol>
       </div>
       {%- if s.intro_image != blank or s.intro_asset != blank -%}
@@ -149,7 +179,8 @@
         <div class="erf-options erf-options--shapes">
           {%- for shape in shapes -%}
             <button type="button" class="erf-option" data-value="{{ shape }}" aria-pressed="false">
-              <span class="erf-option__icon">{%- render 'icon-diamond-shape', shape: shape -%}</span>
+              {%- comment -%}The mega menu's own cut pictures (shape-outline-<cut>.png), via the same snippet.{%- endcomment -%}
+              {%- render 'menu-link-icon', icons: 'shapes', key: shape, prefix: 'erf-option__icon', source_width: 160 -%}
               <span class="erf-option__label">{{ shape | capitalize }}</span>
             </button>
           {%- endfor -%}
@@ -164,7 +195,8 @@
           {%- for entry in styles -%}
             {%- assign parts = entry | split: ':' -%}
             <button type="button" class="erf-option" data-value="{{ parts[0] }}" aria-pressed="false">
-              <span class="erf-option__icon">{%- render 'icon-ring-style', style: parts[2] -%}</span>
+              {%- assign icon_set = parts[3] | default: 'ring-styles' -%}
+            {%- render 'menu-link-icon', icons: icon_set, key: parts[2], prefix: 'erf-option__icon', source_width: 240 -%}
               <span class="erf-option__label">{{ parts[1] }}</span>
             </button>
           {%- endfor -%}
@@ -292,70 +324,28 @@
   <script type="application/json" data-rings>
     [
     {%- paginate rf_collection.products by 250 -%}
+      {%- assign rf_ids = '|' -%}
       {%- for product in rf_collection.products -%}
-        {%- liquid
-          assign shape_index = -1
-          for option in product.options_with_values
-            assign option_name = option.name | downcase
-            if option_name contains 'shape'
-              assign shape_index = forloop.index0
-            endif
-          endfor
-
-          assign seen = '|'
-          assign row_count = 0
-          assign tags = product.tags | join: '|' | downcase | split: '|'
-        -%}
-        {
-          "t": {{ product.title | json }},
-          "u": {{ product.url | json }},
-          "g": [
-            {%- assign printed_tag = false -%}
-            {%- for tag in tags -%}
-              {%- if tag contains 'shape:' or tag contains 'style:' -%}
-                {%- if printed_tag -%},{%- endif -%}{{ tag | json }}{%- assign printed_tag = true -%}
-              {%- endif -%}
-            {%- endfor -%}
-          ],
-          "r": [
-            {%- for variant in product.variants -%}
-              {%- liquid
-                assign shape = ''
-                if shape_index >= 0
-                  assign shape = variant.options[shape_index] | handle
-                endif
-
-                assign metal = ''
-                for value in variant.options
-                  assign v = value | downcase
-                  if v contains 'yellow'
-                    assign metal = 'yellow'
-                  elsif v contains 'rose'
-                    assign metal = 'rose'
-                  elsif v contains 'white'
-                    assign metal = 'white'
-                  elsif v contains 'silver' or v contains 'platinum'
-                    assign metal = 'silver'
-                  endif
-                endfor
-
-                assign key = shape | append: ':' | append: metal | append: '|'
-                assign probe = '|' | append: key
-              -%}
-              {%- unless seen contains probe -%}
-                {%- liquid
-                  assign seen = seen | append: key
-                  assign photo = variant.featured_image | default: product.featured_image
-                -%}
-                {%- if row_count > 0 -%},{%- endif -%}
-                [{{ shape | json }},{{ metal | json }},{{ variant.price }},{% if photo %}{{ photo | image_url: width: 640 | json }}{% else %}""{% endif %},{{ variant.id }}]
-                {%- assign row_count = row_count | plus: 1 -%}
-              {%- endunless -%}
-            {%- endfor -%}
-          ]
-        }{%- unless forloop.last -%},{%- endunless -%}
+        {%- assign rf_ids = rf_ids | append: product.id | append: '|' -%}
+        {%- unless forloop.first -%},{%- endunless -%}
+        {%- render 'ring-finder-ring', product: product -%}
       {%- endfor -%}
     {%- endpaginate -%}
+    {%- comment -%}
+      Settings the engagement collection does not carry - Cocktail, Eternity, Wedding bands - come from their own
+      collection, so that answer has rings to show. A ring already listed above is skipped.
+    {%- endcomment -%}
+    {%- assign rf_extra = 'cocktail-rings,wedding-rings,eternity-rings,wedding-bands' | split: ',' -%}
+    {%- for handle in rf_extra -%}
+      {%- for product in collections[handle].products limit: 50 -%}
+        {%- assign probe = '|' | append: product.id | append: '|' -%}
+        {%- unless rf_ids contains probe -%}
+          {%- if rf_ids != '|' -%},{%- endif -%}
+          {%- assign rf_ids = rf_ids | append: product.id | append: '|' -%}
+          {%- render 'ring-finder-ring', product: product -%}
+        {%- endunless -%}
+      {%- endfor -%}
+    {%- endfor -%}
     ]
   </script>
 </ring-finder>
@@ -390,6 +380,15 @@
     { "type": "text", "id": "metal_text", "label": "Question 3 hint", "default": "Every ring is made in all four." },
     { "type": "text", "id": "budget_title", "label": "Question 4", "default": "What is your budget?" },
     { "type": "text", "id": "budget_text", "label": "Question 4 hint", "default": "Prices are for the lightest karat of the metal you picked." },
+    { "type": "paragraph", "content": "Each question shows as a small picture card on the opening screen." },
+    { "type": "image_picker", "id": "shape_card_image", "label": "Question 1 card picture" },
+    { "type": "text", "id": "shape_card_asset", "label": "Or a file name in Content > Files", "default": "guide-four-cs-diamond-cuts.jpg" },
+    { "type": "image_picker", "id": "style_card_image", "label": "Question 2 card picture" },
+    { "type": "text", "id": "style_card_asset", "label": "Or a file name in Content > Files", "default": "featured-engagement-new.jpg" },
+    { "type": "image_picker", "id": "metal_card_image", "label": "Question 3 card picture" },
+    { "type": "text", "id": "metal_card_asset", "label": "Or a file name in Content > Files", "default": "featured-diamonds-care.jpg" },
+    { "type": "image_picker", "id": "budget_card_image", "label": "Question 4 card picture" },
+    { "type": "text", "id": "budget_card_asset", "label": "Or a file name in Content > Files", "default": "featured-engagement-value.jpg" },
     { "type": "text", "id": "skip_label", "label": "Skip button", "default": "Not sure yet" },
     { "type": "text", "id": "budget_skip_label", "label": "Skip button on the budget question", "default": "No set budget" },
     { "type": "text", "id": "back_label", "label": "Back button", "default": "Back" },
@@ -420,6 +419,8 @@
     { "type": "color", "id": "heading_color", "label": "Headings", "default": "rgba(0,0,0,0)" },
     { "type": "color", "id": "text_color", "label": "Text", "default": "rgba(0,0,0,0)" },
     { "type": "color", "id": "icon_color", "label": "Icons", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "step_card_background", "label": "Question card caption background", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "step_card_border", "label": "Question card border", "default": "rgba(0,0,0,0)" },
     { "type": "color", "id": "consult_background", "label": "Talk to a designer panel", "default": "rgba(0,0,0,0)" },
     { "type": "color", "id": "button_background", "label": "Button fill", "default": "rgba(0,0,0,0)" },
     { "type": "color", "id": "button_text_color", "label": "Button text", "default": "rgba(0,0,0,0)" },

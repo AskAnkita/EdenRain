@@ -1129,6 +1129,17 @@
         "padding-inline-end": 20
       }
     },
+    "price_beat_banner": {
+      "type": "price-beat-banner",
+      "disabled": true,
+      "settings": {}
+    },
+    "finder_price_duo": {
+      "type": "finder-price-duo",
+      "settings": {
+        "full_width": false
+      }
+    },
     "1795088593abef82fe": {
       "type": "apps",
       "blocks": {
@@ -1968,7 +1979,9 @@
     "favourites_carousel",
     "eden_quote",
     "featured_collection_QbxCWk",
+    "finder_price_duo",
     "ring_finder_banner",
+    "price_beat_banner",
     "1795088593abef82fe",
     "eden_reviews",
     "consultation_banner",

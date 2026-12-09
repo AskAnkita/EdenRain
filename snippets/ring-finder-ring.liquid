@@ -1,0 +1,66 @@
+{%- comment -%}
+  One ring in the Ring Finder's data block (sections/ring-finder.liquid): its title, link, shape:
+  and style: tags, and one row per shape and metal colour at that combination's first price.
+  Accepts: product {Product}.
+{%- endcomment -%}
+{%- liquid
+  assign shape_index = -1
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name contains 'shape'
+      assign shape_index = forloop.index0
+    endif
+  endfor
+
+  assign seen = '|'
+  assign row_count = 0
+  assign tags = product.tags | join: '|' | downcase | split: '|'
+-%}
+{
+  "t": {{ product.title | json }},
+  "u": {{ product.url | json }},
+  "g": [
+    {%- assign printed_tag = false -%}
+    {%- for tag in tags -%}
+      {%- if tag contains 'shape:' or tag contains 'style:' -%}
+        {%- if printed_tag -%},{%- endif -%}{{ tag | json }}{%- assign printed_tag = true -%}
+      {%- endif -%}
+    {%- endfor -%}
+  ],
+  "r": [
+    {%- for variant in product.variants -%}
+      {%- liquid
+        assign shape = ''
+        if shape_index >= 0
+          assign shape = variant.options[shape_index] | handle
+        endif
+
+        assign metal = ''
+        for value in variant.options
+          assign v = value | downcase
+          if v contains 'yellow'
+            assign metal = 'yellow'
+          elsif v contains 'rose'
+            assign metal = 'rose'
+          elsif v contains 'white'
+            assign metal = 'white'
+          elsif v contains 'silver' or v contains 'platinum'
+            assign metal = 'silver'
+          endif
+        endfor
+
+        assign key = shape | append: ':' | append: metal | append: '|'
+        assign probe = '|' | append: key
+      -%}
+      {%- unless seen contains probe -%}
+        {%- liquid
+          assign seen = seen | append: key
+          assign photo = variant.featured_image | default: product.featured_image
+        -%}
+        {%- if row_count > 0 -%},{%- endif -%}
+        [{{ shape | json }},{{ metal | json }},{{ variant.price }},{% if photo %}{{ photo | image_url: width: 640 | json }}{% else %}""{% endif %},{{ variant.id }}]
+        {%- assign row_count = row_count | plus: 1 -%}
+      {%- endunless -%}
+    {%- endfor -%}
+  ]
+}

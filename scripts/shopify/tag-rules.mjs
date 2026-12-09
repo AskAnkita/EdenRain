@@ -44,7 +44,7 @@ export const category = [
   // one collection, Charms under Necklaces (see store-config.mjs).
   rule('charm', [/\bcharms?\b/, /\bstations?\b/, /\bgraduated\b/, /\bbars?\b/, /\btoi[\s-]et[\s-]moi\b/], {
     from: 'all',
-    not: [/\bpendants?\b/, /\bbracelets?\b/, /\banklets?\b/, /\bearrings?\b/, /\btennis\b/],
+    not: [/\bpendants?\b/, /\bbracelets?\b/, /\banklets?\b/, /\bearrings?\b/, /\btennis\b/, /\brings?\b/, /\bbands?\b/],
   }),
   rule('bangle-cuff', [/\bbangles?\b/, /\bcuffs?\b/], { not: [/\bear cuffs?\b/] }),
   rule('anklet', [/\banklets?\b/]),

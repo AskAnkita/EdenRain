@@ -1,0 +1,71 @@
+{%- doc -%}
+  The Price Beat dialog: a link or a photo of a piece seen elsewhere, sent to the shop on
+  WhatsApp. Behaviour: assets/price-beat-banner.js (<price-beat-quote>); looks: the dialog half
+  of assets/price-beat-banner.css, which the caller must load with the script.
+
+  The button that opens it is the caller's: any [data-epb-open] inside the nearest
+  [data-epb-scope] around this snippet.
+
+  @param {object} copy - settings holding the WhatsApp and dialog fields (whatsapp_number,
+    message_intro, message_photo_line, dialog_heading ... reopen_label), as in the Price beat
+    banner's schema
+  @param {string} dialog_id - unique id for the dialog's heading
+{%- enddoc -%}
+{%- liquid
+  assign wa_digits = copy.whatsapp_number | remove: '(0)' | remove: ' ' | remove: '(' | remove: ')' | remove: '-' | remove: '.' | remove: '+'
+-%}
+<price-beat-quote data-whatsapp="{{ wa_digits | escape }}" data-intro="{{ copy.message_intro | escape }}" data-photo-line="{{ copy.message_photo_line | escape }}" data-open-label="{{ copy.open_label | escape }}">
+  <dialog class="epb-dialog" aria-labelledby="epb-title-{{ dialog_id }}">
+    <form class="epb-form" method="dialog" novalidate>
+      <button type="button" class="epb-close" data-epb-close aria-label="Close">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+      </button>
+
+      <div class="epb-step" data-epb-step="form">
+        <h2 class="epb-dialog__title" id="epb-title-{{ dialog_id }}">{{ copy.dialog_heading | escape }}</h2>
+        {%- if copy.dialog_text != blank -%}<p class="epb-dialog__text">{{ copy.dialog_text | escape }}</p>{%- endif -%}
+
+        <label class="epb-field">
+          <span class="epb-field__label">{{ copy.link_label | escape }}</span>
+          <input type="url" name="link" inputmode="url" autocomplete="off" placeholder="https://">
+        </label>
+
+        <p class="epb-or" aria-hidden="true"><span>or</span></p>
+
+        <label class="epb-field epb-upload">
+          <span class="epb-field__label">{{ copy.image_label | escape }}</span>
+          <input type="file" name="image" accept="image/*">
+          <span class="epb-upload__box">
+            <img class="epb-upload__preview" alt="" width="44" height="44" hidden>
+            <span class="epb-upload__hint" data-epb-file-name>{{ copy.image_hint | escape }}</span>
+          </span>
+        </label>
+        {%- comment -%} Outside the label: the file input covers the whole label, so text inside it would open the picker. {%- endcomment -%}
+        {%- if copy.image_note != blank -%}<p class="epb-upload__note">{{ copy.image_note | escape }}</p>{%- endif -%}
+
+        <label class="epb-field">
+          <span class="epb-field__label">{{ copy.name_label | escape }}</span>
+          <input type="text" name="name" autocomplete="name">
+        </label>
+
+        <label class="epb-field">
+          <span class="epb-field__label">{{ copy.note_label | escape }}</span>
+          <textarea name="note" rows="2"></textarea>
+        </label>
+
+        <p class="epb-error" role="alert" hidden>{{ copy.error_text | escape }}</p>
+
+        <button type="submit" class="eden-action eden-action--solid epb-submit">{{ copy.submit_label | escape }}</button>
+      </div>
+
+      <div class="epb-step" data-epb-step="done" hidden>
+        <h2 class="epb-dialog__title">{{ copy.done_heading | escape }}</h2>
+        <p class="epb-dialog__text" data-epb-done-photo hidden>{{ copy.done_photo_text | escape }}</p>
+        <p class="epb-dialog__text" data-epb-done-attach hidden>{{ copy.done_attach_text | escape }}</p>
+        <p class="epb-dialog__text" data-epb-done-share hidden>{{ copy.done_share_text | escape }}</p>
+        <p class="epb-dialog__text" data-epb-done-plain>{{ copy.done_text | escape }}</p>
+        <a class="eden-action eden-action--outline epb-submit" data-epb-reopen href="#" target="_blank" rel="noopener">{{ copy.reopen_label | escape }}</a>
+      </div>
+    </form>
+  </dialog>
+</price-beat-quote>

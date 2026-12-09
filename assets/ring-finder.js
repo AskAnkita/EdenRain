@@ -22,6 +22,11 @@ if (!customElements.get('ring-finder')) {
     halo: /halo/,
     'three-stone': /three[\s-]stone|trilogy|\btrio\b/,
     'side-stone': /side[\s-]stone|pav[eé]|crossover|twist|cluster|channel|vine/,
+    'hidden-halo': /hidden[\s-]halo/,
+    cocktail: /cocktail/,
+    // Full eternity only, by its tag: a half eternity is an anniversary band and sits under Wedding bands.
+    eternity: /style:eternity(?![\w-])/,
+    'wedding-band': /\bband\b|anniversary/,
     'bridal-set': /bridal/,
   };
 
@@ -86,6 +91,13 @@ if (!customElements.get('ring-finder')) {
       const step = target.closest('[data-key]');
       if (step && (target.matches('.erf-option') || target.matches('.erf-skip'))) {
         const key = step.dataset.key;
+        // Pressing the chosen answer again takes it back, and the quiz stays on this question.
+        if (target.matches('.erf-option') && target.getAttribute('aria-pressed') === 'true') {
+          clearTimeout(this.advance);
+          this.answers[key] = '';
+          this.mark(key);
+          return;
+        }
         this.answers[key] = target.dataset.value || '';
         this.mark(key);
         // A beat on the chosen card before moving on, so the choice is seen to land.
@@ -144,6 +156,10 @@ if (!customElements.get('ring-finder')) {
       if (!ring.styles) {
         const text = `${ring.t} ${ring.g.join(' ')}`.toLowerCase();
         ring.styles = Object.keys(STYLE_WORDS).filter((style) => STYLE_WORDS[style].test(text));
+        // Cocktail rings and bands are only ever that: their pavé, twist or vine never makes them a
+        // side-stone engagement ring, and an eternity band is not also a wedding band.
+        const only = ['cocktail', 'eternity', 'wedding-band'].find((style) => ring.styles.includes(style));
+        if (only) ring.styles = [only];
       }
       return ring.styles;
     }

@@ -15,6 +15,8 @@
   --erf-text: #6b6862;
   --erf-icon: #171714;
   --erf-consult-bg: #f4f3ef;
+  --erf-step-bg: #fdf9f7;
+  --erf-step-rule: #ebe4df;
 
   --erf-heading-size: 52px;
   --erf-heading-size-mobile: 34px;
@@ -115,27 +117,60 @@
 .erf-intro__copy .erf-text { max-width: 44ch; }
 
 .erf-intro__steps {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  width: 100%;
   margin: 1.2rem 0 0;
-  padding: 2rem 0 0;
+  padding: 2.4rem 0 0;
   border-top: 1px solid var(--erf-card-rule);
   counter-reset: erf-step;
   list-style: none;
-  font-size: 1.4rem;
+  text-align: start;
 }
 
-.erf-intro__steps li {
+/* One question: a small picture over a cream caption, like the guide cards. */
+.erf-step-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--erf-step-rule);
+  background: var(--erf-step-bg);
   counter-increment: erf-step;
 }
 
-.erf-intro__steps li::before {
-  content: counter(erf-step, decimal-leading-zero);
-  display: inline-block;
-  min-width: 3.2rem;
+.erf-step-card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--erf-consult-bg);
+}
+
+.erf-step-card__media :is(img, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.erf-step-card__body {
+  flex: 1;
+  margin: 0;
+  padding: 1.4rem 1.4rem 1.6rem;
   color: var(--erf-heading);
-  letter-spacing: 0.08em;
+  font-family: var(--font-heading--family);
+  font-size: 1.6rem;
+  line-height: 1.3;
+}
+
+.erf-step-card__body::before {
+  content: counter(erf-step, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.6rem;
+  color: var(--erf-text);
+  font-family: var(--font-body--family);
+  font-size: 1.2rem;
+  letter-spacing: 0.14em;
 }
 
 .erf-intro__media {
@@ -242,6 +277,19 @@
   box-shadow: inset 0 0 0 1px var(--erf-accent);
 }
 
+/* The chosen card carries a small cross: pressing the card again takes the answer back. */
+.erf-option { position: relative; }
+
+.erf-option[aria-pressed='true']::after {
+  content: '\00d7';
+  position: absolute;
+  top: 0.6rem;
+  right: 0.8rem;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--erf-accent);
+}
+
 .erf-option:focus-visible {
   outline: 2px solid var(--erf-accent);
   outline-offset: 2px;
@@ -259,6 +307,19 @@
 .erf-option__icon svg {
   width: 100%;
   height: 100%;
+}
+
+/* The mega menu's pictures ('menu-link-icon'): the cuts are square and keep the icon box, the
+   settings are landscape so they take the width the menu gives them. */
+.erf-option__icon--image { width: calc(var(--erf-icon-size) * 2.4); height: calc(var(--erf-icon-size) * 1.4); }
+.erf-option__icon--shape { width: var(--erf-icon-size); height: var(--erf-icon-size); }
+
+.erf-option__icon--image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
 }
 
 .erf-option__metal {
@@ -394,8 +455,18 @@
 
   .erf-intro {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-    gap: 6.4rem;
+    gap: 8rem;
   }
+
+  /* With a picture: a portrait frame beside a roomier copy column. */
+  .erf-intro:has(.erf-intro__media) {
+    min-height: 64rem;
+  }
+
+  .erf-intro:has(.erf-intro__media) .erf-intro__copy { gap: 2.8rem; }
+
+  .erf-intro:has(.erf-intro__media) .erf-intro__media { aspect-ratio: 4 / 5; }
+
 
   .erf-intro:not(:has(.erf-intro__media)) {
     grid-template-columns: minmax(0, 1fr);
@@ -404,6 +475,54 @@
   }
 
   .erf-intro:not(:has(.erf-intro__media)) .erf-intro__copy { align-items: center; }
+
+  /*
+    With no picture the intro stands alone in the middle of the page, so it gets room to
+    breathe: a wider column, more space between the parts, and the four questions laid out
+    as a row of four instead of a short ragged list.
+  */
+  .erf-intro:not(:has(.erf-intro__media)) {
+    padding-block: 4.8rem 2.4rem;
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) .erf-intro__copy {
+    gap: 3.2rem;
+    max-width: 96rem;
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) .erf-heading {
+    font-size: calc(var(--erf-heading-size) * 1.2);
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) .erf-text {
+    max-width: 56ch;
+    font-size: calc(var(--erf-text-size) * 1.125);
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) .erf-actions {
+    margin-top: 0.8rem;
+  }
+
+  /*
+    The cards run wider than the copy and the section's own maximum width: up to 1440px,
+    centred, lined up with the footer's 12rem side margins, and never narrower than the
+    column they sit in. The copy column centres its
+    children, so the overflow splits evenly to both sides.
+  */
+  .erf-intro:not(:has(.erf-intro__media)) .erf-intro__steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3.2rem;
+    width: max(100%, min(144rem, calc(100vw - 24rem)));
+    max-width: none;
+    flex-shrink: 0;
+    margin-top: 4rem;
+    padding-top: 4.8rem;
+  }
+
+  .erf-step-card__body {
+    padding: 2rem 2.4rem 2.4rem;
+    font-size: 2rem;
+  }
 
   .erf-step,
   .erf-progress,
@@ -416,7 +535,9 @@
 
   .erf-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6rem; }
   .erf-options--shapes { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .erf-options--styles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  /* Nine settings: five across with the last four centred under them, not a lone gap. */
+  .erf-options--styles { display: flex; flex-wrap: wrap; justify-content: center; }
+  .erf-options--styles .erf-option { flex: 0 0 calc((100% - 4 * 1.6rem) / 5); }
 
   .erf-option { min-height: 15rem; }
   .erf-option--text { min-height: 10rem; }
@@ -457,6 +578,73 @@
     flex: 0 0 auto;
   }
 
+  .erf-option__icon--image { width: calc(var(--erf-icon-size) * 1.4); height: calc(var(--erf-icon-size) * 0.9); }
+  .erf-option__icon--shape { width: calc(var(--erf-icon-size) * 0.7); height: calc(var(--erf-icon-size) * 0.7); }
+
   .erf-option__metal { flex: 0 0 auto; }
   .erf-option--text { justify-content: center; min-height: 6.4rem; text-align: center; }
+}
+
+/*
+  Desktop, intro with no picture: the whole start screen - heading, text, buttons and the four
+  question cards - fits in one screen under the header. The intro takes the window's height
+  less the header group (header.js writes --header-group-height), the type and gaps shrink with
+  the window's height, and the card pictures take whatever room is left, never under 6rem.
+  The section's own top and bottom space steps aside while the intro is showing.
+*/
+@media screen and (min-width: 750px) {
+  .erf:not(:has(.erf-intro__media)):has(.erf-intro:not([hidden])) {
+    padding-block: 0;
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: clamp(54rem, calc(100svh - var(--header-group-height, 138px)), 110rem);
+    padding-block: clamp(2.4rem, 5vh, 6.4rem) clamp(2.4rem, 4vh, 4.8rem);
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) .erf-intro__copy {
+    flex: 1 1 auto;
+    width: 100%;
+    gap: clamp(1.4rem, 2.6vh, 3.2rem);
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) .erf-eyebrow {
+    margin-bottom: 0;
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) .erf-heading {
+    font-size: min(calc(var(--erf-heading-size) * 1.2), 7.4vh);
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) .erf-actions {
+    margin-top: 0;
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) .erf-intro__steps {
+    flex: 1 1 auto;
+    grid-template-rows: minmax(6rem, 1fr) auto;
+    row-gap: 0;
+    margin-top: clamp(0.4rem, 1.4vh, 2.4rem);
+    padding-top: clamp(1.6rem, 3.6vh, 4.8rem);
+  }
+
+  /* Picture and caption rows are shared by all four cards, so a caption on two lines keeps
+     every picture the same height. */
+  .erf-intro:not(:has(.erf-intro__media)) .erf-step-card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) .erf-step-card__media {
+    aspect-ratio: auto;
+  }
+
+  .erf-intro:not(:has(.erf-intro__media)) .erf-step-card__body {
+    flex: 0 0 auto;
+    padding: clamp(1.2rem, 1.8vh, 2rem) 2.4rem clamp(1.4rem, 2.2vh, 2.4rem);
+  }
 }

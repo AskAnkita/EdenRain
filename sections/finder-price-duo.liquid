@@ -1,0 +1,283 @@
+{% comment %}
+  Ring Finder + Price Beat - two columns side by side on the homepage, after Trending Styles.
+
+  Two light panels on the page's 1360px width, like the gift banner above: the Ring Finder in the
+  warm off-white, the Price Beat in a soft blush, a small gap between them. Dressed in the
+  homepage's own voice: uppercase spaced Cormorant headings like Trending Styles and Book a
+  Private Appointment, centred text, plain line icons with no boxes, the shop's buttons.
+
+  Ring Finder: four diamond shapes, each opening the quiz on /pages/ring-finder with that shape
+  chosen (?shape=oval); the button opens it fresh. Price Beat: three steps; the button opens the
+  link-or-photo dialog (snippets/price-beat-dialog.liquid, behaviour in
+  assets/price-beat-banner.js) that sends the piece to the shop on WhatsApp.
+
+  Side by side from 990px, stacked below. Hide either column and the other takes the width.
+  Looks: assets/finder-price-duo.css. Square corners; button hovers come from
+  assets/eden-actions.css (never a :hover here). A colour left transparent or a size left at 0
+  keeps the stylesheet's own value.
+{% endcomment %}
+
+{{ 'finder-price-duo.css' | asset_url | stylesheet_tag }}
+{{ 'eden-actions.css' | asset_url | stylesheet_tag }}
+{%- if section.settings.show_price -%}
+  {{ 'price-beat-banner.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'price-beat-banner.js' | asset_url }}" defer></script>
+{%- endif -%}
+
+{%- liquid
+  assign s = section.settings
+  assign transparent = 'rgba(0,0,0,0)'
+  assign heading_size = s.heading_size | plus: 0
+  assign heading_size_mobile = s.heading_size_mobile | plus: 0
+  assign text_size = s.text_size | plus: 0
+  assign text_size_mobile = s.text_size_mobile | plus: 0
+  assign content_width = s.content_width | plus: 0
+  assign finder_url = s.finder_link | default: '/pages/ring-finder'
+  assign finder_joiner = '?'
+  if finder_url contains '?'
+    assign finder_joiner = '&'
+  endif
+
+  assign panel_count = 0
+  if s.show_finder
+    assign panel_count = panel_count | plus: 1
+  endif
+  if s.show_price
+    assign panel_count = panel_count | plus: 1
+  endif
+
+  assign colour_ids = 'finder_background,finder_eyebrow_color,finder_heading_color,finder_text_color,finder_icon_color,finder_label_color,finder_button_fill,finder_button_text,price_background,price_eyebrow_color,price_heading_color,price_text_color,price_icon_color,price_label_color,price_button_fill,price_button_text,mobile_frame_color' | split: ','
+  assign colour_vars = 'finder-bg,finder-eyebrow,finder-heading,finder-text,finder-icon,finder-label,finder-btn-ink,finder-btn-on-ink,price-bg,price-eyebrow,price-heading,price-text,price-icon,price-label,price-btn-ink,price-btn-on-ink,frame' | split: ','
+-%}
+
+{%- capture section_styles -%}
+  {%- for id in colour_ids -%}
+    {%- assign value = s[id] -%}
+    {%- if value != blank and value != transparent -%}--efp-{{ colour_vars[forloop.index0] }}: {{ value }};{%- endif -%}
+  {%- endfor -%}
+  {%- if heading_size > 0 -%}--efp-heading-size: {{ heading_size }}px;{%- endif -%}
+  {%- if heading_size_mobile > 0 -%}--efp-heading-size-mobile: {{ heading_size_mobile }}px;{%- endif -%}
+  {%- if text_size > 0 -%}--efp-text-size: {{ text_size }}px;{%- endif -%}
+  {%- if text_size_mobile > 0 -%}--efp-text-size-mobile: {{ text_size_mobile }}px;{%- endif -%}
+  {%- if content_width > 0 -%}--efp-max: {{ content_width }}px;{%- endif -%}
+  --efp-pad-block: {{ s.padding_block }}px;
+  --efp-pad-inline: {{ s.padding_inline }}px;
+  --efp-pad-block-mobile: {{ s.padding_block_mobile }}px;
+  --efp-margin-top: {{ s.margin_top }}px;
+  --efp-margin-bottom: {{ s.margin_bottom }}px;
+  --efp-margin-top-mobile: {{ s.margin_top_mobile }}px;
+  --efp-margin-bottom-mobile: {{ s.margin_bottom_mobile }}px;
+{%- endcapture -%}
+
+{%- if panel_count > 0 -%}
+<div
+  class="efp efp--align-{{ s.text_align }}{% if panel_count == 1 %} efp--single{% endif %}{% if s.price_first %} efp--price-first{% endif %}{% if s.heading_caps %} efp--caps{% endif %}{% if s.full_width %} efp--full{% endif %}{% if s.mobile_cards %} efp--cards{% endif %}"
+  style="{{ section_styles | strip_newlines | strip }}"
+>
+  <div class="efp-grid">
+    {%- if s.show_finder -%}
+      <div class="efp-panel efp-panel--finder">
+        {%- if s.finder_eyebrow != blank -%}<p class="efp-eyebrow">{{ s.finder_eyebrow | escape }}</p>{%- endif -%}
+        {%- if s.finder_heading != blank -%}<h2 class="efp-heading">{{ s.finder_heading | escape }}</h2>{%- endif -%}
+        {%- if s.finder_text != blank -%}<p class="efp-text">{{ s.finder_text | escape }}</p>{%- endif -%}
+
+        {%- if s.finder_show_tiles -%}
+          <ul class="efp-tiles" role="list">
+            {%- assign shape_list = s.shape_1 | append: ',' | append: s.shape_2 | append: ',' | append: s.shape_3 | append: ',' | append: s.shape_4 | split: ',' -%}
+            {%- for shape in shape_list -%}
+              <li>
+                <a class="efp-tile efp-tile--link" href="{{ finder_url }}{{ finder_joiner }}shape={{ shape }}">
+                  <span class="efp-tile__icon">{%- render 'icon-diamond-shape', shape: shape -%}</span>
+                  <span class="efp-tile__label">{{ shape | capitalize }}</span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- if s.finder_button_label != blank -%}
+          <a class="eden-action eden-action--solid efp-button" href="{{ finder_url }}">{{ s.finder_button_label | escape }}</a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if s.show_price -%}
+      <div class="efp-panel efp-panel--price" data-epb-scope>
+        {%- if s.price_eyebrow != blank -%}<p class="efp-eyebrow">{{ s.price_eyebrow | escape }}</p>{%- endif -%}
+        {%- if s.price_heading != blank -%}<h2 class="efp-heading">{{ s.price_heading | escape }}</h2>{%- endif -%}
+        {%- if s.price_text != blank -%}<p class="efp-text">{{ s.price_text | escape }}</p>{%- endif -%}
+
+        {%- if s.price_show_tiles -%}
+          <ul class="efp-tiles" role="list">
+            <li class="efp-tile">
+              <span class="efp-tile__icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/></svg></span>
+              <span class="efp-tile__label">{{ s.price_tile_1 | escape }}</span>
+            </li>
+            <li class="efp-tile">
+              <span class="efp-tile__icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="14" fill="none" stroke="currentColor" stroke-width="0.9"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6l1.5-2h5L16 6" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linejoin="round"/></svg></span>
+              <span class="efp-tile__label">{{ s.price_tile_2 | escape }}</span>
+            </li>
+            <li class="efp-tile">
+              <span class="efp-tile__icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linejoin="round"/></svg></span>
+              <span class="efp-tile__label">{{ s.price_tile_3 | escape }}</span>
+            </li>
+          </ul>
+        {%- endif -%}
+
+        {%- if s.price_button_label != blank -%}
+          <button type="button" class="eden-action eden-action--{% if s.price_button_style == 'outline' %}outline{% else %}solid{% endif %} efp-button" data-epb-open aria-haspopup="dialog">
+            {{- s.price_button_label | escape -}}
+          </button>
+        {%- endif -%}
+
+        {%- render 'price-beat-dialog', copy: s, dialog_id: section.id -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Ring finder + price beat",
+  "tag": "section",
+  "class": "section-finder-price-duo",
+  "settings": [
+    { "type": "header", "content": "Panels" },
+    { "type": "checkbox", "id": "show_finder", "label": "Show the Ring Finder panel", "default": true },
+    { "type": "checkbox", "id": "show_price", "label": "Show the Price Beat panel", "default": true },
+    { "type": "checkbox", "id": "price_first", "label": "Price Beat first (left on desktop, top on mobile)", "default": false },
+    { "type": "paragraph", "content": "Hide one column and the other takes the full width." },
+
+    { "type": "header", "content": "Ring Finder" },
+    { "type": "text", "id": "finder_eyebrow", "label": "Small line above the heading", "default": "Ring Finder" },
+    { "type": "text", "id": "finder_heading", "label": "Heading", "default": "Not sure where to start?" },
+    { "type": "textarea", "id": "finder_text", "label": "Text", "default": "Four quick questions on shape, setting, metal and budget, and we will show you the rings that fit." },
+    { "type": "text", "id": "finder_button_label", "label": "Button label", "default": "Find your ring" },
+    { "type": "url", "id": "finder_link", "label": "Button link", "info": "Empty opens the Ring Finder page, /pages/ring-finder." },
+    { "type": "checkbox", "id": "finder_show_tiles", "label": "Show shape icons", "default": false, "info": "Each tile opens the quiz with that shape already chosen." },
+    {
+      "type": "select", "id": "shape_1", "label": "Tile 1", "default": "round",
+      "options": [
+        { "value": "round", "label": "Round" }, { "value": "oval", "label": "Oval" }, { "value": "cushion", "label": "Cushion" },
+        { "value": "emerald", "label": "Emerald" }, { "value": "pear", "label": "Pear" }, { "value": "princess", "label": "Princess" },
+        { "value": "radiant", "label": "Radiant" }, { "value": "marquise", "label": "Marquise" }, { "value": "asscher", "label": "Asscher" },
+        { "value": "heart", "label": "Heart" }
+      ]
+    },
+    {
+      "type": "select", "id": "shape_2", "label": "Tile 2", "default": "oval",
+      "options": [
+        { "value": "round", "label": "Round" }, { "value": "oval", "label": "Oval" }, { "value": "cushion", "label": "Cushion" },
+        { "value": "emerald", "label": "Emerald" }, { "value": "pear", "label": "Pear" }, { "value": "princess", "label": "Princess" },
+        { "value": "radiant", "label": "Radiant" }, { "value": "marquise", "label": "Marquise" }, { "value": "asscher", "label": "Asscher" },
+        { "value": "heart", "label": "Heart" }
+      ]
+    },
+    {
+      "type": "select", "id": "shape_3", "label": "Tile 3", "default": "pear",
+      "options": [
+        { "value": "round", "label": "Round" }, { "value": "oval", "label": "Oval" }, { "value": "cushion", "label": "Cushion" },
+        { "value": "emerald", "label": "Emerald" }, { "value": "pear", "label": "Pear" }, { "value": "princess", "label": "Princess" },
+        { "value": "radiant", "label": "Radiant" }, { "value": "marquise", "label": "Marquise" }, { "value": "asscher", "label": "Asscher" },
+        { "value": "heart", "label": "Heart" }
+      ]
+    },
+    {
+      "type": "select", "id": "shape_4", "label": "Tile 4", "default": "emerald",
+      "options": [
+        { "value": "round", "label": "Round" }, { "value": "oval", "label": "Oval" }, { "value": "cushion", "label": "Cushion" },
+        { "value": "emerald", "label": "Emerald" }, { "value": "pear", "label": "Pear" }, { "value": "princess", "label": "Princess" },
+        { "value": "radiant", "label": "Radiant" }, { "value": "marquise", "label": "Marquise" }, { "value": "asscher", "label": "Asscher" },
+        { "value": "heart", "label": "Heart" }
+      ]
+    },
+
+    { "type": "header", "content": "Price Beat" },
+    { "type": "text", "id": "price_eyebrow", "label": "Small line above the heading", "default": "Price Promise" },
+    { "type": "text", "id": "price_heading", "label": "Heading", "default": "Love the design. Not the price?" },
+    { "type": "textarea", "id": "price_text", "label": "Text", "default": "Found diamond jewellery you love elsewhere? Share it with us and we'll aim to beat the price." },
+    { "type": "text", "id": "price_button_label", "label": "Button label", "default": "Get your personal quote" },
+    {
+      "type": "select", "id": "price_button_style", "label": "Button style", "default": "solid",
+      "options": [{ "value": "solid", "label": "Solid (as strong as Find your ring)" }, { "value": "outline", "label": "Outline" }]
+    },
+    { "type": "checkbox", "id": "price_show_tiles", "label": "Show how-it-works icons", "default": false },
+    { "type": "text", "id": "price_tile_1", "label": "Tile 1 (link icon)", "default": "Paste a link" },
+    { "type": "text", "id": "price_tile_2", "label": "Tile 2 (camera icon)", "default": "Or a photo" },
+    { "type": "text", "id": "price_tile_3", "label": "Tile 3 (chat icon)", "default": "Quote on WhatsApp" },
+
+    { "type": "header", "content": "Price Beat: WhatsApp" },
+    { "type": "text", "id": "whatsapp_number", "label": "WhatsApp number", "default": "+44 7879 914339", "info": "With the country code. Spaces, brackets and (0) are removed for you." },
+    { "type": "text", "id": "message_intro", "label": "Start of the WhatsApp message", "default": "Hi Eden Raine, I found this piece elsewhere. Could you beat the price?" },
+    { "type": "text", "id": "message_photo_line", "label": "Message line when a photo is chosen", "default": "Photo of the piece attached." },
+
+    { "type": "header", "content": "Price Beat: dialog" },
+    { "type": "text", "id": "dialog_heading", "label": "Heading", "default": "Get your personal quote" },
+    { "type": "textarea", "id": "dialog_text", "label": "Text", "default": "Share a link to the piece or a photo of it. We'll reply on WhatsApp with our price." },
+    { "type": "text", "id": "link_label", "label": "Link field label", "default": "Link to the piece" },
+    { "type": "text", "id": "image_label", "label": "Photo field label", "default": "Photo or screenshot" },
+    { "type": "text", "id": "image_hint", "label": "Photo field hint", "default": "Choose an image" },
+    { "type": "text", "id": "image_note", "label": "Note under the photo field (computers only)", "default": "When you press send, our WhatsApp chat opens with your message ready - just paste your picture there and send.", "info": "Hidden on phones, where the photo is sent with the message. Leave empty to hide it everywhere." },
+    { "type": "text", "id": "name_label", "label": "Name field label", "default": "Your name (optional)" },
+    { "type": "text", "id": "note_label", "label": "Note field label", "default": "Anything we should know? (optional)" },
+    { "type": "text", "id": "error_text", "label": "Message when both are empty", "default": "Add a link or a photo so we can see the piece." },
+    { "type": "text", "id": "submit_label", "label": "Send button", "default": "Send on WhatsApp" },
+    { "type": "text", "id": "done_heading", "label": "After sending: heading", "default": "Thank you" },
+    { "type": "text", "id": "done_text", "label": "After sending: text", "default": "Your message is ready in WhatsApp. Press send and we'll come back to you with a quote." },
+    { "type": "text", "id": "done_photo_text", "label": "After sending with a photo, on a computer (photo copied)", "default": "Your photo is copied. Open WhatsApp, click in the chat and paste it with Ctrl+V (Cmd+V on a Mac) - your message is already typed - then press send." },
+    { "type": "text", "id": "done_share_text", "label": "After sending with a photo, on a phone", "default": "Choose WhatsApp, then the Eden Raine chat. Your photo and message go together - just press send." },
+    { "type": "text", "id": "done_attach_text", "label": "After sending with a photo, if it could not be copied", "default": "Open WhatsApp - your message is already typed. Attach your photo with the paperclip in the chat, then press send." },
+    { "type": "text", "id": "open_label", "label": "After sending with a photo, on a computer: button", "default": "Open WhatsApp" },
+    { "type": "text", "id": "reopen_label", "label": "After sending: button to reopen WhatsApp", "default": "Open WhatsApp again" },
+
+    { "type": "header", "content": "Ring Finder colours" },
+    { "type": "paragraph", "content": "Left transparent, a colour keeps the stylesheet's own." },
+    { "type": "color", "id": "finder_background", "label": "Background", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "finder_eyebrow_color", "label": "Small line", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "finder_heading_color", "label": "Heading", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "finder_text_color", "label": "Text", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "finder_icon_color", "label": "Icons", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "finder_label_color", "label": "Icon labels", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "finder_button_fill", "label": "Button fill (and text on hover)", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "finder_button_text", "label": "Button text (and fill on hover)", "default": "rgba(0,0,0,0)" },
+
+    { "type": "header", "content": "Price Beat colours" },
+    { "type": "color", "id": "price_background", "label": "Background", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "price_eyebrow_color", "label": "Small line", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "price_heading_color", "label": "Heading", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "price_text_color", "label": "Text", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "price_icon_color", "label": "Icons", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "price_label_color", "label": "Icon labels", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "price_button_fill", "label": "Button fill (and text on hover)", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "price_button_text", "label": "Button text (and fill on hover)", "default": "rgba(0,0,0,0)" },
+
+    { "type": "header", "content": "Type" },
+    { "type": "checkbox", "id": "heading_caps", "label": "Uppercase, spaced headings", "default": true },
+    {
+      "type": "select", "id": "text_align", "label": "Text alignment on desktop", "default": "center",
+      "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Centre" }],
+      "info": "On mobile the columns are always centred."
+    },
+    { "type": "paragraph", "content": "A size of 0 keeps the stylesheet's own value." },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 0, "max": 60, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size on mobile", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "text_size", "label": "Text size", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "text_size_mobile", "label": "Text size on mobile", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 0 },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "content_width", "label": "Section width", "min": 0, "max": 1800, "step": 20, "unit": "px", "default": 0, "info": "0 keeps the default of 1360px, the width of the gift banner and Where would you like to begin." },
+    { "type": "checkbox", "id": "full_width", "label": "Run edge to edge", "default": false, "info": "The colours run to the window; the words stay on the Section width. Off, the whole section is Section width." },
+    { "type": "checkbox", "id": "mobile_cards", "label": "Cards on mobile", "default": true, "info": "On phones each panel sits as a card in a light frame, inset from the screen edge." },
+    { "type": "color", "id": "mobile_frame_color", "label": "Card frame colour on mobile", "default": "rgba(0,0,0,0)" },
+    { "type": "range", "id": "padding_block", "label": "Space inside, top and bottom", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_inline", "label": "Space inside each column, sides", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_block_mobile", "label": "Space inside on mobile, top and bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "margin_top", "label": "Space above", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "margin_bottom", "label": "Space below", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "margin_top_mobile", "label": "Space above on mobile", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "margin_bottom_mobile", "label": "Space below on mobile", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 32 }
+  ],
+  "presets": [{ "name": "Ring finder + price beat" }]
+}
+{% endschema %}

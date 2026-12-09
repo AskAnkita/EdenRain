@@ -1,0 +1,348 @@
+/*
+  Ring Finder + Price Beat - sections/finder-price-duo.liquid.
+
+  Two columns of one shape, in the homepage's own voice: a small line above an uppercase,
+  spaced Cormorant heading (as Trending Styles and Book a Private Appointment), centred text,
+  plain line icons in the menu's 0.9 stroke with no boxes, and the shop's buttons.
+  Both light, to sit with the rest of the homepage: the Ring Finder is the warm off-white
+  (#f6f5f4), the Price Beat a soft blush (#f4ece9, the tone of the ring box in the gift banner).
+  Both carry the same solid ink button.
+
+  Square corners. Button hovers belong to assets/eden-actions.css; this file only names the
+  colours the buttons use. Defaults live here; a setting left at "use the default" writes
+  nothing.
+*/
+
+.efp {
+  --efp-max: 1360px;
+  --efp-finder-bg: #f6f5f4;
+  --efp-finder-eyebrow: #8a625b;
+  --efp-finder-heading: #171714;
+  --efp-finder-text: #55524c;
+  --efp-finder-icon: #171714;
+  --efp-finder-label: #55524c;
+  --efp-finder-btn-ink: #171714;
+  --efp-finder-btn-on-ink: #ffffff;
+  --efp-price-bg: #f4ece9;
+  --efp-price-eyebrow: #8a625b;
+  --efp-price-heading: #171714;
+  --efp-price-text: #55524c;
+  --efp-price-icon: #8a625b;
+  --efp-price-label: #55524c;
+  --efp-price-btn-ink: #171714;
+  --efp-price-btn-on-ink: #ffffff;
+  --efp-heading-size: 32px;
+  --efp-heading-size-mobile: 30px;
+  --efp-text-size: 15px;
+  --efp-frame: #efedea;
+  --efp-text-size-mobile: 16px;
+
+  margin: var(--efp-margin-top-mobile) 16px var(--efp-margin-bottom-mobile);
+}
+
+.efp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: var(--efp-max);
+  margin: 0 auto;
+}
+
+.efp--price-first .efp-panel--price {
+  order: -1;
+}
+
+.efp-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--efp-pad-block-mobile) 24px;
+  text-align: center;
+}
+
+/* The dialog lives in the top layer when open; its wrapper must not take a place in the column. */
+.efp-panel > price-beat-quote {
+  position: absolute;
+}
+
+/* Each column hands its own palette to the shared rules below. */
+.efp-panel--finder {
+  background: var(--efp-finder-bg);
+  --efp-eyebrow: var(--efp-finder-eyebrow);
+  --efp-heading: var(--efp-finder-heading);
+  --efp-text: var(--efp-finder-text);
+  --efp-icon: var(--efp-finder-icon);
+  --efp-label: var(--efp-finder-label);
+  --eden-action-ink: var(--efp-finder-btn-ink);
+  --eden-action-on-ink: var(--efp-finder-btn-on-ink);
+}
+
+.efp-panel--price {
+  background: var(--efp-price-bg);
+  --efp-eyebrow: var(--efp-price-eyebrow);
+  --efp-heading: var(--efp-price-heading);
+  --efp-text: var(--efp-price-text);
+  --efp-icon: var(--efp-price-icon);
+  --efp-label: var(--efp-price-label);
+  --eden-action-ink: var(--efp-price-btn-ink);
+  --eden-action-on-ink: var(--efp-price-btn-on-ink);
+}
+
+.efp-eyebrow {
+  margin: 0 0 1.2rem;
+  color: var(--efp-eyebrow);
+  font-family: var(--font-body--family);
+  font-size: 1.1rem;
+  letter-spacing: 0.18em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.efp-heading {
+  margin: 0 0 1.4rem;
+  color: var(--efp-heading);
+  font-family: var(--font-heading--family);
+  font-size: var(--efp-heading-size-mobile);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.efp--caps .efp-heading {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.efp-text {
+  margin: 0 0 3.2rem;
+  max-width: 44rem;
+  color: var(--efp-text);
+  font-family: var(--font-body--family);
+  font-size: var(--efp-text-size-mobile);
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------------ icons */
+
+.efp-tiles {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  margin: 0 0 3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.efp--align-left .efp-tiles {
+  justify-content: flex-start;
+}
+
+.efp-tiles > li {
+  display: flex;
+  flex: 0 1 96px;
+  min-width: 0;
+}
+
+.efp-tile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 6px 2px;
+  color: var(--efp-label);
+  text-align: center;
+  text-decoration: none;
+}
+
+.efp-tile__icon {
+  display: block;
+  width: 30px;
+  height: 30px;
+  color: var(--efp-icon);
+}
+
+.efp-tile__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.efp-tile__label {
+  font-family: var(--font-body--family);
+  font-size: 1rem;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.5rem;
+  transition: text-decoration-color var(--cta-fade-speed, 0.2s) var(--cta-fade-easing, ease);
+}
+
+.efp-tile--link:hover .efp-tile__label,
+.efp-tile--link:focus-visible .efp-tile__label {
+  text-decoration-color: currentColor;
+}
+
+.efp-tile--link:focus-visible {
+  outline: 1px solid var(--efp-heading);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------- desktop */
+
+@media screen and (min-width: 750px) {
+  .efp-tiles > li {
+    flex-basis: 128px;
+  }
+
+  .efp-tile__icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .efp-tile__label {
+    font-size: 1.1rem;
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .efp {
+    margin: var(--efp-margin-top) 40px var(--efp-margin-bottom);
+  }
+
+  .efp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .efp--single .efp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* On the page width the two panels sit apart, as the tiles above do. */
+  .efp:not(.efp--full) .efp-grid {
+    column-gap: 16px;
+  }
+
+  .efp-panel {
+    padding: var(--efp-pad-block) var(--efp-pad-inline);
+  }
+
+
+  .efp--align-left .efp-panel {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .efp-heading {
+    font-size: var(--efp-heading-size);
+  }
+
+  .efp-text {
+    font-size: var(--efp-text-size);
+  }
+
+  /*
+    Side by side, the two columns share one set of rows (subgrid): small line, heading, text,
+    icons, button. A heading that wraps to two lines in one column only makes its row taller in
+    both, so the text, icons and buttons still line up across the section; the shorter heading
+    sits in the middle of the room.
+  */
+  .efp:not(.efp--single) .efp-grid {
+    grid-template-rows: repeat(5, auto);
+  }
+
+  .efp:not(.efp--single) .efp-panel {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    justify-items: center;
+    align-content: start;
+  }
+
+  .efp:not(.efp--single).efp--align-left .efp-panel {
+    justify-items: start;
+  }
+
+  .efp:not(.efp--single) .efp-eyebrow { grid-row: 1; }
+  .efp:not(.efp--single) .efp-heading { grid-row: 2; align-self: center; }
+  .efp:not(.efp--single) .efp-text { grid-row: 3; }
+  .efp:not(.efp--single) .efp-tiles { grid-row: 4; }
+  .efp:not(.efp--single) .efp-button { grid-row: 5; justify-self: center; }
+  .efp:not(.efp--single).efp--align-left .efp-button { justify-self: start; }
+}
+
+/*
+  Edge to edge: each column's colour runs to its side of the window, while the words stay on
+  the page's 1320px grid, so they line up with Trending Styles and the reviews. On a wide
+  screen each column takes the extra room on its outer side (% padding is measured on the
+  column's own width).
+*/
+.efp.efp--full {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.efp--full .efp-grid {
+  max-width: none;
+}
+
+@media screen and (min-width: 990px) {
+  .efp--full {
+    --efp-outer: max(var(--efp-pad-inline), calc(100% - var(--efp-max) / 2 + var(--efp-pad-inline)));
+  }
+
+  .efp--full:not(.efp--single):not(.efp--price-first) .efp-panel--finder,
+  .efp--full.efp--price-first:not(.efp--single) .efp-panel--price {
+    padding-left: var(--efp-outer);
+  }
+
+  .efp--full:not(.efp--single):not(.efp--price-first) .efp-panel--price,
+  .efp--full.efp--price-first:not(.efp--single) .efp-panel--finder {
+    padding-right: var(--efp-outer);
+  }
+
+  .efp--full.efp--single .efp-panel {
+    padding-inline: max(var(--efp-pad-inline), calc((100% - var(--efp-max)) / 2 + var(--efp-pad-inline)));
+  }
+}
+
+/*
+  Phones, "Cards on mobile": each panel is a card inset from the screen edge and held in a light
+  frame, stacked with a small gap. Larger heading and text, and a wide button. Square corners.
+*/
+@media screen and (max-width: 989px) {
+  .efp.efp--cards {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .efp--cards .efp-grid {
+    gap: 16px;
+  }
+
+  .efp--cards .efp-panel {
+    border: 12px solid var(--efp-frame);
+    padding: var(--efp-pad-block-mobile) 20px;
+  }
+
+  .efp--cards .efp-eyebrow {
+    font-size: 1.2rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .efp--cards .efp-heading {
+    margin-bottom: 1.6rem;
+  }
+
+  .efp--cards .efp-text {
+    margin-bottom: 2.4rem;
+  }
+
+  .efp--cards .efp-button {
+    width: 100%;
+    max-width: 30rem;
+  }
+}
