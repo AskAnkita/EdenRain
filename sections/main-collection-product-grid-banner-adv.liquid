@@ -706,6 +706,19 @@
                   {%- endif -%}
                 {%- endfor -%}
               {%- endfor -%}
+              {%- comment -%}
+                The Ring Finder tile closes the last page of a ring collection. It is held back
+                with the last card while "View more" is still hiding cards.
+              {%- endcomment -%}
+              {%- if paginate.current_page >= paginate.pages -%}
+                {%- liquid
+                  assign finder_held = false
+                  if card_total != blank and card_count > card_batch
+                    assign finder_held = true
+                  endif
+                -%}
+                {%- render 'ring-finder-card', handle: collection.handle, held: finder_held -%}
+              {%- endif -%}
             {% endcapture %}
 
             {% render 'product-grid',

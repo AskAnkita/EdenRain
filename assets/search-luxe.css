@@ -171,6 +171,58 @@
   }
 }
 
+/* ---------------------------------------------------------- page buttons */
+
+/* Pages (Ring Finder, Design Your Ring, Ring Size Guide...) are things to do
+   rather than things to browse, so they sit as a row of outline buttons
+   instead of serif names. Shape, type and hover all come from
+   eden-actions.css (.eden-action--outline); this only lays the row out and
+   stops the panel's row rules from repainting the button. */
+.predictive-search .predictive-search__results-list--buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 0.4rem;
+}
+
+.predictive-search .predictive-search__results-list--buttons .predictive-search__list-item > .predictive-search__page-button {
+  /* A quieter size than a page's main call to action: these are shortcuts
+     inside a list, not the one thing to press. */
+  --eden-action-font-size: 1.1rem;
+  --eden-action-padding-block: 0.8rem;
+  --eden-action-padding-inline: 1.8rem;
+  --eden-action-padding-inline-mobile: 1.4rem;
+  --eden-action-min-height: 36px;
+  --eden-action-min-height-desktop: 36px;
+
+  background-color: var(--cta-fill, transparent);
+  color: var(--cta-ink);
+  text-decoration: none;
+}
+
+/* Arrow keys select the row: show it the way hover does. */
+.predictive-search .predictive-search__list-item[aria-selected='true'] > .predictive-search__page-button {
+  color: var(--cta-ink-hover);
+  border-color: var(--cta-edge-hover);
+}
+
+.predictive-search .predictive-search__list-item[aria-selected='true'] > .predictive-search__page-button::before {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .predictive-search .predictive-search__results-list--buttons .predictive-search__list-item > .predictive-search__page-button:hover {
+    color: var(--cta-ink-hover);
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .predictive-search .predictive-search__page-button {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
 /* ------------------------------------------------------------ product cards */
 
 .predictive-search .predictive-search-results__wrapper-products {

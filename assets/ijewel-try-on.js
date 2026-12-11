@@ -1128,11 +1128,18 @@ if (!customElements.get('ijewel-try-on')) {
       }
 
       /*
-       * Our loading cover over iJewel's own splash. A plain model speaks no
-       * bridge, so the only signal from the frame is its load event - which
-       * comes when iJewel's page arrives, before the ring is drawn. The cover
-       * therefore holds for a set time after it, and gives up after 20s
-       * whatever happens so a slow line never leaves it stuck.
+       * Our loading cover over iJewel's own splash. The frame's load event
+       * comes when iJewel's page arrives, long before the ring is drawn: the
+       * model, its two environment maps and the gem shaders follow, and on a
+       * phone over mobile data that is many seconds more. Lifting the cover a
+       * fixed time after load left a plain grey tile on phones (iJewel's own
+       * loading picture is switched off), which read as "3D is broken".
+       *
+       * The viewer says when it is done: {source:'ijewel', event:'model:loaded'}
+       * (after 'model:loading'). The cover holds until then. A viewer that
+       * never says 'model:loading' within the hold after load is an older
+       * build with no events, so it lifts on the old timer; and after 45s the
+       * cover goes whatever happens, so a dead line never leaves it stuck.
        */
       holdCover(frame, cover) {
         const bar = cover.querySelector('[data-progress]');
@@ -1142,13 +1149,18 @@ if (!customElements.get('ijewel-try-on')) {
           bar.style.transform = `scaleX(${share})`;
         };
         clearTimeout(cover.timer);
+        clearTimeout(cover.giveUp);
+        if (cover.onMessage) window.removeEventListener('message', cover.onMessage);
         cover.hidden = false;
         cover.removeAttribute('data-fading');
         progress(0, 0);
         requestAnimationFrame(() => progress(0.35, 1500));
 
         const hold = Math.max(0, parseInt(this.dataset.loaderHold, 10) || 0);
+        let loading = false;
         const lift = () => {
+          window.removeEventListener('message', cover.onMessage);
+          clearTimeout(cover.giveUp);
           if (cover.hasAttribute('data-fading') || cover.hidden) return;
           progress(1, 300);
           clearTimeout(cover.timer);
@@ -1157,21 +1169,42 @@ if (!customElements.get('ijewel-try-on')) {
             cover.timer = setTimeout(() => (cover.hidden = true), 450);
           }, 300);
         };
+        cover.onMessage = (event) => {
+          if (event.source !== frame.contentWindow) return;
+          const data = event.data;
+          if (!data || data.source !== 'ijewel') return;
+          if (data.event === 'model:loading') {
+            loading = true;
+            clearTimeout(cover.timer);
+            // Creep towards the end while the model downloads; it never gets there on its own.
+            progress(0.9, 12000);
+          } else if (data.event === 'model:loaded') {
+            // One frame for the ring to paint before the cover fades.
+            clearTimeout(cover.timer);
+            cover.timer = setTimeout(lift, 250);
+          }
+        };
+        window.addEventListener('message', cover.onMessage);
         frame.addEventListener(
           'load',
           () => {
-            progress(0.9, hold);
+            if (loading) return;
+            progress(0.6, hold);
             clearTimeout(cover.timer);
-            cover.timer = setTimeout(lift, hold);
+            cover.timer = setTimeout(() => {
+              if (!loading) lift();
+            }, hold);
           },
           { once: true }
         );
-        cover.timer = setTimeout(lift, 20000);
+        cover.giveUp = setTimeout(lift, 45000);
       }
 
       teardown() {
         if (this.cover) {
           clearTimeout(this.cover.timer);
+          clearTimeout(this.cover.giveUp);
+          if (this.cover.onMessage) window.removeEventListener('message', this.cover.onMessage);
           this.cover.hidden = true;
         }
         if (this.stage) this.stage.replaceChildren();

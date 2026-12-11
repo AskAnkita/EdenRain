@@ -3983,7 +3983,30 @@
       { "type": "checkbox", "id": "ring_finder_prompt", "label": "Offer the Ring Finder on empty ring pages", "default": true },
       { "type": "url", "id": "ring_finder_link", "label": "Ring Finder page", "info": "Left empty it opens \/pages\/ring-finder." },
       { "type": "text", "id": "ring_finder_prompt_text", "label": "Line", "default": "Not finding the one? Answer four quick questions and we will show you the rings that fit." },
-      { "type": "text", "id": "ring_finder_prompt_label", "label": "Link label", "default": "Try the Ring Finder" }
+      { "type": "text", "id": "ring_finder_prompt_label", "label": "Link label", "default": "Try the Ring Finder" },
+      { "type": "header", "content": "Card at the end of ring collections", "info": "A tile after the last ring on every ring collection, linking to the Ring Finder page above. On a shape or style collection it pre-picks that answer." },
+      { "type": "checkbox", "id": "ring_finder_card", "label": "Show the card", "default": true },
+      { "type": "image_picker", "id": "ring_finder_card_image", "label": "Background image", "info": "Optional. Left empty the card is a plain colour panel." },
+      { "type": "range", "id": "ring_finder_card_overlay", "label": "Image darkening", "min": 0, "max": 80, "step": 5, "unit": "%", "default": 35 },
+      { "type": "text", "id": "ring_finder_card_eyebrow", "label": "Small line above the heading" },
+      { "type": "text", "id": "ring_finder_card_heading", "label": "Heading", "default": "Still not sure?" },
+      { "type": "textarea", "id": "ring_finder_card_text", "label": "Text", "default": "Answer four quick questions and we will show you the rings that suit you." },
+      { "type": "text", "id": "ring_finder_card_label", "label": "Button label", "default": "Try the Ring Finder" },
+      { "type": "select", "id": "ring_finder_card_button_style", "label": "Button style", "default": "solid", "options": [
+        { "value": "solid", "label": "Solid" },
+        { "value": "outline", "label": "Outline" },
+        { "value": "light", "label": "Light outline (for images)" },
+        { "value": "invert", "label": "White" }
+      ] },
+      { "type": "color", "id": "ring_finder_card_bg", "label": "Background", "default": "#f5f3ef" },
+      { "type": "color", "id": "ring_finder_card_ink", "label": "Text colour", "default": "#1a1a1a" },
+      { "type": "color", "id": "ring_finder_card_button_bg", "label": "Button colour", "info": "Leave clear to use the button style's own colours." },
+      { "type": "color", "id": "ring_finder_card_button_ink", "label": "Button text colour" },
+      { "type": "color", "id": "ring_finder_card_button_bg_hover", "label": "Button hover colour" },
+      { "type": "color", "id": "ring_finder_card_button_ink_hover", "label": "Button hover text colour" },
+      { "type": "range", "id": "ring_finder_card_heading_size", "label": "Heading size (desktop)", "min": 16, "max": 48, "step": 1, "unit": "px", "default": 30 },
+      { "type": "range", "id": "ring_finder_card_heading_size_mobile", "label": "Heading size (mobile)", "min": 14, "max": 36, "step": 1, "unit": "px", "default": 22 },
+      { "type": "range", "id": "ring_finder_card_text_size", "label": "Text size", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 15 }
     ]
   }
 ]

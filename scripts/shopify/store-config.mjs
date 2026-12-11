@@ -36,7 +36,9 @@ export const collections = [
   // rules were converted on 2026-11-13 after checking that every hand-added piece carried the
   // tag, so nothing was lost.
   // `notTag('style:pave')`: a pave band makes it a side-stone ring, not a solitaire (2026-12-08).
-  { handle: 'solitaire', title: 'Solitaire Engagement Rings', rules: [tag('style:solitaire'), tag('type:engagement-ring'), notTag('style:pave')] },
+  // The title rule is what actually emptied the pave pear (AJLR559) out of Solitaire on 2026-12-09:
+  // with the tag rule alone Shopify kept listing it through every re-tag and rule re-save.
+  { handle: 'solitaire', title: 'Solitaire Engagement Rings', rules: [tag('style:solitaire'), tag('type:engagement-ring'), notTag('style:pave'), { column: 'TITLE', relation: 'NOT_CONTAINS', condition: 'Pavé' }] },
   { handle: 'side-stone', title: 'Side Stone Engagement Rings', rules: [tag('style:side-stone'), tag('type:engagement-ring')] },
   { handle: 'halo', title: 'Halo Engagement Rings', rules: [tag('style:halo'), tag('type:engagement-ring')] },
   { handle: 'three-stone', title: 'Three Stone Engagement Rings', rules: [tag('style:three-stone'), tag('type:engagement-ring')] },

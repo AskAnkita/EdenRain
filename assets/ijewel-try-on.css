@@ -474,6 +474,16 @@ html.ijewel-try-on-open {
   padding-inline: 12px;
 }
 
+/* ...and up to the slide's middle. Once the hand try-on is running, iJewel
+   puts its zoom +/- in the frame's bottom-right corner and its camera/AR
+   pill at the upper right; the arrows at the bottom sat on the zoom. The
+   middle of either edge is clear in both the 3D view and the try-on. */
+.swiper-main:has(.ijewel-try-on__tile.swiper-slide-active) .swiper-actions--bottom_center {
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+}
+
 /* Metal swatches on the 3D tile (makeMetalSwatches in ijewel-try-on.js).
    Drawn like iJewel's own configurator - metal balls on a frosted pill - but
    ours, so they stay put when the ring is turned. Round on purpose: they are

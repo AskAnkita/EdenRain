@@ -1,0 +1,149 @@
+{%- doc -%}
+  The "Still not sure?" tile after the last product card of a ring collection, linking to the
+  Ring Finder. It is one grid cell wide and drawn only on the collection's last page. Copy,
+  image and colours are theme settings (Theme settings > Ring Finder), so every ring
+  collection shows the same tile whichever template it is on.
+
+  On a shape or style collection the link pre-picks that answer in the quiz, the same way
+  the ring-finder-banner section does.
+
+  It wears .product-grid__item--banner so the "View more" script treats it like the grid
+  banners: it is not counted as a product, and when held it is revealed with the cards
+  around it.
+
+  @param {string} handle - the collection's handle; a non-ring handle prints nothing
+  @param {boolean} [held] - true while the cards before it are held back for "View more"
+{%- enddoc -%}
+
+{%- liquid
+  assign show_card = settings.ring_finder_card
+  if show_card == nil
+    assign show_card = true
+  endif
+
+  assign ring_page = false
+  assign ring_words = 'ring,solitaire,halo,side-stone,three-stone,bridal' | split: ','
+  for word in ring_words
+    if handle contains word
+      assign ring_page = true
+    endif
+  endfor
+  if handle contains 'earring'
+    assign ring_page = false
+  endif
+  unless ring_page
+    assign show_card = false
+  endunless
+-%}
+
+{%- if show_card -%}
+  {%- liquid
+    assign transparent = 'rgba(0,0,0,0)'
+    assign finder_url = settings.ring_finder_link | default: '/pages/ring-finder'
+
+    assign preset = ''
+    assign shapes = 'round,oval,cushion,emerald,pear,princess,radiant,marquise,asscher,heart' | split: ','
+    for shape in shapes
+      assign shape_handle = shape | append: '-engagement-rings'
+      if handle == shape_handle
+        assign preset = 'shape=' | append: shape
+      endif
+    endfor
+    case handle
+      when 'solitaire'
+        assign preset = 'style=solitaire'
+      when 'halo' or 'hidden-halo'
+        assign preset = 'style=halo'
+      when 'three-stone'
+        assign preset = 'style=three-stone'
+      when 'side-stone'
+        assign preset = 'style=side-stone'
+      when 'bridal-sets'
+        assign preset = 'style=bridal-set'
+    endcase
+    if preset != blank
+      if finder_url contains '?'
+        assign finder_url = finder_url | append: '&' | append: preset
+      else
+        assign finder_url = finder_url | append: '?' | append: preset
+      endif
+    endif
+
+    assign eyebrow = settings.ring_finder_card_eyebrow
+    assign heading = settings.ring_finder_card_heading | default: 'Still not sure?'
+    assign text = settings.ring_finder_card_text | default: 'Answer four quick questions and we will show you the rings that suit you.'
+    assign label = settings.ring_finder_card_label | default: 'Try the Ring Finder'
+    assign image = settings.ring_finder_card_image
+
+    capture card_styles
+      if settings.ring_finder_card_bg != blank and settings.ring_finder_card_bg != transparent
+        echo '--rfc-bg:' | append: settings.ring_finder_card_bg | append: ';'
+      endif
+      if settings.ring_finder_card_ink != blank and settings.ring_finder_card_ink != transparent
+        echo '--rfc-ink:' | append: settings.ring_finder_card_ink | append: ';'
+      endif
+      if settings.ring_finder_card_overlay != blank
+        assign overlay = settings.ring_finder_card_overlay | divided_by: 100.0
+        echo '--rfc-overlay:' | append: overlay | append: ';'
+      endif
+      if settings.ring_finder_card_heading_size > 0
+        echo '--rfc-heading-size:' | append: settings.ring_finder_card_heading_size | append: 'px;'
+      endif
+      if settings.ring_finder_card_heading_size_mobile > 0
+        echo '--rfc-heading-size-mobile:' | append: settings.ring_finder_card_heading_size_mobile | append: 'px;'
+      endif
+      if settings.ring_finder_card_text_size > 0
+        echo '--rfc-text-size:' | append: settings.ring_finder_card_text_size | append: 'px;'
+      endif
+      if settings.ring_finder_card_button_bg != blank and settings.ring_finder_card_button_bg != transparent
+        echo '--cta-fill:' | append: settings.ring_finder_card_button_bg | append: ';'
+        echo '--cta-edge:' | append: settings.ring_finder_card_button_bg | append: ';'
+      endif
+      if settings.ring_finder_card_button_ink != blank and settings.ring_finder_card_button_ink != transparent
+        echo '--cta-ink:' | append: settings.ring_finder_card_button_ink | append: ';'
+      endif
+      if settings.ring_finder_card_button_bg_hover != blank and settings.ring_finder_card_button_bg_hover != transparent
+        echo '--cta-fill-hover:' | append: settings.ring_finder_card_button_bg_hover | append: ';'
+      endif
+      if settings.ring_finder_card_button_ink_hover != blank and settings.ring_finder_card_button_ink_hover != transparent
+        echo '--cta-ink-hover:' | append: settings.ring_finder_card_button_ink_hover | append: ';'
+      endif
+    endcapture
+  -%}
+  {{ 'ring-finder-card.css' | asset_url | stylesheet_tag }}
+  <li
+    class="product-grid__item product-grid__item--banner product-grid__item--finder{% if held %} is-card-held{% endif %}"
+    data-ring-finder-card
+  >
+    <a
+      class="ring-finder-card{% if image != blank %} ring-finder-card--image{% endif %}"
+      href="{{ finder_url }}"
+      style="{{ card_styles | strip_newlines | strip }}"
+    >
+      {%- if image != blank -%}
+        <img
+          class="ring-finder-card__image"
+          src="{{ image | image_url: width: 900 }}"
+          srcset="{{ image | image_url: width: 450 }} 450w, {{ image | image_url: width: 900 }} 900w"
+          sizes="(min-width: 750px) 25vw, 50vw"
+          alt=""
+          loading="lazy"
+          width="{{ image.width }}"
+          height="{{ image.height }}"
+        >
+      {%- endif -%}
+      <span class="ring-finder-card__body">
+        {%- if eyebrow != blank -%}
+          <span class="ring-finder-card__eyebrow">{{ eyebrow | escape }}</span>
+        {%- endif -%}
+        <span class="ring-finder-card__heading">{{ heading | escape }}</span>
+        {%- if text != blank -%}
+          <span class="ring-finder-card__text">{{ text | escape }}</span>
+        {%- endif -%}
+        <span class="eden-action eden-action--{{ settings.ring_finder_card_button_style | default: 'solid' }} ring-finder-card__button">
+          {{- label | escape -}}
+        </span>
+      </span>
+    </a>
+  </li>
+{%- endif -%}

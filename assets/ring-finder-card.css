@@ -1,0 +1,105 @@
+/*
+  The "Still not sure?" Ring Finder tile at the end of a ring collection grid
+  (snippets/ring-finder-card.liquid). One grid cell, a square panel the same size
+  as a product photo so it lines up with the cards beside it. Square-cornered like
+  the rest of the theme; the button's hover belongs to eden-actions.css.
+*/
+.product-grid__item--finder {
+  min-width: 0;
+}
+
+.ring-finder-card {
+  --rfc-bg: #f5f3ef;
+  --rfc-ink: #1a1a1a;
+  --rfc-overlay: 0.35;
+  --rfc-heading-size: 30px;
+  --rfc-heading-size-mobile: 22px;
+  --rfc-text-size: 15px;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--rfc-bg);
+  text-decoration: none;
+}
+
+.ring-finder-card__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ring-finder-card--image::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, var(--rfc-overlay));
+  pointer-events: none;
+}
+
+.ring-finder-card__body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 2.4rem;
+  max-width: 34rem;
+  text-align: center;
+}
+
+.ring-finder-card__eyebrow,
+.ring-finder-card__heading,
+.ring-finder-card__text {
+  color: var(--rfc-ink);
+}
+
+.ring-finder-card__eyebrow {
+  font-size: 1.2rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.ring-finder-card__heading {
+  font-family: var(--font-heading--family);
+  font-weight: var(--font-heading--weight, 400);
+  font-size: var(--rfc-heading-size);
+  line-height: 1.15;
+}
+
+.ring-finder-card__text {
+  font-size: var(--rfc-text-size);
+  line-height: 1.5;
+}
+
+.ring-finder-card__button {
+  margin-top: 0.8rem;
+}
+
+@media screen and (max-width: 749px) {
+  .ring-finder-card__body {
+    gap: 0.8rem;
+    padding: 1.2rem;
+  }
+
+  .ring-finder-card__heading {
+    font-size: var(--rfc-heading-size-mobile);
+  }
+
+  .ring-finder-card__text {
+    font-size: max(12px, calc(var(--rfc-text-size) - 2px));
+  }
+
+  .ring-finder-card__button {
+    margin-top: 0.4rem;
+    padding: 0.9rem 1.2rem;
+    font-size: 1.1rem;
+  }
+}

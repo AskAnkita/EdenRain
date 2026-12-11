@@ -436,7 +436,7 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    padding: 40px 40px {{ block.settings.desktop_content_bottom_padding }}px;
+    padding: 40px {{ block.settings.desktop_content_side_padding | default: 40 }}px {{ block.settings.desktop_content_bottom_padding }}px;
     isolation: isolate;
     z-index: 2;
     {% if block.settings.desktop_vertical_position == 'top' %}
@@ -1261,6 +1261,17 @@
       "step": 8,
       "unit": "px",
       "default": 88
+    },
+    {
+      "type": "range",
+      "id": "desktop_content_side_padding",
+      "label": "Distance from side",
+      "info": "Space between left- or right-aligned text and the edge of the hero on desktop",
+      "min": 0,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 40
     },
     {
       "type": "header",
