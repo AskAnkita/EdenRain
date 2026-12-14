@@ -20,8 +20,8 @@
           "type": "ai_gen_block_96df9c3",
           "settings": {
             "media_type": "image",
-            "desktop_image": "shopify://shop_images/hero-snow-terrace-wide.jpg",
-            "mobile_image": "shopify://shop_images/hero-snow-terrace-mobile.jpg",
+            "desktop_image": "shopify://shop_images/hero-velvet-bow-4-wide.jpg",
+            "mobile_image": "shopify://shop_images/hero-velvet-bow-2-mobile.jpg",
             "placeholder_desktop_video_url": "https://cdn.shopify.com/videos/c/o/v/d104411d81c940fb996fc439f675d3c2.mp4",
             "enable_full_height": true,
             "desktop_height": 100,
@@ -131,7 +131,7 @@
       "custom_css": [
         "[class*=\"ai-luxury-video-hero-button\"] {white-space: nowrap; min-width: 200px; width: auto !important;}",
         "[class*=\"ai-luxury-video-hero-mobile-button\"] {white-space: nowrap;}",
-        "[class*=\"ai-luxury-video-hero-content\"]::before {display: block !important; top: 0; right: auto !important; width: 62%; height: 100% !important; background: linear-gradient(to right, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.35) 60%, rgba(255,255,255,0) 100%) !important;}"
+        "@media screen and (min-width: 750px) {[class*=\"ai-luxury-video-hero-content-\"] {padding-left: 13% !important;} [class*=\"ai-luxury-video-hero-heading-\"] {max-width: 560px;}}"
       ],
       "settings": {}
     },
