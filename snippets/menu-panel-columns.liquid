@@ -1,0 +1,63 @@
+{% comment %}
+  Which groups a top-level menu shows, in what order, under what headings. One list, read by
+  both menus: the desktop panel ('header-menu-drawer-links') and the mobile drawer
+  (sections/header_mobile). Before this snippet the drawer read Online Store > Navigation, which
+  still carries groups the panel had dropped (Men's, Shop by Metal under Engagement, the hidden
+  Vintage / Nature Inspired / Toi et Moi styles), so the phone menu showed a different shop.
+
+  The names under each group come from 'menu-static-items'; this only picks the groups.
+
+  Accepts:
+  - parent: {String} the top-level item's title, e.g. "Engagement"
+  - part: {String} "label" for the menu's closing "View all ..." words; anything else, the columns
+
+  Columns are separated by commas, each one
+
+      group|Heading|styles|heading-url
+
+  - group is the name 'menu-static-items' lists the items under; "Guides" is the shared list of
+    guide pages, which any menu can ask for.
+  - Heading defaults to the group's own name.
+  - styles is a space-separated list: "split", "compact", "inline" (desktop layout only), and one
+    icon set - "shapes", "ring-styles", "band-styles", "types" or "stones" ('menu-link-icon').
+    Only a list whose every name is drawn in that set may ask for it.
+  - heading-url, optional, gives the column a "View all" link under its names.
+
+  Outputs nothing for a menu not listed, and each caller then falls back to its own default.
+
+  Why each menu lists what it does:
+  - Engagement: no Metal column - metal is a filter on the collection page.
+  - Wedding: short "By ..." headings and compact columns so four hold one row at the narrow end
+    of desktop. No Shape column: the wedding range carries no shape tag, so every cut would open
+    an empty filter. No Featured column (removed at the client's request, 2026-11-21).
+  - Diamonds: Learn is its own column of guides, so the shared Guides list is not added.
+  - Jewellery: a column per category, Rings first. No Men's (client, 2026-11-14), and no Shape or
+    Stone column - both are still listed in 'menu-static-items', so adding
+    "Shop by Shape|By Shape|shapes compact" here brings one back on both menus at once.
+{% endcomment %}
+
+{%- liquid
+  assign parent_key = parent | handle
+
+  if part == 'label'
+    case parent_key
+      when 'engagement'
+        echo 'View all engagement rings'
+      when 'wedding'
+        echo 'View all wedding rings'
+      else
+        echo parent | downcase | prepend: 'View all '
+    endcase
+  else
+    case parent_key
+      when 'engagement'
+        echo 'By Style|Shop by Style|ring-styles split,By Shape|Shop by Shape|shapes split,Guides|Guides|'
+      when 'wedding'
+        echo 'By Style|By Style|band-styles compact,By Metal|By Metal|compact,Guides|Guides|compact'
+      when 'diamonds'
+        echo 'Lab-Grown Diamonds|Shop by Shape|shapes split|/collections/lab-grown-diamonds,Learn|Learn|'
+      when 'jewellery' or 'jewelry'
+        echo 'Rings|Rings|compact|/collections/rings,Earrings|Earrings|compact|/collections/earrings,Necklaces|Necklaces|compact|/collections/necklaces,Bracelets|Bracelets|compact|/collections/bracelets'
+    endcase
+  endif
+-%}

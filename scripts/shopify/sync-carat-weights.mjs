@@ -97,7 +97,7 @@ if (APPLY) {
 
 const products = await paginate(cfg, `query($after: String) { products(first: 50, after: $after, query: "status:active") {
   pageInfo { hasNextPage endCursor }
-  nodes { id title descriptionHtml variants(first: 100) { nodes { id sku metafield(namespace: "${NAMESPACE}", key: "${KEY}") { value } } } } } }`, 'products');
+  nodes { id title descriptionHtml variants(first: 100) { nodes { id sku selectedOptions { name } metafield(namespace: "${NAMESPACE}", key: "${KEY}") { value } } } } } }`, 'products');
 
 const writes = [];
 const missing = new Map();
@@ -112,6 +112,8 @@ for (const p of products) {
   for (const v of p.variants.nodes) {
     const code = codeOf(v.sku);
     if (!code || (ONLY.length && !ONLY.includes(code))) continue;
+    // A Carat option variant carries its own carat, written by add-carat-option.mjs.
+    if (v.selectedOptions.some((o) => o.name.trim().toLowerCase() === 'carat')) continue;
     let hit = SUSPECT.has(code) ? null : (fromSheets(code) || own);
     // A single-code product whose title states a weight far from the sheet's is a different
     // build of the same code: AJLB20's sheet row is the 3 CTW bracelet, the product (and its

@@ -138,6 +138,9 @@ function priceFor(variant, sheet, product) {
   const sku = variant.sku || '';
   const code = styleCode(sku);
   if (!code) return { skip: 'no SKU' };
+  // A Carat option is priced per carat from stud-carat-prices.csv by add-carat-option.mjs; this
+  // sheet has one row per code, which would put every carat on the same price.
+  if (optionValue(variant, 'carat')) return { skip: 'has a Carat option (priced by add-carat-option.mjs)', code };
   const row = sheet.get(code);
   if (!row) return { skip: 'not in the sheet', code };
   const metalSeg = sku.toUpperCase().split('-')[1];

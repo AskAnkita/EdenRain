@@ -20,8 +20,8 @@
   - drawer_id: {String}
 
   The lists themselves all come from 'menu-static-items', so the names here cannot drift apart
-  from the menu; this snippet only decides which groups a menu draws, in what order and how wide
-  each one runs. Columns are declared per menu in `browse_columns` below as
+  from the menu. Which groups a menu draws, in what order and how wide each one runs, is declared
+  per menu in 'menu-panel-columns' - shared with the mobile drawer - as
 
       group|Heading|styles|heading-url
 
@@ -50,9 +50,23 @@
     Defaults, for a menu that asks for this panel without being named below: its own groups are
     not known here, so it gets the guide pages and the studio alone rather than an empty half.
   endcomment
-  assign browse_columns = 'Guides|Guides|' | split: ','
-  assign parent_lower = link.title | downcase
-  assign view_all_label = 'View all ' | append: parent_lower
+  capture browse_columns
+    render 'menu-panel-columns', parent: link.title
+  endcapture
+  assign browse_columns = browse_columns | strip
+  if browse_columns == ''
+    assign browse_columns = 'Guides|Guides|'
+  endif
+  assign browse_columns = browse_columns | split: ','
+
+  comment
+    Which columns each menu draws, and the "View all" words under them, live in
+    'menu-panel-columns', which the mobile drawer reads too - so the two cannot drift apart.
+  endcomment
+  capture view_all_label
+    render 'menu-panel-columns', parent: link.title, part: 'label'
+  endcapture
+  assign view_all_label = view_all_label | strip
 
   comment
     The promo picture that fills the right-hand half. Every one of them is a portrait asset
@@ -92,8 +106,6 @@
   endcomment
   case parent_key
     when 'engagement'
-      assign browse_columns = 'By Style|Shop by Style|ring-styles split,By Shape|Shop by Shape|shapes split,Guides|Guides|' | split: ','
-      assign view_all_label = 'View all engagement rings'
       assign promo_text = 'Build a ring from the setting up, or start from the stone and let us set it.'
       assign promo_actions = 'Create your own design|/pages/design-studio-builder,Talk to our designer|/pages/book-a-consultation' | split: ','
     when 'wedding'
@@ -122,8 +134,6 @@
         request on 2026-11-21. The wedding range is a handful of bands and those lists had nothing
         of their own to show.
       endcomment
-      assign browse_columns = 'By Style|By Style|band-styles compact,By Metal|By Metal|compact,Guides|Guides|compact' | split: ','
-      assign view_all_label = 'View all wedding rings'
       assign promo_heading = 'Signature Wedding Bands'
       assign promo_url = '/collections/wedding-bands'
       assign promo_image = 'category-wedding-bands.png'
@@ -136,7 +146,6 @@
         Learn is the menu's own column of guide pages, so the shared Guides list is not asked for
         on top of it. The studio stays: the diamond-first route into it starts here.
       endcomment
-      assign browse_columns = 'Lab-Grown Diamonds|Shop by Shape|shapes split|/collections/lab-grown-diamonds,Learn|Learn|' | split: ','
       assign promo_text = 'Choose a lab-grown stone and we will set it in the design you pick.'
       assign promo_actions = 'Start with a diamond|/collections/lab-grown-diamonds,Start with a setting|/pages/design-studio-builder' | split: ','
     when 'jewellery' or 'jewelry'
@@ -160,7 +169,6 @@
         it, "Shop by Shape" wraps onto a second line and takes its rule out of line with the
         four beside it, which is why the form above reads "By Shape".
       endcomment
-      assign browse_columns = "Rings|Rings|compact|/collections/rings,Earrings|Earrings|compact|/collections/earrings,Necklaces|Necklaces|compact|/collections/necklaces,Bracelets|Bracelets|compact|/collections/bracelets" | split: ','
       assign promo_heading = 'Best Sellers'
       assign promo_url = '/collections/best-sellers'
       assign promo_image = 'category-best-sellers.png'

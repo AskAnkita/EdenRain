@@ -78,16 +78,100 @@
                         if link.type == 'collection_link' and link.object.products_count > 0
                           assign link_collection = link.object
                         endif
+
+                        # The groups this menu shows, and the words of its closing link, from the
+                        # list the desktop panel draws its columns from ('menu-panel-columns'), so
+                        # a phone sees the same menu a laptop does. A menu not listed there falls
+                        # back to its sub-links in Online Store > Navigation.
+                        capture panel_columns
+                          render 'menu-panel-columns', parent: link.title
+                        endcapture
+                        assign panel_columns = panel_columns | strip
+                        capture panel_label
+                          render 'menu-panel-columns', parent: link.title, part: 'label'
+                        endcapture
+                        assign panel_label = panel_label | strip
                       -%}
                       <li class="mnav__item">
-                        {%- if link.links != blank or link_collection != blank -%}
+                        {%- if panel_columns != '' or link.links != blank or link_collection != blank -%}
                           <details class="mnav__group">
                             <summary class="mnav__top">
                               <span>{{ link.title | escape }}</span>
                               <span class="mnav__icon" aria-hidden="true"></span>
                             </summary>
                             <div class="mnav__panel">
-                              {%- if link.links != blank -%}
+                              {%- if panel_columns != '' -%}
+                                <ul class="mnav__sections" role="list">
+                                  {%- assign panel_column_list = panel_columns | split: ',' -%}
+                                  {%- for column in panel_column_list -%}
+                                    {%- liquid
+                                      assign column_parts = column | split: '|'
+                                      assign column_group = column_parts[0]
+                                      assign column_heading = column_parts[1] | default: column_parts[0]
+                                      assign column_styles = column_parts[2] | default: ''
+                                      assign column_url = column_parts[3] | default: ''
+
+                                      capture column_source
+                                        render 'menu-static-items', group: column_group, parent: link.title
+                                      endcapture
+                                      assign column_source = column_source | strip
+
+                                      # The first section of a group only, as the desktop column draws it.
+                                      assign column_sections = column_source | split: ';;'
+                                      assign column_parts_raw = column_sections[0] | split: '::'
+                                      assign column_items_raw = column_parts_raw[0]
+                                      if column_parts_raw.size > 1
+                                        assign column_items_raw = column_parts_raw[1]
+                                      endif
+                                      assign column_items = column_items_raw | split: '~'
+
+                                      assign column_icons = ''
+                                      if column_styles contains 'shapes'
+                                        assign column_icons = 'shapes'
+                                      elsif column_styles contains 'ring-styles'
+                                        assign column_icons = 'ring-styles'
+                                      elsif column_styles contains 'band-styles'
+                                        assign column_icons = 'band-styles'
+                                      elsif column_styles contains 'types'
+                                        assign column_icons = 'types'
+                                      elsif column_styles contains 'stones'
+                                        assign column_icons = 'stones'
+                                      endif
+                                    -%}
+                                    {%- if column_items.size > 0 -%}
+                                      <li class="mnav__section">
+                                        <h3 class="mnav__section-heading">{{ column_heading | escape }}</h3>
+                                        <ul class="mnav__links" role="list">
+                                          {%- for item in column_items -%}
+                                            {%- liquid
+                                              assign item_parts = item | split: '|'
+                                              assign item_title = item_parts[0]
+                                              assign item_url = item_parts[1]
+                                              unless item_url contains '/'
+                                                assign item_url = item_url | prepend: '/collections/'
+                                              endunless
+                                              assign item_key = item_title | handle
+                                            -%}
+                                            <li>
+                                              <a class="mnav__link" href="{{ item_url }}">
+                                                {%- render 'menu-link-icon', icons: column_icons, key: item_key, prefix: 'mnav__link-icon' -%}
+                                                <span class="mnav__link-text">{{ item_title | escape }}</span>
+                                              </a>
+                                            </li>
+                                          {%- endfor -%}
+                                        </ul>
+                                        {%- if column_url != '' -%}
+                                          {%- assign column_cta_label = column_heading | prepend: 'View all ' -%}
+                                          <a class="mnav__section-cta" href="{{ column_url }}" aria-label="{{ column_cta_label | escape }}">
+                                            <span class="mnav__link-text">View all</span>
+                                            <span class="mnav__section-cta-arrow" aria-hidden="true">&rarr;</span>
+                                          </a>
+                                        {%- endif -%}
+                                      </li>
+                                    {%- endif -%}
+                                  {%- endfor -%}
+                                </ul>
+                              {%- elsif link.links != blank -%}
                                 {%- liquid
                                   # A group that lists names of its own - "Shop by Style" over the ten settings - is drawn as
                                   # a section with a heading of its own; a menu whose children are destinations rather than
@@ -261,7 +345,9 @@
                                   {%- endfor -%}
                                 </ul>
                               {%- endif -%}
-                              <a class="mnav__all" href="{{ link.url }}">Shop all {{ link.title | downcase | escape }}</a>
+                              <a class="mnav__all" href="{{ link.url }}">
+                                {%- if panel_label != '' -%}{{ panel_label | escape }}{%- else -%}Shop all {{ link.title | downcase | escape }}{%- endif -%}
+                              </a>
                             </div>
                           </details>
                         {%- else -%}

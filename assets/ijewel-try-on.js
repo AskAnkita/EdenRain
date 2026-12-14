@@ -27,8 +27,15 @@ if (!customElements.get('ijewel-try-on')) {
   customElements.define(
     'ijewel-try-on',
     class IjewelTryOn extends HTMLElement {
-      // Frame pixels a frame runs past its box's LEFT edge (see fit).
-      static LOGO_CROP = 72;
+      // Frame pixels a frame runs past its box's LEFT edge (see fit). Zero:
+      // a crop put the ring off centre, so the logo is covered (coverLogo).
+      static LOGO_CROP = 0;
+
+      // iJewel's round logo, measured (mini-viewer 0.6.47): a 40px disc,
+      // centre 44px in from the left and 39px up from the bottom, in the 3D
+      // view and with the camera on alike, with a soft shadow below it. The
+      // cover is bigger and sits a little lower to take the shadow too.
+      static LOGO = { x: 44, y: 37, size: 62 };
 
       // Chromium only. Safari supports `zoom` but applies it twice inside an
       // iframe: the page still lays out at the frame's own width while every
@@ -533,6 +540,34 @@ if (!customElements.get('ijewel-try-on')) {
         const fit = IjewelTryOn.fit(box);
         if (!fit.w || !fit.h) return;
         IjewelTryOn.place(frame, -fit.crop * fit.scale, 0, fit.innerW, fit.innerH, fit.scale);
+        IjewelTryOn.coverLogo(box, fit);
+      }
+
+      /*
+       * The user's call (2026-12-12): cropping the logo off the left pushed
+       * the ring ~44px left of the tile's centre, so the frame now fills its
+       * box and a disc in iJewel's own backdrop colour sits over the logo
+       * instead. It takes no pointer events, so a drag that starts on it
+       * still turns the ring. Zoom is off in the viewer, so the ring never
+       * reaches that corner.
+       */
+      static coverLogo(box, fit) {
+        let disc = box.logoCoverEl;
+        if (!disc) {
+          disc = document.createElement('span');
+          disc.className = 'ijewel-try-on__logo-cover';
+          disc.setAttribute('aria-hidden', 'true');
+          box.logoCoverEl = disc;
+        }
+        if (disc.parentElement !== box) box.appendChild(disc);
+        const { x, y, size } = IjewelTryOn.LOGO;
+        const s = fit.scale;
+        Object.assign(disc.style, {
+          width: `${size * s}px`,
+          height: `${size * s}px`,
+          left: `${(x - fit.crop - size / 2) * s}px`,
+          bottom: `${(y - size / 2) * s}px`,
+        });
       }
 
       /*
@@ -822,8 +857,8 @@ if (!customElements.get('ijewel-try-on')) {
 
       /*
        * iJewel's own Material Configurator swatches slide away on the first
-       * drag of the ring, and the button that brings them back sits in the
-       * strip cropped off to hide iJewel's logo. So the swatches are ours, in
+       * drag of the ring, and the button that brings them back sits right
+       * at the bottom, beside iJewel's logo. So the swatches are ours, in
        * the page, and always on show. A pick reaches the model through the
        * viewer's URL hash (#?Metal 01=<material id>): iJewel listens for
        * hashchange and swaps the material, and a hash-only change of an

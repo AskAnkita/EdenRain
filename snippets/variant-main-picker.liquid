@@ -136,6 +136,14 @@
           endif
         endif
 
+        # A Carat option (scripts/shopify/add-carat-option.mjs) waits behind the theme setting
+        # show_carat_option. Hidden, its fieldset is still rendered so product-info.js keeps
+        # reading the checked value: the page stays on the default variant's carat.
+        assign hide_option = false
+        if option_name == 'carat' and settings.show_carat_option != true
+          assign hide_option = true
+        endif
+
         assign is_size = false
         if option_name contains 'size'
           assign is_size = true
@@ -144,7 +152,7 @@
       -%}
       {%- unless skip_combined_color_option -%}
       {%- if variant_style == 'pills' or variant_style == 'swatch' -%}
-        <fieldset  class="js product-form__input variant-option variant-option--buttons{% if is_color %} product-form__input--swatch variant-option--swatches{% else %} product-form__input--pill variant-option--pill{% endif %}">
+        <fieldset {% if hide_option %}hidden style="display: none" {% endif %}class="js product-form__input variant-option variant-option--buttons{% if is_color %} product-form__input--swatch variant-option--swatches{% else %} product-form__input--pill variant-option--pill{% endif %}">
           <legend class="form__label">
             {{ product_option.name | replace: 'Jewelry material', 'Metal Type' | escape }}:
             <span data-selected-value>
@@ -172,7 +180,7 @@
             assign new_width = settings.variant_swatch_width | times: 1.0 | divided_by: settings.variant_swatch_height | times: 20
           endif
         %}
-        <div class="product-form__input product-form__input--dropdown variant-option variant-option--dropdowns{% if is_size %} variant-option--size{% endif %}">
+        <div {% if hide_option %}hidden style="display: none" {% endif %}class="product-form__input product-form__input--dropdown variant-option variant-option--dropdowns{% if is_size %} variant-option--size{% endif %}">
           <label class="form__label" for="Option-{{ block.id }}-{{ forloop.index0 }}">
             <span class="variant-option__label-title">
               {%- if is_size and option_name contains 'ring' -%}

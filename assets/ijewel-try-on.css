@@ -202,14 +202,13 @@
   background: #f6f6f4;
 }
 
-/* iJewel paints its round logo down the viewer's left edge (bottom left,
-   and top left too with the camera on) and only lets whitelabel plans switch
-   it off. The frame runs this much past the LEFT of its box, so the logos
-   fall outside the box's hidden overflow while the zoom buttons at the
-   bottom right stay whole. fit() in ijewel-try-on.js sets the same crop
-   inline, scaled; this is the fallback before it runs. */
+/* iJewel paints its round logo in the viewer's bottom-left corner and only
+   lets whitelabel plans switch it off. It used to be cropped off the left,
+   which put the ring off centre; now the frame fills its box and
+   .ijewel-try-on__logo-cover hides the logo. Keep this at 0 to match
+   LOGO_CROP in ijewel-try-on.js. */
 .ijewel-try-on__frame {
-  --ijewel-logo-crop: 72px;
+  --ijewel-logo-crop: 0px;
   position: absolute;
   top: 0;
   left: calc(-1 * var(--ijewel-logo-crop));
@@ -237,6 +236,18 @@
   width: calc(100% + var(--ijewel-logo-crop));
   height: 100%;
   border: 0;
+}
+
+/* A disc in iJewel's backdrop colour over its logo (coverLogo in
+   ijewel-try-on.js sizes and places it). Taps fall through to the ring.
+   z-index 0: above the frame (it comes later in the box) but under the
+   loading cover (z-index 1), or it shows as a grey disc on the white loader. */
+.ijewel-try-on__logo-cover {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  background: #f8f8f8;
+  pointer-events: none;
 }
 
 /* Focus is parked on the tile while the pointer is on iJewel's AR button

@@ -1479,6 +1479,18 @@
   {
     "name": "Features",
     "settings": [
+      // Carat option
+      {
+        "type": "header",
+        "content": "Carat option"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_carat_option",
+        "label": "Show the Carat choice on product pages",
+        "info": "For products with a Carat option (the stud earrings, once scripts/shopify/add-carat-option.mjs has run). Off: the choice is hidden and the page sells the product's default carat.",
+        "default": true
+      },
       // Countdown
       {
         "type": "header",

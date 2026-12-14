@@ -207,6 +207,8 @@ export const style = [
   rule('hidden-halo', [
     /^2\.2 ctw twist lab-grown diamond engagement ring$/,
     /^2\.52 ctw pear cut lab-grown diamond pav\S* engagement ring$/,
+    // From AJLR562 (2026-12-12) on, a hidden halo says so in its title.
+    /\bhidden[\s-]halo\b/,
   ], { from: 'title' }),
 ];
 
