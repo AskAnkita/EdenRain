@@ -8,31 +8,90 @@
   with neither collapses the row rather than opening it on nothing.
 {%- enddoc -%}
 
+{%- capture style_details -%}
+  {%- render 'style-details-source',
+    product: closest.product,
+    source: block.settings.details_source,
+    namespace: block.settings.metafield_namespace,
+    key: block.settings.metafield_key
+  -%}
+{%- endcapture -%}
+{%- assign style_details = style_details | strip -%}
+
 {%- liquid
-  assign source = block.settings.details_source
-
-  assign metafield = closest.product.metafields[block.settings.metafield_namespace][block.settings.metafield_key]
-  if source != 'description' and metafield != blank
-    capture metafield_details
-      echo metafield | metafield_tag
+  if style_details != blank and block.settings.details_layout == 'table'
+    capture style_details
+      render 'spec-table', html: style_details
     endcapture
-    assign metafield_details = metafield_details | strip
   endif
-
-  if source != 'metafield'
-    capture description_details
-      render 'product-description-parts', product: closest.product, part: 'details'
-    endcapture
-    assign description_details = description_details | strip
-  endif
-
-  assign style_details = metafield_details | default: description_details
 -%}
 
 {%- if style_details == blank -%}
   {%- render 'product-detail-row-empty' -%}
 {%- else -%}
-  {%- render 'text', block: block, fallback_text: style_details -%}
+  {%- if block.settings.details_layout == 'table' -%}
+    {%- liquid
+      assign spec = block.settings
+      assign spec_scope = '.spec-table-scope-' | append: block.id
+    -%}
+    <style>
+      {{ spec_scope }} {
+        --spec-label-bg: {{ spec.spec_label_background }};
+        --spec-value-bg: {{ spec.spec_value_background }};
+        --spec-border: {{ spec.spec_border_color }};
+        --spec-label-color: {{ spec.spec_label_color }};
+        --spec-value-color: {{ spec.spec_value_color }};
+        --spec-label-width: {{ spec.spec_label_width }}%;
+        --spec-font-size: {{ spec.spec_font_size }}px;
+        --spec-font-size-mobile: {{ spec.spec_font_size_mobile }}px;
+        --spec-pad-y: {{ spec.spec_cell_padding_y }}px;
+        --spec-pad-x: {{ spec.spec_cell_padding_x }}px;
+      }
+      {{ spec_scope }} .spec-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid var(--spec-border);
+        border-radius: 0;
+        margin: 0 0 1em;
+        font-size: var(--spec-font-size);
+        line-height: 1.45;
+        table-layout: fixed;
+      }
+      {{ spec_scope }} .spec-table th,
+      {{ spec_scope }} .spec-table td {
+        padding: var(--spec-pad-y) var(--spec-pad-x);
+        border-bottom: 1px solid var(--spec-border);
+        text-align: start;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+      }
+      {{ spec_scope }} .spec-table tr:last-child th,
+      {{ spec_scope }} .spec-table tr:last-child td { border-bottom: 0; }
+      {{ spec_scope }} .spec-table th {
+        width: var(--spec-label-width);
+        background: var(--spec-label-bg);
+        color: var(--spec-label-color);
+        font-weight: {% if spec.spec_label_bold %}600{% else %}400{% endif %};
+      }
+      {{ spec_scope }} .spec-table td {
+        background: var(--spec-value-bg);
+        color: var(--spec-value-color);
+      }
+      {{ spec_scope }} .spec-table__features {
+        margin: 0 0 1em;
+        font-size: var(--spec-font-size);
+      }
+      @media (max-width: 767px) {
+        {{ spec_scope }} .spec-table,
+        {{ spec_scope }} .spec-table__features { font-size: var(--spec-font-size-mobile); }
+      }
+    </style>
+    <div class="spec-table-scope-{{ block.id }}">
+      {%- render 'text', block: block, fallback_text: style_details -%}
+    </div>
+  {%- else -%}
+    {%- render 'text', block: block, fallback_text: style_details -%}
+  {%- endif -%}
 {%- endif -%}
 
 {% schema %}
@@ -92,6 +151,114 @@
       "label": "Collapse text",
       "default": false,
       "visible_if": "{{ block.settings.collection_description_only == true }}"
+    },
+    {
+      "type": "select",
+      "id": "details_layout",
+      "label": "Layout",
+      "info": "Table puts every \"Label: Value\" line in two columns. Lines with no label are listed under the table.",
+      "default": "table",
+      "options": [
+        { "value": "table", "label": "Two-column table" },
+        { "value": "list", "label": "Bullet list" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "spec_label_background",
+      "label": "Label column background",
+      "default": "#f7f7f7",
+      "visible_if": "{{ block.settings.details_layout == 'table' }}"
+    },
+    {
+      "type": "color",
+      "id": "spec_value_background",
+      "label": "Value column background",
+      "default": "#ffffff",
+      "visible_if": "{{ block.settings.details_layout == 'table' }}"
+    },
+    {
+      "type": "color",
+      "id": "spec_border_color",
+      "label": "Border colour",
+      "default": "#e6e6e6",
+      "visible_if": "{{ block.settings.details_layout == 'table' }}"
+    },
+    {
+      "type": "color",
+      "id": "spec_label_color",
+      "label": "Label text colour",
+      "default": "#222222",
+      "visible_if": "{{ block.settings.details_layout == 'table' }}"
+    },
+    {
+      "type": "color",
+      "id": "spec_value_color",
+      "label": "Value text colour",
+      "default": "#222222",
+      "visible_if": "{{ block.settings.details_layout == 'table' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "spec_label_bold",
+      "label": "Bold labels",
+      "default": false,
+      "visible_if": "{{ block.settings.details_layout == 'table' }}"
+    },
+    {
+      "type": "range",
+      "id": "spec_label_width",
+      "label": "Label column width",
+      "min": 30,
+      "max": 70,
+      "step": 5,
+      "unit": "%",
+      "default": 60,
+      "visible_if": "{{ block.settings.details_layout == 'table' }}"
+    },
+    {
+      "type": "range",
+      "id": "spec_font_size",
+      "label": "Table font size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ block.settings.details_layout == 'table' }}"
+    },
+    {
+      "type": "range",
+      "id": "spec_font_size_mobile",
+      "label": "Table font size (mobile)",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ block.settings.details_layout == 'table' }}"
+    },
+    {
+      "type": "range",
+      "id": "spec_cell_padding_y",
+      "label": "Row padding (top/bottom)",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ block.settings.details_layout == 'table' }}"
+    },
+    {
+      "type": "range",
+      "id": "spec_cell_padding_x",
+      "label": "Cell padding (left/right)",
+      "min": 4,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20,
+      "visible_if": "{{ block.settings.details_layout == 'table' }}"
     },
     {
       "type": "header",

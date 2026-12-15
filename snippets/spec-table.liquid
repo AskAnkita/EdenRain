@@ -1,0 +1,174 @@
+{%- doc -%}
+  Turns the spec lists of a product description into a two-column table: every
+  "Label: Value" item becomes a row, label on the left, value on the right.
+
+  Anything between the
+  lists (the "Cushion cut" / "Pear cut" lead-ins of a two-shape ring) is kept as it is,
+  so each table stays under its heading.
+
+  With `split`, a list of four rows or more is shared across two tables set side by side
+  (`.spec-table-split`), first half on the left; the stylesheet decides when they stack.
+
+  A description with one list per shape is first offered to spec-shape-matrix, which sets
+  it as a shape-by-spec table. Failing that, a description with two or more lists (one per shape on a multi-shape ring) is grouped
+  instead: each lead-in + table becomes a `.spec-group` inside `.spec-groups`, for the
+  stylesheet to set in a grid, and no table is split.
+
+  @param {string} html - the details HTML: lead-in paragraphs and `<ul>` lists
+  Unlabelled items ("Sold as a pair") are gathered into one row of the table, named by
+  `features_label`, one line each.
+
+  @param {boolean} [split] - share each table across two columns. Default: false
+  @param {string} [extra_rows] - `<tr>` rows to add to the last table (see spec-fallback-rows);
+    with no list at all they make a table of their own
+  @param {string} [description] - the full product description, passed to spec-shape-matrix
+  @param {string} [features_label] - label of the features row. Default: 'Key Features'
+{%- enddoc -%}
+
+{%- liquid
+  assign extra_rows = extra_rows | default: ''
+  assign features_label = features_label | default: 'Key Features'
+  assign chunks = html | split: '<ul'
+  assign pending_lead = ''
+  unless html contains '<ul'
+    assign chunks = '' | split: ','
+    echo html
+    if extra_rows != blank
+      echo '<table class="spec-table"><tbody>' | append: extra_rows | append: '</tbody></table>'
+    endif
+  endunless
+
+  assign grouped = false
+
+  # One list per shape: try the shape-by-spec table first.
+  if chunks.size > 2
+    capture matrix
+      render 'spec-shape-matrix', html: html, description: description, extra_rows: extra_rows, split: split
+    endcapture
+    if matrix != blank
+      echo matrix
+      assign chunks = '' | split: ','
+    endif
+  endif
+
+  if chunks.size > 2
+    assign grouped = true
+    assign split = false
+  endif
+
+  for chunk in chunks
+    if forloop.first
+      if grouped
+        echo '<div class="spec-groups"><div class="spec-group">'
+        echo chunk
+      else
+        # Held back: over a features list it heads the features, not the table.
+        assign pending_lead = chunk
+      endif
+      continue
+    endif
+
+    # chunk = ' class="...">' + items + '</ul>' + whatever follows the list
+    assign open_tag = chunk | split: '>' | first | append: '>'
+    assign after_open = chunk | remove_first: open_tag
+    assign items_html = after_open | split: '</ul>' | first
+    assign trailing = after_open | remove_first: items_html | remove_first: '</ul>'
+
+    assign rows = ''
+    assign features = ''
+    assign items = items_html | split: '</li>'
+    for item in items
+      unless item contains '<li'
+        continue
+      endunless
+      assign text = item | split: '<li' | last
+      assign text_tag = text | split: '>' | first | append: '>'
+      assign text = text | remove_first: text_tag | strip_html | replace: '&nbsp;', ' ' | strip
+      if text == blank
+        continue
+      endif
+
+      assign label = ''
+      if text contains ':'
+        assign label = text | split: ':' | first | strip
+      endif
+
+      # A long "label" is a sentence that happens to hold a colon, not a spec.
+      if label != blank and label.size <= 40
+        assign value = text | remove_first: label | remove_first: ':' | strip
+        capture row
+          echo '<tr><th scope="row">' | append: label | append: '</th><td>' | append: value | append: '</td></tr>'
+        endcapture
+        assign rows = rows | append: row | append: '@@spec-row@@'
+      else
+        assign features = features | append: '<li>' | append: text | append: '</li>'
+      endif
+    endfor
+
+    if forloop.last and extra_rows != blank
+      assign rows = rows | append: extra_rows
+    endif
+
+    # Unlabelled items are features: one row at the end, a line each. A lead-in that only
+    # names them ("Key Features:") is dropped, as the row now carries that name. Over a
+    # single table of labelled rows it says nothing either, and it would push the table
+    # below the top of the delivery panel beside it, so it goes there too.
+    assign lead_text = pending_lead | strip_html | strip | downcase
+    if lead_text contains 'feature'
+      if features != blank or grouped == false
+        assign pending_lead = ''
+      endif
+    endif
+    if features != blank
+      assign rows = rows | append: '<tr><th scope="row">' | append: features_label | append: '</th><td><ul class="spec-table__list">' | append: features | append: '</ul></td></tr>'
+    endif
+
+    assign table = ''
+    if rows != blank
+      assign plain_rows = rows | replace: '@@spec-row@@', ''
+      assign row_count = plain_rows | split: '</tr>' | size
+      if split and row_count >= 4
+        # Split by height, not count: a row of N feature lines weighs N.
+        assign row_list = plain_rows | split: '</tr>'
+        assign total_weight = 0
+        for r in row_list
+          assign w = r | split: '<li' | size | minus: 1 | at_least: 1
+          assign total_weight = total_weight | plus: w
+        endfor
+        assign half_weight = total_weight | plus: 1 | divided_by: 2
+        assign running = 0
+        assign left_count = 0
+        for r in row_list
+          if running >= half_weight
+            break
+          endif
+          assign w = r | split: '<li' | size | minus: 1 | at_least: 1
+          assign running = running | plus: w
+          assign left_count = left_count | plus: 1
+        endfor
+        if left_count >= row_list.size
+          assign left_count = row_list.size | minus: 1
+        endif
+        assign right_count = row_list.size | minus: left_count
+        assign left_rows = row_list | slice: 0, left_count | join: '</tr>' | append: '</tr>'
+        assign right_rows = row_list | slice: left_count, right_count | join: '</tr>' | append: '</tr>'
+        assign table = '<div class="spec-table-split"><table class="spec-table"><tbody>' | append: left_rows | append: '</tbody></table><table class="spec-table"><tbody>' | append: right_rows | append: '</tbody></table></div>'
+      else
+        assign table = '<table class="spec-table"><tbody>' | append: plain_rows | append: '</tbody></table>'
+      endif
+    endif
+
+    echo pending_lead
+    echo table
+    if grouped
+      echo '</div>'
+      if forloop.last
+        echo '</div>'
+      else
+        echo '<div class="spec-group">'
+      endif
+    endif
+    assign pending_lead = ''
+    echo trailing
+  endfor
+-%}

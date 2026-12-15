@@ -2903,6 +2903,7 @@
                 },
                 "accordion_row_A3WmwK": {
                   "type": "_accordion-row",
+                  "disabled": true,
                   "settings": {
                     "heading": "Style Details",
                     "open_by_default": false,
@@ -3109,10 +3110,34 @@
     },
     "product_certification": {
       "type": "product-certification",
+      "disabled": true,
       "settings": {}
+    },
+    "product_details_delivery": {
+      "type": "product-details-delivery",
+      "settings": {
+        "details_width": 60,
+        "split_table": false,
+        "delivery_heading": "Delivery and returns",
+        "delivery_text": "<p>Complimentary worldwide delivery with all orders and 30 day return policy (excluding bespoke items)</p>",
+        "button_label": "Read more",
+        "button_link": "",
+        "delivery_background": "#eeeeee",
+        "delivery_text_color": "#222222"
+      },
+      "blocks": {
+        "certification_igi": {
+          "type": "certification",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "certification_igi"
+      ]
     },
     "product_delivery_returns": {
       "type": "product-delivery-returns",
+      "disabled": true,
       "settings": {
         "heading": "Delivery and returns",
         "description": "<p>Complimentary worldwide delivery with all orders and 30 day return policy (excluding bespoke items)</p>",
@@ -5194,6 +5219,7 @@
   "order": [
     "breadcrumb_NKGGwM",
     "main",
+    "product_details_delivery",
     "product_certification",
     "product_delivery_returns",
     "product_packaging",

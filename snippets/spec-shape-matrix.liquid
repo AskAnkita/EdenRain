@@ -1,0 +1,157 @@
+{%- doc -%}
+  A multi-shape ring writes one short list per shape ("Round brilliant": Shape, Carat) and
+  a shared one ("Every shape": Color, Clarity, Metal...). This sets the per-shape lists as
+  one table, a row per shape and a column per spec, and the shared list (plus any extra
+  rows) as an ordinary label/value table under it.
+
+  Prints nothing, so the caller falls back to its own layout, when the description is not
+  written that way: a per-shape list with no heading, or a list holding unlabelled lines.
+
+  @param {string} html - the details HTML: lead-in paragraphs and `<ul>` lists
+  @param {string} [description] - the full product description, to find the first heading
+  @param {string} [extra_rows] - `<tr>` rows to add to the shared table
+  @param {boolean} [split] - share the shared table across two columns. Default: false
+{%- enddoc -%}
+
+{%- liquid
+  assign pair_sep = '§§'
+  assign kv_sep = '¤¤'
+  assign group_sep = '¦¦'
+
+  assign chunks = html | split: '<ul'
+  assign ok = true
+  assign groups = ''
+  assign columns = '|'
+  assign shared_rows = ''
+  # A shape's name is the bold heading over its list; any sentence under the heading is
+  # left out. The first heading may have gone to the description with its sentence, so
+  # it is looked up in the full description instead.
+  assign lead_source = chunks.first
+  if lead_source contains '<strong>'
+    assign lead = lead_source | split: '<strong>' | last | split: '</strong>' | first | strip_html | strip
+  else
+    assign lead = lead_source | strip_html | strip
+  endif
+  if lead == blank and description contains '<ul'
+    assign before_first = description | split: '<ul' | first
+    if before_first contains '<strong>'
+      assign lead = before_first | split: '<strong>' | last | split: '</strong>' | first | strip_html | strip
+    endif
+  endif
+
+  for chunk in chunks
+    if forloop.first
+      continue
+    endif
+
+    assign open_tag = chunk | split: '>' | first | append: '>'
+    assign after_open = chunk | remove_first: open_tag
+    assign items_html = after_open | split: '</ul>' | first
+    assign trailing = after_open | remove_first: items_html | remove_first: '</ul>'
+
+    assign lead_down = lead | downcase
+    assign shared = false
+    if lead_down contains 'every' or lead_down contains 'both' or lead_down contains 'all '
+      assign shared = true
+    endif
+    if lead == blank
+      assign ok = false
+      break
+    endif
+
+    assign pairs = pair_sep
+    assign items = items_html | split: '</li>'
+    for item in items
+      unless item contains '<li'
+        continue
+      endunless
+      assign text = item | split: '<li' | last
+      assign text_tag = text | split: '>' | first | append: '>'
+      assign text = text | remove_first: text_tag | strip_html | replace: '&nbsp;', ' ' | strip
+      if text == blank
+        continue
+      endif
+      assign label = ''
+      if text contains ':'
+        assign label = text | split: ':' | first | strip
+      endif
+      if label == blank or label.size > 40
+        assign ok = false
+        break
+      endif
+      assign value = text | remove_first: label | remove_first: ':' | strip
+
+      if shared
+        assign shared_rows = shared_rows | append: '<tr><th scope="row">' | append: label | append: '</th><td>' | append: value | append: '</td></tr>'
+      else
+        assign label_down = label | downcase
+        unless label_down == 'shape'
+          assign pairs = pairs | append: label | append: kv_sep | append: value | append: pair_sep
+          assign column_key = '|' | append: label | append: '|'
+          unless columns contains column_key
+            assign columns = columns | append: label | append: '|'
+          endunless
+        endunless
+      endif
+    endfor
+    unless ok
+      break
+    endunless
+
+    unless shared
+      assign groups = groups | append: lead | append: kv_sep | append: pairs | append: group_sep
+    endunless
+
+    if trailing contains '<strong>'
+      assign lead = trailing | split: '<strong>' | slice: 1 | first | split: '</strong>' | first | strip_html | strip
+    else
+      assign lead = trailing | strip_html | strip
+    endif
+  endfor
+
+  assign column_list = columns | split: '|'
+  if groups == blank or columns == '|'
+    assign ok = false
+  endif
+-%}
+
+{%- if ok -%}
+  {%- assign group_list = groups | split: group_sep -%}
+  <div class="spec-matrix-wrap">
+    <table class="spec-table spec-matrix">
+      <thead>
+        <tr>
+          <th scope="col">Shape</th>
+          {%- for column in column_list -%}
+            {%- if column != blank -%}<th scope="col">{{ column }}</th>{%- endif -%}
+          {%- endfor -%}
+        </tr>
+      </thead>
+      <tbody>
+        {%- for group in group_list -%}
+          {%- if group == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign shape_name = group | split: kv_sep | first -%}
+          {%- assign shape_pairs = group | remove_first: shape_name | remove_first: kv_sep -%}
+          <tr>
+            <th scope="row">{{ shape_name }}</th>
+            {%- for column in column_list -%}
+              {%- if column == blank -%}{%- continue -%}{%- endif -%}
+              {%- assign needle = pair_sep | append: column | append: kv_sep -%}
+              {%- if shape_pairs contains needle -%}
+                {%- assign cell = shape_pairs | split: needle | last | split: pair_sep | first -%}
+                <td>{{ cell }}</td>
+              {%- else -%}
+                <td class="spec-matrix__empty">–</td>
+              {%- endif -%}
+            {%- endfor -%}
+          </tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+  </div>
+
+  {%- assign shared_rows = shared_rows | append: extra_rows -%}
+  {%- if shared_rows != blank -%}
+    {%- render 'spec-table', html: '', extra_rows: shared_rows, split: split -%}
+  {%- endif -%}
+{%- endif -%}

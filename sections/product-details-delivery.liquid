@@ -1,0 +1,486 @@
+{%- comment -%}
+  One row under the product: the "Style Details" spec table on the left; on the right the
+  "Delivery and returns" panel with any Certification blocks stacked under it (60 / 40 by
+  default). The spec table comes from the same
+  source as the old accordion block (snippets/style-details-source.liquid) and is shared
+  across two side-by-side tables when it is long enough. A product with no specs gives
+  the delivery panel the whole row; it stacks under the table on mobile.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+
+  capture style_details
+    render 'style-details-source', product: product, source: s.details_source, namespace: s.metafield_namespace, key: s.metafield_key
+  endcapture
+  assign style_details = style_details | strip
+
+  assign extra_rows = ''
+  if s.fill_gaps
+    capture extra_rows
+      render 'spec-fallback-rows', product: product, existing: style_details, warranty: s.warranty_text, show_code: s.show_code
+    endcapture
+    assign extra_rows = extra_rows | strip
+  endif
+
+  if style_details != blank or extra_rows != blank
+    capture style_details
+      render 'spec-table', html: style_details, split: s.split_table, extra_rows: extra_rows, features_label: s.features_label, description: product.description
+    endcapture
+    assign style_details = style_details | strip
+  endif
+
+  assign has_delivery = false
+  if s.show_delivery
+    if s.delivery_heading != blank or s.delivery_text != blank or s.button_label != blank
+      assign has_delivery = true
+    endif
+  endif
+
+  assign has_aside = has_delivery
+  if section.blocks.size > 0
+    assign has_aside = true
+  endif
+-%}
+
+{%- if style_details != blank or has_aside -%}
+  <section class="pdd page-width{% if style_details == blank or has_aside == false %} pdd--single{% endif %}">
+    {%- comment -%} Heading on a row of its own, so the right column starts level with the table. {%- endcomment -%}
+    {%- if style_details != blank -%}
+      {%- if s.details_heading != blank -%}
+        <h2 class="pdd__heading">{{ s.details_heading | escape }}</h2>
+      {%- endif -%}
+      <div class="pdd__specs">{{ style_details }}</div>
+    {%- endif -%}
+
+    {%- if has_aside -%}
+      <div class="pdd__aside">
+      {%- if has_delivery -%}
+        <div class="pdd__delivery">
+          {%- if s.delivery_heading != blank -%}
+            <h2 class="pdd__delivery-heading">{{ s.delivery_heading | escape }}</h2>
+          {%- endif -%}
+          {%- if s.delivery_text != blank -%}
+            <div class="pdd__delivery-text">{{ s.delivery_text }}</div>
+          {%- endif -%}
+          {%- if s.button_label != blank -%}
+            <a class="product-delivery__button pdd__button" href="{{ s.button_link | default: '/pages/delivery-returns' }}">
+              {{- s.button_label | escape -}}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'certification' -%}
+              {%- assign b = block.settings -%}
+              <div class="pdd-cert pdd-cert--{{ block.id }}" {{ block.shopify_attributes }}>
+                <div class="pdd-cert__logos">
+                  {%- for i in (1..2) -%}
+                    {%- liquid
+                      assign prefix = 'logo_' | append: i
+                      assign show_key = prefix | append: '_show'
+                      assign image_key = prefix | append: '_image'
+                      assign mark_key = prefix | append: '_mark'
+                      assign name_key = prefix | append: '_name'
+                      assign link_key = prefix | append: '_link'
+                      assign style_key = prefix | append: '_style'
+                      assign logo_style = b[style_key] | default: 'wordmark'
+                      assign logo_image = b[image_key]
+                      assign logo_mark = b[mark_key]
+                      assign logo_name = b[name_key]
+                      assign logo_link = b[link_key]
+                      assign seal_asset = 'certification-' | append: logo_mark | downcase | append: '-seal.png'
+                      assign logo_alt = logo_name | newline_to_br | replace: '<br />', ' ' | strip_newlines | default: logo_mark
+                    -%}
+                    {%- if b[show_key] -%}
+                      {%- if logo_link != blank -%}
+                        <a class="pdd-cert__logo pdd-cert__logo--{{ logo_style }}" href="{{ logo_link }}" target="_blank" rel="noopener">
+                      {%- else -%}
+                        <div class="pdd-cert__logo pdd-cert__logo--{{ logo_style }}">
+                      {%- endif -%}
+                        {%- if logo_image != blank -%}
+                          {{ logo_image | image_url: width: 300 | image_tag: class: 'pdd-cert__seal', loading: 'lazy', alt: logo_alt, widths: '150, 300', sizes: '90px' }}
+                        {%- elsif logo_mark == 'IGI' or logo_mark == 'IDT' -%}
+                          <img class="pdd-cert__seal" src="{{ seal_asset | asset_url }}" alt="{{ logo_alt | escape }} seal" width="400" height="400" loading="lazy">
+                        {%- endif -%}
+                        <span class="pdd-cert__logo-copy">
+                          {%- if logo_style == 'wordmark' and logo_mark != blank -%}<span class="pdd-cert__mark">{{ logo_mark | escape }}</span>{%- endif -%}
+                          {%- if logo_name != blank -%}<span class="pdd-cert__name">{{ logo_name | escape | newline_to_br }}</span>{%- endif -%}
+                        </span>
+                      {%- if logo_link != blank -%}</a>{%- else -%}</div>{%- endif -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+
+                {%- if b.show_ornament -%}
+                  <div class="pdd-cert__ornament" aria-hidden="true">
+                    <span></span>
+                    <svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M6 1h12l5 6-11 12L1 7z"/><path d="M1 7h22M9 1 7 7l5 12 5-12-2-6M7 7l5-6 5 6"/></svg>
+                    <span></span>
+                  </div>
+                {%- endif -%}
+                {%- if b.heading != blank -%}<h2 class="pdd-cert__heading">{{ b.heading | escape }}</h2>{%- endif -%}
+                {%- if b.text != blank -%}<div class="pdd-cert__text">{{ b.text }}</div>{%- endif -%}
+                {%- if b.badge_title != blank or b.badge_subtitle != blank -%}
+                  <div class="pdd-cert__badge">
+                    <svg viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M16 1.5 3 6.5v10c0 8.2 5.6 14.6 13 17.5 7.4-2.9 13-9.3 13-17.5v-10z"/><path d="m10.5 18 4 4 7.5-8"/></svg>
+                    <span class="pdd-cert__badge-rule" aria-hidden="true"></span>
+                    <span class="pdd-cert__badge-copy">
+                      {%- if b.badge_title != blank -%}<span class="pdd-cert__badge-title">{{ b.badge_title | escape }}</span>{%- endif -%}
+                      {%- if b.badge_subtitle != blank -%}<span class="pdd-cert__badge-subtitle">{{ b.badge_subtitle | escape }}</span>{%- endif -%}
+                    </span>
+                  </div>
+                {%- endif -%}
+                {%- if b.link_label != blank and b.link_url != blank -%}
+                  <a class="pdd-cert__link" href="{{ b.link_url }}">{{ b.link_label | escape }}</a>
+                {%- endif -%}
+              </div>
+              <style>
+                #shopify-section-{{ section.id }} .pdd-cert--{{ block.id }} {
+                  --cert-bg: {{ b.background_color }};
+                  --cert-border: {{ b.border_color }};
+                  --cert-text: {{ b.text_color }};
+                  --cert-accent: {{ b.accent_color }};
+                  --cert-seal: {{ b.logo_height }}px;
+                  --cert-heading: {{ b.heading_size }}px;
+                  --cert-copy: {{ b.text_size }}px;
+                }
+              </style>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </section>
+{%- endif -%}
+
+<style>
+  #shopify-section-{{ section.id }} .pdd {
+    align-items: stretch;
+    column-gap: {{ s.column_gap }}px;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    row-gap: 0;
+    grid-template-columns: minmax(0, {{ s.details_width }}fr) minmax(0, {{ 100 | minus: s.details_width }}fr);
+    padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px;
+  }
+  #shopify-section-{{ section.id }} .pdd--single { grid-template-columns: minmax(0, 1fr); }
+  #shopify-section-{{ section.id }} .pdd__heading { grid-column: 1; grid-row: 1; }
+  #shopify-section-{{ section.id }} .pdd__specs { grid-column: 1; grid-row: 2; }
+  #shopify-section-{{ section.id }} .pdd__aside { grid-column: 2; grid-row: 2; }
+  #shopify-section-{{ section.id }} .pdd--single .pdd__aside { grid-column: 1; }
+  #shopify-section-{{ section.id }} .pdd__specs > :last-child,
+  #shopify-section-{{ section.id }} .pdd__specs > :last-child > :last-child { margin-bottom: 0; }
+  #shopify-section-{{ section.id }} .pdd__heading {
+    color: {{ s.details_heading_color }};
+    font-size: {{ s.details_heading_size }}px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    line-height: 1.3;
+    margin: 0 0 16px;
+    text-transform: uppercase;
+  }
+  #shopify-section-{{ section.id }} .spec-table-split {
+    align-items: start;
+    display: grid;
+    gap: {{ s.split_gap }}px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #shopify-section-{{ section.id }} .spec-table {
+    border: 1px solid {{ s.border_color }};
+    border-collapse: collapse;
+    border-radius: 0;
+    font-size: {{ s.font_size }}px;
+    line-height: 1.45;
+    margin: 0 0 1em;
+    table-layout: fixed;
+    width: 100%;
+  }
+  #shopify-section-{{ section.id }} .spec-table-split .spec-table { margin: 0; }
+  #shopify-section-{{ section.id }} .spec-table-split { margin-bottom: 1em; }
+  #shopify-section-{{ section.id }} .pdd__specs > :last-child { margin-bottom: 0; }
+  #shopify-section-{{ section.id }} .spec-table th,
+  #shopify-section-{{ section.id }} .spec-table td {
+    border-bottom: 1px solid {{ s.border_color }};
+    overflow-wrap: anywhere;
+    padding: {{ s.cell_padding_y }}px {{ s.cell_padding_x }}px;
+    text-align: start;
+    vertical-align: top;
+  }
+  #shopify-section-{{ section.id }} .spec-table tr:last-child th,
+  #shopify-section-{{ section.id }} .spec-table tr:last-child td { border-bottom: 0; }
+  #shopify-section-{{ section.id }} .spec-table th {
+    background: {{ s.label_background }};
+    color: {{ s.label_color }};
+    font-weight: {% if s.label_bold %}600{% else %}400{% endif %};
+    width: {{ s.label_width }}%;
+  }
+  #shopify-section-{{ section.id }} .spec-table td {
+    background: {{ s.value_background }};
+    color: {{ s.value_color }};
+  }
+  #shopify-section-{{ section.id }} .pdd__specs p { margin: 0 0 10px; }
+  #shopify-section-{{ section.id }} .spec-table__features {
+    font-size: {{ s.font_size }}px;
+    line-height: 1.55;
+    margin: 0 0 1em;
+    padding-left: 1.2em;
+  }
+  #shopify-section-{{ section.id }} .spec-groups {
+    display: grid;
+    gap: 4px {{ s.split_gap }}px;
+    grid-template-columns: repeat({% if s.split_table %}2{% else %}1{% endif %}, minmax(0, 1fr));
+  }
+  #shopify-section-{{ section.id }} .spec-group > :last-child { margin-bottom: 1em; }
+  #shopify-section-{{ section.id }} .spec-matrix-wrap { margin-bottom: 1em; overflow-x: auto; }
+  #shopify-section-{{ section.id }} .spec-matrix-wrap .spec-table { margin: 0; }
+  #shopify-section-{{ section.id }} .spec-table.spec-matrix { table-layout: auto; }
+  #shopify-section-{{ section.id }} .spec-matrix thead th {
+    border-bottom: 1px solid {{ s.border_color }};
+    color: {{ s.label_color }};
+    font-weight: 600;
+    width: auto;
+  }
+  #shopify-section-{{ section.id }} .spec-matrix tbody th { width: auto; white-space: nowrap; }
+  #shopify-section-{{ section.id }} .spec-matrix th,
+  #shopify-section-{{ section.id }} .spec-matrix td { overflow-wrap: normal; }
+  #shopify-section-{{ section.id }} .spec-matrix thead th,
+  #shopify-section-{{ section.id }} .spec-matrix td:nth-child(2) { white-space: nowrap; }
+  #shopify-section-{{ section.id }} .spec-matrix__empty { color: {{ s.border_color }}; }
+  #shopify-section-{{ section.id }} .spec-table__list { list-style: none; margin: 0; padding: 0; }
+  #shopify-section-{{ section.id }} .spec-table__list li + li { margin-top: 6px; }
+  /* Bottoms always level: the grid stretches both columns to the taller one. When the right
+     column is the taller, an ::after under the last table carries on its border and its
+     label/value column fills, so the last row runs down to the bottom edge. */
+  #shopify-section-{{ section.id }} .pdd__specs:has(> .spec-table:last-child) { display: flex; flex-direction: column; }
+  #shopify-section-{{ section.id }} .pdd__specs:has(> .spec-table:last-child)::after {
+    background: linear-gradient(to right, {{ s.label_background }} {{ s.label_width }}%, {{ s.value_background }} {{ s.label_width }}%) border-box;
+    border: 1px solid {{ s.border_color }};
+    border-top: 0;
+    content: '';
+    flex: 1 1 auto;
+  }
+  #shopify-section-{{ section.id }} .pdd__specs > .spec-table:last-child { border-bottom: 0; }
+  #shopify-section-{{ section.id }} .pdd__aside { display: flex; flex-direction: column; gap: {{ s.aside_gap }}px; }
+  #shopify-section-{{ section.id }} .pdd__aside > * { flex: 1 1 auto; }
+  #shopify-section-{{ section.id }} .pdd-cert { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  #shopify-section-{{ section.id }} .pdd-cert__logos { align-self: stretch; }
+  #shopify-section-{{ section.id }} .pdd-cert {
+    background: var(--cert-bg);
+    border: 1px solid var(--cert-border);
+    color: var(--cert-text);
+    padding: 28px clamp(18px, 2vw, 28px);
+    text-align: center;
+  }
+  #shopify-section-{{ section.id }} .pdd-cert__logos { align-items: center; display: flex; justify-content: center; }
+  #shopify-section-{{ section.id }} .pdd-cert__logo {
+    align-items: center;
+    color: inherit;
+    display: flex;
+    flex: 1 1 0;
+    gap: 10px;
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 10px;
+    text-align: left;
+    text-decoration: none;
+  }
+  #shopify-section-{{ section.id }} .pdd-cert__logo + .pdd-cert__logo { border-left: 1px solid var(--cert-border); }
+  #shopify-section-{{ section.id }} .pdd-cert__seal { flex: none; height: var(--cert-seal); object-fit: contain; width: var(--cert-seal); }
+  #shopify-section-{{ section.id }} .pdd-cert__logo-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  #shopify-section-{{ section.id }} .pdd-cert__mark { font-size: calc(var(--cert-seal) * 0.42); font-weight: 700; letter-spacing: .02em; line-height: .95; }
+  #shopify-section-{{ section.id }} .pdd-cert__name { font-size: 9px; font-weight: 500; letter-spacing: .08em; line-height: 1.45; text-transform: uppercase; }
+  #shopify-section-{{ section.id }} .pdd-cert__logo--name .pdd-cert__name {
+    border-left: 1px solid var(--cert-text);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    padding-left: 10px;
+  }
+  #shopify-section-{{ section.id }} .pdd-cert__ornament { align-items: center; color: var(--cert-accent); display: flex; gap: 12px; justify-content: center; margin: 22px 0 8px; }
+  #shopify-section-{{ section.id }} .pdd-cert__ornament span { background: currentColor; height: 1px; width: 70px; }
+  #shopify-section-{{ section.id }} .pdd-cert__ornament svg { height: 20px; width: 24px; }
+  #shopify-section-{{ section.id }} .pdd-cert__heading {
+    color: inherit;
+    font-family: var(--font-heading--family, inherit);
+    font-size: var(--cert-heading);
+    font-weight: 400;
+    line-height: 1.2;
+    margin: 0;
+  }
+  #shopify-section-{{ section.id }} .pdd-cert__text { font-size: var(--cert-copy); line-height: 1.55; margin-top: 10px; }
+  #shopify-section-{{ section.id }} .pdd-cert__text p { margin: 0; }
+  #shopify-section-{{ section.id }} .pdd-cert__badge { align-items: center; display: inline-flex; gap: 14px; margin-top: 18px; text-align: left; }
+  #shopify-section-{{ section.id }} .pdd-cert__badge svg { color: var(--cert-accent); flex: none; height: 40px; width: 34px; }
+  #shopify-section-{{ section.id }} .pdd-cert__badge-rule { align-self: stretch; background: var(--cert-border); width: 1px; }
+  #shopify-section-{{ section.id }} .pdd-cert__badge-copy { display: flex; flex-direction: column; gap: 2px; }
+  #shopify-section-{{ section.id }} .pdd-cert__badge-title { font-size: 14px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+  #shopify-section-{{ section.id }} .pdd-cert__badge-subtitle { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  #shopify-section-{{ section.id }} .pdd-cert__link { color: inherit; display: inline-block; margin-top: 16px; text-decoration: underline; text-underline-offset: 4px; }
+  #shopify-section-{{ section.id }} .pdd__delivery {
+    align-items: center;
+    background: {{ s.delivery_background }};
+    color: {{ s.delivery_text_color }};
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: {{ s.delivery_padding }}px clamp(18px, 2vw, 28px);
+    text-align: center;
+  }
+  #shopify-section-{{ section.id }} .pdd__delivery-heading {
+    color: inherit;
+    font-family: var(--font-heading--family, inherit);
+    font-size: {{ s.delivery_heading_size }}px;
+    font-weight: 400;
+    letter-spacing: .08em;
+    line-height: 1.25;
+    margin: 0 0 18px;
+    text-transform: uppercase;
+  }
+  #shopify-section-{{ section.id }} .pdd__delivery-text { font-size: {{ s.delivery_text_size }}px; line-height: 1.55; }
+  #shopify-section-{{ section.id }} .pdd__delivery-text p { margin: 0; }
+  #shopify-section-{{ section.id }} .pdd__button {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+    margin-top: 24px;
+    text-decoration: none;
+    --cta-fill: {{ s.button_background }};
+    --cta-ink: {{ s.button_text }};
+    --cta-edge: {{ s.button_background }};
+    --cta-fill-hover: {{ s.button_background_hover }};
+    --cta-ink-hover: {{ s.button_text_hover }};
+    --cta-edge-hover: {{ s.button_background }};
+  }
+  @media screen and (max-width: 989px) {
+    #shopify-section-{{ section.id }} .pdd { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 24px; }
+    #shopify-section-{{ section.id }} .pdd__heading,
+    #shopify-section-{{ section.id }} .pdd__specs,
+    #shopify-section-{{ section.id }} .pdd__aside { grid-column: 1; grid-row: auto; }
+    #shopify-section-{{ section.id }} .pdd__heading { margin-bottom: -8px; }
+  }
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} .pdd { gap: 24px; padding-block: {{ s.padding_mobile }}px; }
+    #shopify-section-{{ section.id }} .spec-table-split { gap: 0; grid-template-columns: minmax(0, 1fr); }
+    #shopify-section-{{ section.id }} .spec-groups { grid-template-columns: minmax(0, 1fr); }
+    #shopify-section-{{ section.id }} .spec-table-split .spec-table + .spec-table { border-top: 0; }
+    #shopify-section-{{ section.id }} .spec-table,
+    #shopify-section-{{ section.id }} .spec-table__features { font-size: {{ s.font_size_mobile }}px; }
+    #shopify-section-{{ section.id }} .pdd__delivery-heading { font-size: {{ s.delivery_heading_size_mobile }}px; }
+    #shopify-section-{{ section.id }} .pdd__delivery-text { font-size: {{ s.delivery_text_size_mobile }}px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Style details + delivery",
+  "tag": "div",
+  "class": "section-product-details-delivery",
+  "settings": [
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "details_width", "label": "Style details width", "info": "The delivery panel takes the rest. Both stack below 990px.", "min": 40, "max": 80, "step": 5, "unit": "%", "default": 60 },
+    { "type": "range", "id": "column_gap", "label": "Gap between columns", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 16 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_mobile", "label": "Padding (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 24 },
+
+    { "type": "header", "content": "Style details" },
+    { "type": "text", "id": "details_heading", "label": "Heading", "default": "Style Details" },
+    { "type": "range", "id": "details_heading_size", "label": "Heading size", "min": 10, "max": 28, "step": 1, "unit": "px", "default": 14 },
+    { "type": "color", "id": "details_heading_color", "label": "Heading colour", "default": "#222222" },
+    {
+      "type": "select",
+      "id": "details_source",
+      "label": "Source",
+      "info": "\"Metafield first\" falls back to the lists in the product description when the metafield is empty.",
+      "default": "auto",
+      "options": [
+        { "value": "auto", "label": "Metafield first, then description" },
+        { "value": "metafield", "label": "Metafield only" },
+        { "value": "description", "label": "Product description only" }
+      ]
+    },
+    { "type": "text", "id": "metafield_namespace", "label": "Metafield namespace", "default": "custom", "visible_if": "{{ section.settings.details_source != 'description' }}" },
+    { "type": "text", "id": "metafield_key", "label": "Metafield key", "default": "style_details", "visible_if": "{{ section.settings.details_source != 'description' }}" },
+    { "type": "checkbox", "id": "split_table", "label": "Split the table into two columns", "info": "Lists of four rows or more. A ring with a list per shape sets the shapes two to a row instead. Always one column on mobile.", "default": false },
+    { "type": "range", "id": "split_gap", "label": "Gap between the two tables", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 20, "visible_if": "{{ section.settings.split_table }}" },
+
+    { "type": "text", "id": "features_label", "label": "Features row label", "info": "The row that collects the description's unlabelled lines.", "default": "Key Features" },
+    { "type": "checkbox", "id": "fill_gaps", "label": "Fill gaps from product data", "info": "Adds Shape, Stone, Metal, Metal Colour, Type, Ring Size/Length, Product Code and Warranty rows when the description leaves them out.", "default": true },
+    { "type": "checkbox", "id": "show_code", "label": "Show product code", "info": "The design code at the start of the SKU, e.g. AJLR416.", "default": true, "visible_if": "{{ section.settings.fill_gaps }}" },
+    { "type": "text", "id": "warranty_text", "label": "Warranty row", "info": "Leave blank to hide the row.", "default": "5 years", "visible_if": "{{ section.settings.fill_gaps }}" },
+
+    { "type": "header", "content": "Spec table" },
+    { "type": "color", "id": "label_background", "label": "Label column background", "default": "#f7f7f7" },
+    { "type": "color", "id": "value_background", "label": "Value column background", "default": "#ffffff" },
+    { "type": "color", "id": "border_color", "label": "Border colour", "default": "#e6e6e6" },
+    { "type": "color", "id": "label_color", "label": "Label text colour", "default": "#222222" },
+    { "type": "color", "id": "value_color", "label": "Value text colour", "default": "#222222" },
+    { "type": "checkbox", "id": "label_bold", "label": "Bold labels", "default": false },
+    { "type": "range", "id": "label_width", "label": "Label column width", "min": 25, "max": 60, "step": 5, "unit": "%", "default": 35 },
+    { "type": "range", "id": "font_size", "label": "Font size (desktop)", "min": 12, "max": 20, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "font_size_mobile", "label": "Font size (mobile)", "min": 12, "max": 20, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "cell_padding_y", "label": "Row padding (top/bottom)", "min": 4, "max": 24, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "cell_padding_x", "label": "Cell padding (left/right)", "min": 4, "max": 40, "step": 2, "unit": "px", "default": 20 },
+
+    { "type": "header", "content": "Delivery and returns" },
+    { "type": "checkbox", "id": "show_delivery", "label": "Show delivery panel", "default": true },
+    { "type": "text", "id": "delivery_heading", "label": "Heading", "default": "Delivery and returns" },
+    { "type": "range", "id": "delivery_heading_size", "label": "Heading size (desktop)", "min": 16, "max": 42, "step": 2, "unit": "px", "default": 24 },
+    { "type": "range", "id": "delivery_heading_size_mobile", "label": "Heading size (mobile)", "min": 14, "max": 36, "step": 2, "unit": "px", "default": 22 },
+    { "type": "richtext", "id": "delivery_text", "label": "Text", "default": "<p>Complimentary worldwide delivery with all orders and 30 day return policy (excluding bespoke items)</p>" },
+    { "type": "range", "id": "delivery_text_size", "label": "Text size (desktop)", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "delivery_text_size_mobile", "label": "Text size (mobile)", "min": 12, "max": 20, "step": 1, "unit": "px", "default": 15 },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Read more" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Empty links to /pages/delivery-returns." },
+    { "type": "range", "id": "aside_gap", "label": "Gap between the panel and the certification", "min": 0, "max": 60, "step": 4, "unit": "px", "default": 24 },
+    { "type": "color", "id": "delivery_background", "label": "Panel background", "default": "#eeeeee" },
+    { "type": "color", "id": "delivery_text_color", "label": "Panel text colour", "default": "#222222" },
+    { "type": "range", "id": "delivery_padding", "label": "Panel padding (top/bottom)", "min": 12, "max": 80, "step": 4, "unit": "px", "default": 32 },
+    { "type": "color", "id": "button_background", "label": "Button colour", "default": "#000000" },
+    { "type": "color", "id": "button_text", "label": "Button text colour", "default": "#ffffff" },
+    { "type": "color", "id": "button_background_hover", "label": "Button colour on hover", "default": "#ffffff" },
+    { "type": "color", "id": "button_text_hover", "label": "Button text colour on hover", "default": "#000000" }
+  ],
+  "blocks": [
+    {
+      "type": "certification",
+      "name": "Certification",
+      "limit": 2,
+      "settings": [
+        { "type": "header", "content": "Logos" },
+        { "type": "checkbox", "id": "logo_1_show", "label": "Show logo 1", "default": true },
+        { "type": "image_picker", "id": "logo_1_image", "label": "Logo 1 image", "info": "Optional: replaces the bundled IGI/IDT seal." },
+        { "type": "text", "id": "logo_1_mark", "label": "Logo 1 short mark", "default": "IGI" },
+        { "type": "textarea", "id": "logo_1_name", "label": "Logo 1 name", "default": "International\nGemological Institute" },
+        { "type": "select", "id": "logo_1_style", "label": "Logo 1 text", "options": [{ "value": "wordmark", "label": "Short mark, name underneath" }, { "value": "name", "label": "Name only, with a rule" }], "default": "wordmark" },
+        { "type": "url", "id": "logo_1_link", "label": "Logo 1 link" },
+        { "type": "checkbox", "id": "logo_2_show", "label": "Show logo 2", "default": true },
+        { "type": "image_picker", "id": "logo_2_image", "label": "Logo 2 image", "info": "Optional: replaces the bundled IGI/IDT seal." },
+        { "type": "text", "id": "logo_2_mark", "label": "Logo 2 short mark", "default": "IDT" },
+        { "type": "textarea", "id": "logo_2_name", "label": "Logo 2 name", "default": "IDT Gemological\nLaboratories Worldwide" },
+        { "type": "select", "id": "logo_2_style", "label": "Logo 2 text", "options": [{ "value": "wordmark", "label": "Short mark, name underneath" }, { "value": "name", "label": "Name only, with a rule" }], "default": "name" },
+        { "type": "url", "id": "logo_2_link", "label": "Logo 2 link" },
+        { "type": "range", "id": "logo_height", "label": "Seal size", "min": 40, "max": 120, "step": 4, "unit": "px", "default": 64 },
+        { "type": "header", "content": "Text" },
+        { "type": "checkbox", "id": "show_ornament", "label": "Show diamond ornament", "default": true },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Certified Diamond Jewellery" },
+        { "type": "range", "id": "heading_size", "label": "Heading size", "min": 16, "max": 44, "step": 2, "unit": "px", "default": 26 },
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Independent certification for confidence in quality and authenticity.</p>" },
+        { "type": "range", "id": "text_size", "label": "Text size", "min": 12, "max": 20, "step": 1, "unit": "px", "default": 15 },
+        { "type": "text", "id": "badge_title", "label": "Badge title", "default": "IGI Certification" },
+        { "type": "text", "id": "badge_subtitle", "label": "Badge subtitle", "default": "Included with every piece" },
+        { "type": "text", "id": "link_label", "label": "Link label", "info": "Optional. Shown only with a link URL." },
+        { "type": "url", "id": "link_url", "label": "Link URL" },
+        { "type": "header", "content": "Colours" },
+        { "type": "color", "id": "background_color", "label": "Card background", "default": "#ffffff" },
+        { "type": "color", "id": "border_color", "label": "Border and dividers", "default": "#d9d9d9" },
+        { "type": "color", "id": "text_color", "label": "Text", "default": "#222222" },
+        { "type": "color", "id": "accent_color", "label": "Accent (ornament and shield)", "default": "#a8874f" }
+      ]
+    }
+  ],
+  "enabled_on": { "templates": ["product"] },
+  "presets": [{ "name": "Style details + delivery", "blocks": [{ "type": "certification" }] }]
+}
+{% endschema %}

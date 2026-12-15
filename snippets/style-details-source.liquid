@@ -1,0 +1,36 @@
+{%- doc -%}
+  The spec lists for a product's "Style Details": a metafield holding its own list, or the
+  `<ul>` lists of the product description (with the lead-ins that head them on a ring sold
+  in two shapes). Prints nothing when the product has neither.
+
+  @param {object} product - the product
+  @param {string} [source] - 'auto' (metafield first, then description), 'metafield' or 'description'. Default: 'auto'
+  @param {string} [namespace] - metafield namespace. Default: 'custom'
+  @param {string} [key] - metafield key. Default: 'style_details'
+{%- enddoc -%}
+
+{%- liquid
+  assign source = source | default: 'auto'
+  assign namespace = namespace | default: 'custom'
+  assign key = key | default: 'style_details'
+
+  assign metafield_details = ''
+  assign description_details = ''
+
+  assign metafield = product.metafields[namespace][key]
+  if source != 'description' and metafield != blank
+    capture metafield_details
+      echo metafield | metafield_tag
+    endcapture
+    assign metafield_details = metafield_details | strip
+  endif
+
+  if source != 'metafield'
+    capture description_details
+      render 'product-description-parts', product: product, part: 'details'
+    endcapture
+    assign description_details = description_details | strip
+  endif
+
+  echo metafield_details | default: description_details
+-%}

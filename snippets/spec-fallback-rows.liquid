@@ -1,0 +1,204 @@
+{%- doc -%}
+  Spec table rows built from the product itself, for the labels its description leaves out:
+  Shape (shape: tags), Stone (stone: tags), Metal and Metal Colour (the metal option),
+  Type (type: tag), Ring Size and Length (their options), Product Code (the SKU's design
+  code) and Warranty. A label the description already has is skipped, so a fully written
+  description is never changed.
+
+  @param {object} product - the product
+  @param {string} existing - the description's spec lists ("Label: Value" items)
+  @param {string} [warranty] - text for the Warranty row; blank leaves it out
+  @param {boolean} [show_code] - add the Product Code row. Default: true
+{%- enddoc -%}
+
+{%- liquid
+  assign show_code = show_code | default: true, allow_false: true
+  assign existing_down = existing | strip_html | downcase
+  assign out = ''
+
+  # ---- tags
+  assign shapes = ''
+  assign stones = ''
+  assign kind = ''
+  for tag in product.tags
+    assign t = tag | downcase
+    if t contains 'shape:'
+      assign v = t | remove_first: 'shape:'
+      unless v == 'mixed'
+        assign shapes = shapes | append: v | append: '|'
+      endunless
+    elsif t contains 'stone:'
+      assign v = t | remove_first: 'stone:'
+      assign stones = stones | append: v | append: '|'
+    elsif t contains 'type:' and kind == blank
+      assign kind = t | remove_first: 'type:'
+    endif
+  endfor
+
+  # ---- options
+  assign metal_values = ''
+  assign size_values = ''
+  assign length_values = ''
+  for option in product.options_with_values
+    assign n = option.name | downcase
+    if n contains 'metal' or n contains 'material'
+      assign metal_values = option.values | join: '|' | downcase
+    elsif n == 'size' or n contains 'ring size'
+      assign size_values = option.values
+    elsif n contains 'length'
+      assign length_values = option.values
+    endif
+  endfor
+
+  # ---- Shape
+  if shapes != blank
+    unless existing_down contains 'shape:'
+      assign list = shapes | split: '|' | uniq
+      capture value
+        for s in list
+          echo s | replace: '-', ' ' | capitalize
+          unless forloop.last
+            echo ', '
+          endunless
+        endfor
+      endcapture
+      assign out = out | append: '<tr><th scope="row">Shape</th><td>' | append: value | append: '</td></tr>'
+    endunless
+  endif
+
+  # ---- Stone
+  if stones != blank
+    unless existing_down contains 'stone:'
+      if stones contains 'lab-grown-diamond'
+        assign value = 'Lab-grown diamond'
+      elsif stones contains 'diamond'
+        assign value = 'Diamond'
+      else
+        assign value = stones | split: '|' | first | replace: '-', ' ' | capitalize
+      endif
+      if stones contains 'emerald|' and value contains 'diamond'
+        assign value = value | append: ', emerald'
+      endif
+      assign out = out | append: '<tr><th scope="row">Stone</th><td>' | append: value | append: '</td></tr>'
+    endunless
+  endif
+
+  # ---- Metal + Metal Colour
+  if metal_values != blank
+    unless existing_down contains 'metal:'
+      assign parts = ''
+      if metal_values contains 'silver' or metal_values contains '925'
+        assign parts = '925 Sterling Silver'
+      endif
+      assign karats = ''
+      for k in (9..24)
+        assign needle = k | append: 'k '
+        if metal_values contains needle
+          assign karats = karats | append: k | append: 'K|'
+        endif
+      endfor
+      if karats != blank
+        assign karat_list = karats | split: '|'
+        capture gold
+          for k in karat_list
+            echo k
+            if forloop.rindex == 2
+              echo ' & '
+            elsif forloop.last == false
+              echo ', '
+            endif
+          endfor
+          echo ' Gold'
+        endcapture
+        if parts != blank
+          assign parts = parts | append: ', ' | append: gold
+        else
+          assign parts = gold
+        endif
+      endif
+      if metal_values contains 'platinum'
+        if parts == blank
+          assign parts = 'Platinum'
+        else
+          assign parts = parts | append: ', Platinum'
+        endif
+      endif
+      if parts != blank
+        assign out = out | append: '<tr><th scope="row">Metal</th><td>' | append: parts | append: '</td></tr>'
+      endif
+    endunless
+
+    unless existing_down contains 'metal colour:' or existing_down contains 'metal color:'
+      assign colours = ''
+      if metal_values contains 'white'
+        assign colours = colours | append: 'White|'
+      endif
+      if metal_values contains 'yellow'
+        assign colours = colours | append: 'Yellow|'
+      endif
+      if metal_values contains 'rose'
+        assign colours = colours | append: 'Rose|'
+      endif
+      assign colour_list = colours | split: '|'
+      if colour_list.size > 1
+        capture value
+          for c in colour_list
+            echo c
+            if forloop.rindex == 2
+              echo ' & '
+            elsif forloop.last == false
+              echo ', '
+            endif
+          endfor
+        endcapture
+        assign out = out | append: '<tr><th scope="row">Metal Colour</th><td>' | append: value | append: '</td></tr>'
+      endif
+    endunless
+  endif
+
+  # ---- Type (only when the description has no Style row)
+  if kind != blank
+    unless existing_down contains 'style:' or existing_down contains 'type:'
+      assign value = kind | replace: '-', ' ' | capitalize
+      assign out = out | append: '<tr><th scope="row">Type</th><td>' | append: value | append: '</td></tr>'
+    endunless
+  endif
+
+  # ---- Ring Size / Length
+  if size_values != blank
+    unless existing_down contains 'size:' or existing_down contains 'ring size:'
+      assign value = size_values.first | append: ' – ' | append: size_values.last
+      assign out = out | append: '<tr><th scope="row">Ring Size</th><td>' | append: value | append: '</td></tr>'
+    endunless
+  endif
+  if length_values != blank
+    unless existing_down contains 'length:'
+      if length_values.size > 1
+        assign value = length_values.first | append: ' – ' | append: length_values.last
+      else
+        assign value = length_values.first
+      endif
+      assign out = out | append: '<tr><th scope="row">Length</th><td>' | append: value | append: '</td></tr>'
+    endunless
+  endif
+
+  # ---- Product Code: the design code at the head of the SKU (AJLR416-S925-W-3 -> AJLR416)
+  if show_code
+    assign sku = product.selected_or_first_available_variant.sku | default: product.variants.first.sku
+    if sku != blank
+      unless existing_down contains 'product code:'
+        assign code = sku | split: '-' | first | upcase
+        assign out = out | append: '<tr><th scope="row">Product Code</th><td>' | append: code | append: '</td></tr>'
+      endunless
+    endif
+  endif
+
+  # ---- Warranty
+  if warranty != blank
+    unless existing_down contains 'warranty:'
+      assign out = out | append: '<tr><th scope="row">Warranty</th><td>' | append: warranty | append: '</td></tr>'
+    endunless
+  endif
+
+  echo out
+-%}

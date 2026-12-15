@@ -1,0 +1,70 @@
+{%- comment -%}
+  Structured data for the business, printed on every page from the header.
+  Matches the Google Business Profile (Jeweler, Unit 5C Chelston Business Park, Wellington)
+  so Google can tie the website, the profile, Etsy and Instagram to one business.
+  Keep these details identical to the Business Profile if either changes.
+{%- endcomment -%}
+{%- assign biz_maps_url = 'https://maps.google.com/?cid=6430148423972800551' -%}
+{%- assign biz_etsy_url = 'https://www.etsy.com/shop/EdenRaineLondon' -%}
+{%- assign social_links = settings.social_instagram_link
+  | append: '||' | append: settings.social_facebook_link
+  | append: '||' | append: settings.social_tiktok_link
+  | append: '||' | append: settings.social_pinterest_link
+  | append: '||' | append: settings.social_youtube_link
+  | append: '||' | append: settings.social_twitter_link
+  | append: '||' | append: settings.social_snapchat_link
+  | append: '||' | append: settings.social_tumblr_link
+  | append: '||' | append: settings.social_vimeo_link
+  | append: '||' | append: biz_etsy_url
+  | append: '||' | append: biz_maps_url
+  | split: '||'
+-%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "JewelryStore",
+    "@id": {{ shop.url | append: '/#organization' | json }},
+    "name": {{ shop.name | json }},
+    "url": {{ shop.url | json }},
+    {%- if settings.logo %}
+    "logo": {{ settings.logo | image_url: width: 500 | prepend: 'https:' | json }},
+    {%- else %}
+    "logo": {{ 'Eden_Raine_Logo_Full.png' | file_url | prepend: 'https:' | json }},
+    {%- endif %}
+    "image": {{ 'Eden_Raine_Logo_Full.png' | file_url | prepend: 'https:' | json }},
+    "description": "Lab-grown diamond engagement rings, wedding bands and fine jewellery, handcrafted to order.",
+    "telephone": "+44 7879 914339",
+    "email": "sales@edenraine.co.uk",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Unit 5C, Chelston Business Park",
+      "addressLocality": "Wellington",
+      "addressRegion": "Somerset",
+      "postalCode": "TA21 9JQ",
+      "addressCountry": "GB"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 50.9850472,
+      "longitude": -3.2093555
+    },
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "09:00",
+      "closes": "19:00"
+    },
+    "hasMap": {{ biz_maps_url | json }},
+    "sameAs": [
+      {%- assign first_link = true -%}
+      {%- for link in social_links -%}
+        {%- assign link_clean = link | strip -%}
+        {%- if link_clean != blank -%}
+          {%- unless first_link %},{% endunless %}
+      {{ link_clean | json }}
+          {%- assign first_link = false -%}
+        {%- endif -%}
+      {%- endfor %}
+    ]
+  }
+</script>
