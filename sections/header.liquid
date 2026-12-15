@@ -377,7 +377,10 @@
     {
       "@context": "http://schema.org",
       "@type": "WebSite",
+      "@id": {{ request.origin | append: '/#website' | json }},
       "name": {{ shop.name | json }},
+      "alternateName": ["Eden Raine", "EdenRaine", "Eden Raine London", "edenraine.co.uk"],
+      "publisher": { "@id": {{ shop.url | append: '/#organization' | json }} },
       "potentialAction": {
         "@type": "SearchAction",
         "target": {{ potential_action_target | json }},

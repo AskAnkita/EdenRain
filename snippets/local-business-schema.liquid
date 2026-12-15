@@ -25,6 +25,7 @@
     "@type": "JewelryStore",
     "@id": {{ shop.url | append: '/#organization' | json }},
     "name": {{ shop.name | json }},
+    "alternateName": ["Eden Raine", "EdenRaine", "Eden Raine London", "Eden Rain", "Edan Raine", "Edenrain"],
     "url": {{ shop.url | json }},
     {%- if settings.logo %}
     "logo": {{ settings.logo | image_url: width: 500 | prepend: 'https:' | json }},

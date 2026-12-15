@@ -1,68 +1,176 @@
+{%- liquid
+  assign s = section.settings
+  assign show_button = false
+  if s.button_label != blank and s.button_link != blank
+    assign show_button = true
+  endif
+-%}
 <section class="product-packaging page-width">
-  <div class="product-packaging__grid{% if section.settings.image_position == 'right' %} product-packaging__grid--image-right{% endif %}">
+  <div class="product-packaging__grid{% if s.image_position == 'right' %} product-packaging__grid--image-right{% endif %}">
     <div class="product-packaging__media">
-      {% if section.settings.image != blank %}
-        {% assign packaging_alt = section.settings.image.alt | default: section.settings.heading %}
-        {{ section.settings.image | image_url: width: 1800 | image_tag: class: 'product-packaging__image', loading: 'lazy', alt: packaging_alt }}
+      {% if s.image != blank %}
+        {% assign packaging_alt = s.image.alt | default: s.heading %}
+        {{ s.image | image_url: width: 1400 | image_tag: class: 'product-packaging__image', loading: 'lazy', alt: packaging_alt, sizes: '(min-width: 750px) 50vw, 100vw', widths: '500, 700, 1000, 1400' }}
       {% else %}
-        {{ 'product-1' | placeholder_svg_tag: 'product-packaging__placeholder' }}
+        {{ 'product-1' | placeholder_svg_tag: 'product-packaging__image product-packaging__placeholder' }}
       {% endif %}
     </div>
-    <div class="product-packaging__copy">
-      {% if section.settings.heading != blank %}
-        <h2 class="product-packaging__heading">{{ section.settings.heading | escape }}</h2>
-      {% endif %}
-      {% if section.settings.text != blank %}
-        <div class="product-packaging__text">{{ section.settings.text }}</div>
-      {% endif %}
+    <div class="product-packaging__panel">
+      <div class="product-packaging__copy">
+        {% if s.eyebrow != blank %}
+          <p class="product-packaging__eyebrow">{{ s.eyebrow | escape }}</p>
+        {% endif %}
+        {% if s.heading != blank %}
+          <h2 class="product-packaging__heading">{{ s.heading | escape }}</h2>
+        {% endif %}
+        {% if s.text != blank %}
+          <div class="product-packaging__text">{{ s.text }}</div>
+        {% endif %}
+        {% if section.blocks.size > 0 %}
+          <ul class="product-packaging__list" role="list" style="--pp-cols: {{ section.blocks.size }}">
+            {% for block in section.blocks %}
+              <li class="product-packaging__item" {{ block.shopify_attributes }}>
+                {% if block.settings.icon != 'none' %}
+                  <svg class="product-packaging__icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    {%- case block.settings.icon -%}
+                      {%- when 'case' -%}<path d="M3 10h18v10H3z"/><path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/>
+                      {%- when 'box' -%}<path d="M3 8l9-4 9 4v10l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v10"/>
+                      {%- when 'gift' -%}<path d="M4 10h16v10H4z"/><path d="M3 7h18v3H3zM12 7v13"/><path d="M12 7c-2-4-6-3-4 0M12 7c2-4 6-3 4 0"/>
+                      {%- when 'bag' -%}<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+                      {%- when 'heart' -%}<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>
+                      {%- when 'truck' -%}<path d="M2 7h12v10H2zM14 10h4l3 3v4h-7z"/><circle cx="6" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>
+                    {%- endcase -%}
+                  </svg>
+                {% endif %}
+                <span class="product-packaging__item-label">{{ block.settings.label | escape }}</span>
+                {% if block.settings.note != blank %}
+                  <span class="product-packaging__item-note">{{ block.settings.note | escape }}</span>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if show_button %}
+          <a class="eden-action eden-action--outline product-packaging__button" href="{{ s.button_link }}">{{ s.button_label | escape }}</a>
+        {% endif %}
+      </div>
     </div>
   </div>
 </section>
 
 <style>
+  #shopify-section-{{ section.id }} {
+    background: {{ s.section_background }};
+  }
   #shopify-section-{{ section.id }} .product-packaging {
-    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px;
   }
   #shopify-section-{{ section.id }} .product-packaging__grid {
-    align-items: center;
     display: grid;
-    gap: clamp(32px, 4vw, 72px);
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, {{ s.image_width }}fr) minmax(0, {{ 100 | minus: s.image_width }}fr);
   }
   #shopify-section-{{ section.id }} .product-packaging__grid--image-right .product-packaging__media { grid-column: 2; grid-row: 1; }
-  #shopify-section-{{ section.id }} .product-packaging__grid--image-right .product-packaging__copy { grid-column: 1; grid-row: 1; }
-  #shopify-section-{{ section.id }} .product-packaging__image,
-  #shopify-section-{{ section.id }} .product-packaging__placeholder {
+  #shopify-section-{{ section.id }} .product-packaging__grid--image-right .product-packaging__panel { grid-column: 1; grid-row: 1; }
+  #shopify-section-{{ section.id }} .product-packaging__media { min-width: 0; }
+  #shopify-section-{{ section.id }} .product-packaging__image {
+    aspect-ratio: {{ s.image_ratio }};
     display: block;
-    height: {{ section.settings.image_height }}px;
+    height: 100%;
     object-fit: cover;
-    object-position: {{ section.settings.image_focus }};
+    object-position: {{ s.image_focus }};
     width: 100%;
   }
-  #shopify-section-{{ section.id }} .product-packaging__placeholder { background: #f4f1ef; }
-  #shopify-section-{{ section.id }} .product-packaging__heading {
-    color: inherit;
-    font-family: var(--font-heading--family, inherit);
-    font-size: clamp(2.4rem, 2.3vw, 3.4rem);
-    font-weight: 400;
-    letter-spacing: .055em;
-    line-height: 1.25;
-    margin: 0 0 24px;
-    text-transform: uppercase;
+  #shopify-section-{{ section.id }} .product-packaging__placeholder { background: {{ s.panel_background }}; }
+  #shopify-section-{{ section.id }} .product-packaging__panel {
+    align-items: center;
+    background: {{ s.panel_background }};
+    color: {{ s.text_color }};
+    display: flex;
+    min-width: 0;
+    padding: {{ s.panel_padding }}px;
   }
-  #shopify-section-{{ section.id }} .product-packaging__text { font-size: clamp(1.6rem, 1.35vw, 2rem); line-height: 1.55; }
+  #shopify-section-{{ section.id }} .product-packaging__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: {{ s.copy_max_width }}px;
+    width: 100%;
+  }
+  #shopify-section-{{ section.id }} .product-packaging__eyebrow {
+    color: {{ s.muted_color }};
+    font-size: {{ s.eyebrow_size }}px;
+    line-height: 1.3;
+    margin: 0;
+  }
+  #shopify-section-{{ section.id }} .product-packaging__heading {
+    color: {{ s.heading_color }};
+    font-family: var(--font-heading--family, inherit);
+    font-size: {{ s.heading_size }}px;
+    font-weight: 500;
+    letter-spacing: {% if s.heading_case == 'uppercase' %}.05em{% else %}0{% endif %};
+    line-height: 1.05;
+    margin: 0;
+    text-transform: {{ s.heading_case }};
+  }
+  #shopify-section-{{ section.id }} .product-packaging__text {
+    font-size: {{ s.text_size }}px;
+    line-height: 1.6;
+  }
   #shopify-section-{{ section.id }} .product-packaging__text p { margin: 0 0 1em; }
   #shopify-section-{{ section.id }} .product-packaging__text p:last-child { margin-bottom: 0; }
+  #shopify-section-{{ section.id }} .product-packaging__list {
+    border-block: 1px solid {{ s.rule_color }};
+    display: grid;
+    grid-template-columns: repeat(var(--pp-cols, 3), minmax(0, 1fr));
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+  #shopify-section-{{ section.id }} .product-packaging__item {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 12px;
+    text-align: center;
+  }
+  #shopify-section-{{ section.id }} .product-packaging__item + .product-packaging__item { border-left: 1px solid {{ s.rule_color }}; }
+  #shopify-section-{{ section.id }} .product-packaging__icon { color: {{ s.icon_color }}; flex: none; margin-bottom: 2px; }
+  #shopify-section-{{ section.id }} .product-packaging__item-label {
+    font-family: var(--font-heading--family, inherit);
+    font-size: {{ s.list_size }}px;
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  #shopify-section-{{ section.id }} .product-packaging__item-note {
+    color: {{ s.muted_color }};
+    font-size: {{ s.note_size }}px;
+    line-height: 1.4;
+  }
+  #shopify-section-{{ section.id }} .product-packaging__button {
+    align-self: flex-start;
+    margin-top: 8px;
+    --cta-fill: {{ s.button_fill }};
+    --cta-ink: {{ s.button_text }};
+    --cta-edge: {{ s.button_border }};
+    --cta-fill-hover: {{ s.button_fill_hover }};
+    --cta-ink-hover: {{ s.button_text_hover }};
+    --cta-edge-hover: {{ s.button_border }};
+  }
   @media screen and (max-width: 749px) {
-    #shopify-section-{{ section.id }} .product-packaging { padding-block: {{ section.settings.padding_mobile }}px; }
-    #shopify-section-{{ section.id }} .product-packaging__image,
-    #shopify-section-{{ section.id }} .product-packaging__placeholder { height: {{ section.settings.image_height_mobile }}px; }
-    #shopify-section-{{ section.id }} .product-packaging__grid { gap: 24px; grid-template-columns: minmax(0, 1fr); }
-    #shopify-section-{{ section.id }} .product-packaging__grid--image-right .product-packaging__media,
-    #shopify-section-{{ section.id }} .product-packaging__grid--image-right .product-packaging__copy { grid-column: 1; }
-    #shopify-section-{{ section.id }} .product-packaging__grid--image-right .product-packaging__media { grid-row: 1; }
-    #shopify-section-{{ section.id }} .product-packaging__grid--image-right .product-packaging__copy { grid-row: 2; }
-    #shopify-section-{{ section.id }} .product-packaging__heading { margin-bottom: 14px; }
+    #shopify-section-{{ section.id }} .product-packaging { padding-block: {{ s.padding_mobile }}px; }
+    #shopify-section-{{ section.id }} .product-packaging__grid { grid-template-columns: minmax(0, 1fr); }
+    #shopify-section-{{ section.id }} .product-packaging__grid .product-packaging__media,
+    #shopify-section-{{ section.id }} .product-packaging__grid .product-packaging__panel { grid-column: 1; }
+    #shopify-section-{{ section.id }} .product-packaging__grid .product-packaging__media { grid-row: 1; }
+    #shopify-section-{{ section.id }} .product-packaging__grid .product-packaging__panel { grid-row: 2; padding: {{ s.panel_padding_mobile }}px; }
+    #shopify-section-{{ section.id }} .product-packaging__image { height: auto; }
+    #shopify-section-{{ section.id }} .product-packaging__heading { font-size: {{ s.heading_size_mobile }}px; }
+    #shopify-section-{{ section.id }} .product-packaging__copy { gap: 14px; }
+    #shopify-section-{{ section.id }} .product-packaging__text { font-size: {{ s.text_size | minus: 1 }}px; }
+    #shopify-section-{{ section.id }} .product-packaging__item { padding: 16px 6px; }
+    #shopify-section-{{ section.id }} .product-packaging__item-label { font-size: {{ s.list_size | minus: 2 }}px; }
+    #shopify-section-{{ section.id }} .product-packaging__item-note { font-size: {{ s.note_size | minus: 1 }}px; }
   }
 </style>
 
@@ -70,18 +178,69 @@
 {
   "name": "Product packaging",
   "settings": [
+    { "type": "header", "content": "Image" },
     { "type": "image_picker", "id": "image", "label": "Packaging image" },
     { "type": "select", "id": "image_position", "label": "Image position", "options": [{ "value": "left", "label": "Left" }, { "value": "right", "label": "Right" }], "default": "left" },
-    { "type": "range", "id": "image_height", "label": "Image height (desktop)", "min": 300, "max": 900, "step": 10, "unit": "px", "default": 560 },
-    { "type": "range", "id": "image_height_mobile", "label": "Image height (mobile)", "min": 200, "max": 600, "step": 10, "unit": "px", "default": 320 },
+    { "type": "range", "id": "image_width", "label": "Image width (desktop)", "min": 35, "max": 65, "step": 1, "unit": "%", "default": 47 },
+    { "type": "select", "id": "image_ratio", "label": "Image shape", "options": [{ "value": "1 / 1", "label": "Square" }, { "value": "4 / 5", "label": "Portrait" }, { "value": "4 / 3", "label": "Landscape" }], "default": "1 / 1" },
     { "type": "select", "id": "image_focus", "label": "Image crop focus", "options": [{ "value": "center top", "label": "Top" }, { "value": "center center", "label": "Centre" }, { "value": "center bottom", "label": "Bottom" }], "default": "center center" },
+    { "type": "header", "content": "Text" },
+    { "type": "text", "id": "eyebrow", "label": "Small line above heading", "default": "Wrapped and delivered with love" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Beautifully packaged" },
+    { "type": "select", "id": "heading_case", "label": "Heading letter case", "options": [{ "value": "none", "label": "As typed" }, { "value": "uppercase", "label": "Capitals" }], "default": "none" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>We want you to be delighted with your jewellery purchase. Enjoy the big reveal as you unwrap the layers of our stylish packaging.</p>" },
+    { "type": "header", "content": "Font sizes" },
+    { "type": "range", "id": "eyebrow_size", "label": "Small line", "min": 11, "max": 20, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "heading_size", "label": "Heading (desktop)", "min": 24, "max": 72, "step": 1, "unit": "px", "default": 44 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading (mobile)", "min": 20, "max": 48, "step": 1, "unit": "px", "default": 32 },
+    { "type": "range", "id": "text_size", "label": "Text", "min": 13, "max": 24, "step": 1, "unit": "px", "default": 17 },
+    { "type": "range", "id": "list_size", "label": "Column titles", "min": 14, "max": 32, "step": 1, "unit": "px", "default": 22 },
+    { "type": "range", "id": "note_size", "label": "Column notes", "min": 11, "max": 20, "step": 1, "unit": "px", "default": 14 },
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "section_background", "label": "Section background", "default": "#ffffff" },
+    { "type": "color", "id": "panel_background", "label": "Panel background", "default": "#f3e7e0" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#1c1a19" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#1c1a19" },
+    { "type": "color", "id": "muted_color", "label": "Small line and column notes", "default": "#6b5a52" },
+    { "type": "color", "id": "icon_color", "label": "Icons", "default": "#8a6d60" },
+    { "type": "color", "id": "rule_color", "label": "Column lines", "default": "#d9c3b8" },
+    { "type": "header", "content": "Button", "info": "Shows only when both a label and a link are set." },
+    { "type": "text", "id": "button_label", "label": "Button label" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "color", "id": "button_fill", "label": "Button background", "default": "#f3e7e0" },
+    { "type": "color", "id": "button_text", "label": "Button text", "default": "#171714" },
+    { "type": "color", "id": "button_border", "label": "Button border", "default": "#171714" },
+    { "type": "color", "id": "button_fill_hover", "label": "Button background on hover", "default": "#171714" },
+    { "type": "color", "id": "button_text_hover", "label": "Button text on hover", "default": "#ffffff" },
     { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "copy_max_width", "label": "Text column max width", "min": 320, "max": 720, "step": 10, "unit": "px", "default": 520 },
+    { "type": "range", "id": "panel_padding", "label": "Panel padding (desktop)", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "panel_padding_mobile", "label": "Panel padding (mobile)", "min": 16, "max": 64, "step": 4, "unit": "px", "default": 28 },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 },
-    { "type": "range", "id": "padding_mobile", "label": "Padding (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 28 },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Beautifully packaged" },
-    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>We want you to be delighted with your jewellery purchase. Enjoy the big reveal as you unwrap the layers of our stylish packaging. Each item is presented in a luxurious velvet case which in turn is protected by an outer case. Our online shopping experience is wrapped and delivered with love.</p>" }
+    { "type": "range", "id": "padding_mobile", "label": "Padding (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 28 }
   ],
-  "presets": [{ "name": "Product packaging" }]
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Column",
+      "limit": 4,
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "options": [{ "value": "case", "label": "Velvet case" }, { "value": "box", "label": "Box" }, { "value": "gift", "label": "Gift box" }, { "value": "bag", "label": "Bag" }, { "value": "heart", "label": "Heart" }, { "value": "truck", "label": "Delivery" }, { "value": "none", "label": "No icon" }], "default": "case" },
+        { "type": "text", "id": "label", "label": "Title", "default": "Velvet case" },
+        { "type": "text", "id": "note", "label": "Note", "default": "Holds your piece" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product packaging",
+      "blocks": [
+        { "type": "item", "settings": { "icon": "case", "label": "Velvet case", "note": "Holds your piece" } },
+        { "type": "item", "settings": { "icon": "box", "label": "Outer case", "note": "Keeps it safe" } },
+        { "type": "item", "settings": { "icon": "gift", "label": "Stylish packaging", "note": "For the big reveal" } }
+      ]
+    }
+  ]
 }
 {% endschema %}

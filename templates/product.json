@@ -3149,12 +3149,44 @@
     },
     "product_packaging": {
       "type": "product-packaging",
+      "blocks": {
+        "item_velvet": {
+          "type": "item",
+          "settings": {
+            "icon": "case",
+            "label": "Velvet case",
+            "note": "Holds your piece"
+          }
+        },
+        "item_outer": {
+          "type": "item",
+          "settings": {
+            "icon": "box",
+            "label": "Outer case",
+            "note": "Keeps it safe"
+          }
+        },
+        "item_ribbon": {
+          "type": "item",
+          "settings": {
+            "icon": "gift",
+            "label": "Stylish packaging",
+            "note": "For the big reveal"
+          }
+        }
+      },
+      "block_order": [
+        "item_velvet",
+        "item_outer",
+        "item_ribbon"
+      ],
       "settings": {
         "image": "shopify://shop_images/ER_Packaging_Home_Page.jpg",
         "image_position": "left",
         "padding_bottom": 16,
+        "eyebrow": "Wrapped and delivered with love",
         "heading": "Beautifully packaged",
-        "text": "<p>We want you to be delighted with your jewellery purchase. Enjoy the big reveal as you unwrap the layers of our stylish packaging. Each item is presented in a luxurious velvet case which in turn is protected by an outer case. Our online shopping experience is wrapped and delivered with love.</p>"
+        "text": "<p>We want you to be delighted with your jewellery purchase. Enjoy the big reveal as you unwrap the layers of our stylish packaging.</p>"
       }
     },
     "skin_tone_preview": {
