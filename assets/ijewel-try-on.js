@@ -31,6 +31,12 @@ if (!customElements.get('ijewel-try-on')) {
       // a crop put the ring off centre, so the logo is covered (coverLogo).
       static LOGO_CROP = 0;
 
+      // With the camera on, a disc over the video shows as a white blob and
+      // iJewel adds a second logo top left, so a live frame is cropped
+      // instead: 72 frame px off the left hides both logos, and the ring's
+      // centring no longer matters over a camera picture.
+      static LIVE_CROP = 72;
+
       // iJewel's round logo, measured (mini-viewer 0.6.47): a 40px disc,
       // centre 44px in from the left and 39px up from the bottom, in the 3D
       // view and with the camera on alike, with a soft shadow below it. The
@@ -323,6 +329,9 @@ if (!customElements.get('ijewel-try-on')) {
         // The words over or under iJewel's AR button; with neither set there
         // is nothing to show or hide, so no catcher over the button either.
         this.arHintOn = ownAr && !hide && !noTryOn && Boolean(this.dataset.arLabel || this.dataset.arHint);
+        // The catcher over the AR button also tells camera-on from 3D, which
+        // swaps the logo disc for a crop (coverLogo), so it runs with no words too.
+        this.arSenseOn = ownAr && !hide && !noTryOn;
         this.fitTiles(onViewer && this.hasAttribute('data-cover-ar'));
       }
 
@@ -528,7 +537,7 @@ if (!customElements.get('ijewel-try-on')) {
        */
       static fit(box) {
         const MAX_INNER = 760;
-        const crop = IjewelTryOn.LOGO_CROP;
+        const crop = box?.live ? IjewelTryOn.LIVE_CROP : IjewelTryOn.LOGO_CROP;
         const w = box?.clientWidth || 0;
         const h = box?.clientHeight || 0;
         const innerW = Math.min(MAX_INNER, w + crop);
@@ -560,6 +569,9 @@ if (!customElements.get('ijewel-try-on')) {
           box.logoCoverEl = disc;
         }
         if (disc.parentElement !== box) box.appendChild(disc);
+        // Camera on: the crop hides the logos, and a disc would sit on the video.
+        disc.hidden = Boolean(box.live);
+        if (box.live) return;
         const { x, y, size } = IjewelTryOn.LOGO;
         const s = fit.scale;
         Object.assign(disc.style, {
@@ -701,7 +713,7 @@ if (!customElements.get('ijewel-try-on')) {
         let sensor = tile.sensorEl;
         const frame = tile.querySelector(':scope > iframe');
         const show =
-          this.arHintOn &&
+          this.arSenseOn &&
           this.fineHover.matches &&
           frame &&
           // An AR tap seen but the camera not confirmed on: no guessing.
