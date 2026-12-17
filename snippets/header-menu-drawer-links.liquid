@@ -463,7 +463,8 @@
               column's own destination is offered.
             {%- endcomment -%}
             <p class="menu-drawer-desktop__column-heading">{{ column_heading | escape }}</p>
-            <ul class="menu-drawer-desktop__link-list" role="list">
+            {%- assign column_rows = column_items.size | plus: 1 | divided_by: 2 -%}
+            <ul class="menu-drawer-desktop__link-list" role="list" style="--rows: {{ column_rows }}">
               {%- for item in column_items -%}
                 {%- liquid
                   assign item_parts = item | split: '|'

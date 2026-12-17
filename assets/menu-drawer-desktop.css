@@ -1122,8 +1122,22 @@ a.menu-drawer-desktop__group-heading:hover {
    stay as one column: splitting four names in two would set them against the five-deep groups
    beside them, as it would the six guides. */
 .menu-drawer-desktop__column--split .menu-drawer-desktop__link-list {
-  columns: 2;
+  /* A grid filled down each column, not CSS columns: multi-column let the last name's bottom
+     margin spill over the break and start the right-hand column ~1.6rem low, and never lined
+     the rows up across the two. The row count (half the names, rounded up) comes from the
+     markup as --rows, so 7 still splits 4/3 and reads down each column. */
+  columns: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 5), auto);
+  grid-auto-flow: column;
+  align-items: center;
   column-gap: 2.4rem;
+  row-gap: 1.6rem;
+}
+
+.menu-drawer-desktop__column--split .menu-drawer-desktop__link-list li {
+  margin-bottom: 0;
 }
 
 .menu-drawer-desktop__link-list li {

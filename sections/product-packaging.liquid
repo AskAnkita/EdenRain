@@ -127,13 +127,14 @@
     padding: 0;
   }
   #shopify-section-{{ section.id }} .product-packaging__item {
-    align-items: center;
+    align-items: flex-start;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 20px 12px;
-    text-align: center;
+    padding: 22px 16px 22px 20px;
+    text-align: left;
   }
+  #shopify-section-{{ section.id }} .product-packaging__item:first-child { padding-left: 0; }
   #shopify-section-{{ section.id }} .product-packaging__item + .product-packaging__item { border-left: 1px solid {{ s.rule_color }}; }
   #shopify-section-{{ section.id }} .product-packaging__icon { color: {{ s.icon_color }}; flex: none; margin-bottom: 2px; }
   #shopify-section-{{ section.id }} .product-packaging__item-label {
@@ -168,7 +169,8 @@
     #shopify-section-{{ section.id }} .product-packaging__heading { font-size: {{ s.heading_size_mobile }}px; }
     #shopify-section-{{ section.id }} .product-packaging__copy { gap: 14px; }
     #shopify-section-{{ section.id }} .product-packaging__text { font-size: {{ s.text_size | minus: 1 }}px; }
-    #shopify-section-{{ section.id }} .product-packaging__item { padding: 16px 6px; }
+    #shopify-section-{{ section.id }} .product-packaging__item { padding: 16px 8px 16px 12px; }
+    #shopify-section-{{ section.id }} .product-packaging__item:first-child { padding-left: 0; }
     #shopify-section-{{ section.id }} .product-packaging__item-label { font-size: {{ s.list_size | minus: 2 }}px; }
     #shopify-section-{{ section.id }} .product-packaging__item-note { font-size: {{ s.note_size | minus: 1 }}px; }
   }
@@ -181,8 +183,8 @@
     { "type": "header", "content": "Image" },
     { "type": "image_picker", "id": "image", "label": "Packaging image" },
     { "type": "select", "id": "image_position", "label": "Image position", "options": [{ "value": "left", "label": "Left" }, { "value": "right", "label": "Right" }], "default": "left" },
-    { "type": "range", "id": "image_width", "label": "Image width (desktop)", "min": 35, "max": 65, "step": 1, "unit": "%", "default": 47 },
-    { "type": "select", "id": "image_ratio", "label": "Image shape", "options": [{ "value": "1 / 1", "label": "Square" }, { "value": "4 / 5", "label": "Portrait" }, { "value": "4 / 3", "label": "Landscape" }], "default": "1 / 1" },
+    { "type": "range", "id": "image_width", "label": "Image width (desktop)", "min": 35, "max": 65, "step": 1, "unit": "%", "default": 50 },
+    { "type": "select", "id": "image_ratio", "label": "Image shape", "options": [{ "value": "1 / 1", "label": "Square" }, { "value": "4 / 5", "label": "Portrait" }, { "value": "4 / 3", "label": "Landscape" }], "default": "4 / 3" },
     { "type": "select", "id": "image_focus", "label": "Image crop focus", "options": [{ "value": "center top", "label": "Top" }, { "value": "center center", "label": "Centre" }, { "value": "center bottom", "label": "Bottom" }], "default": "center center" },
     { "type": "header", "content": "Text" },
     { "type": "text", "id": "eyebrow", "label": "Small line above heading", "default": "Wrapped and delivered with love" },
@@ -194,7 +196,7 @@
     { "type": "range", "id": "heading_size", "label": "Heading (desktop)", "min": 24, "max": 72, "step": 1, "unit": "px", "default": 44 },
     { "type": "range", "id": "heading_size_mobile", "label": "Heading (mobile)", "min": 20, "max": 48, "step": 1, "unit": "px", "default": 32 },
     { "type": "range", "id": "text_size", "label": "Text", "min": 13, "max": 24, "step": 1, "unit": "px", "default": 17 },
-    { "type": "range", "id": "list_size", "label": "Column titles", "min": 14, "max": 32, "step": 1, "unit": "px", "default": 22 },
+    { "type": "range", "id": "list_size", "label": "Column titles", "min": 14, "max": 32, "step": 1, "unit": "px", "default": 20 },
     { "type": "range", "id": "note_size", "label": "Column notes", "min": 11, "max": 20, "step": 1, "unit": "px", "default": 14 },
     { "type": "header", "content": "Colours" },
     { "type": "color", "id": "section_background", "label": "Section background", "default": "#ffffff" },
@@ -213,7 +215,7 @@
     { "type": "color", "id": "button_fill_hover", "label": "Button background on hover", "default": "#171714" },
     { "type": "color", "id": "button_text_hover", "label": "Button text on hover", "default": "#ffffff" },
     { "type": "header", "content": "Spacing" },
-    { "type": "range", "id": "copy_max_width", "label": "Text column max width", "min": 320, "max": 720, "step": 10, "unit": "px", "default": 520 },
+    { "type": "range", "id": "copy_max_width", "label": "Text column max width", "min": 320, "max": 720, "step": 10, "unit": "px", "default": 600 },
     { "type": "range", "id": "panel_padding", "label": "Panel padding (desktop)", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 64 },
     { "type": "range", "id": "panel_padding_mobile", "label": "Panel padding (mobile)", "min": 16, "max": 64, "step": 4, "unit": "px", "default": 28 },
     { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 },
