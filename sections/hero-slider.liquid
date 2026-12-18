@@ -1,0 +1,424 @@
+{%- comment -%}
+  Hero slider: several Luxury video hero blocks, one on screen at a time.
+
+  Each slide is a whole hero block with its own pictures, words, buttons and colours, so
+  anything one hero can do a slide can do. The slides are stacked in a single grid cell, so
+  the slider is as tall as its tallest slide and nothing below jumps when it moves on.
+  The behaviour lives in assets/hero-slider.js, a custom element, so it survives a hot
+  reload in theme dev.
+{%- endcomment -%}
+
+{%- liquid
+  assign slide_count = section.blocks.size
+  assign sid = section.id
+-%}
+
+{% style %}
+  #HeroSlider-{{ sid }} {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  #HeroSlider-{{ sid }} .hero-slider__track {
+    display: grid;
+  }
+
+  /* Every block outputs a <style> and a <script> next to its hero; only the hero is a slide. */
+  #HeroSlider-{{ sid }} .hero-slider__track > :not(style):not(script) {
+    grid-area: 1 / 1;
+    display: block;
+    min-width: 0;
+    transition:
+      opacity {{ section.settings.transition_speed }}ms ease,
+      transform {{ section.settings.transition_speed }}ms ease,
+      visibility 0s linear {{ section.settings.transition_speed }}ms;
+  }
+
+  #HeroSlider-{{ sid }}.is-ready .hero-slider__track > :not(style):not(script):not(.is-active) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #HeroSlider-{{ sid }}.is-ready .hero-slider__track > .is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity {{ section.settings.transition_speed }}ms ease,
+      transform {{ section.settings.transition_speed }}ms ease,
+      visibility 0s;
+  }
+
+  {%- if section.settings.transition == 'slide' %}
+  #HeroSlider-{{ sid }}.is-ready .hero-slider__track > [data-slide-pos="after"] {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+  #HeroSlider-{{ sid }}.is-ready .hero-slider__track > [data-slide-pos="before"] {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+  {%- endif %}
+
+  /* Until the script has run, only the first slide shows. */
+  #HeroSlider-{{ sid }}:not(.is-ready) .hero-slider__track > :not(style):not(script) ~ :not(style):not(script) {
+    visibility: hidden;
+  }
+
+  #HeroSlider-{{ sid }} .hero-slider__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: {{ section.settings.arrow_size }}px;
+    height: {{ section.settings.arrow_size }}px;
+    margin-top: calc({{ section.settings.arrow_size }}px / -2);
+    padding: 0;
+    border: 1px solid {{ section.settings.arrow_border_color }};
+    border-radius: 0;
+    background: {{ section.settings.arrow_background | color_modify: 'alpha', 0.85 }};
+    color: {{ section.settings.arrow_color }};
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  #HeroSlider-{{ sid }} .hero-slider__arrow:hover,
+  #HeroSlider-{{ sid }} .hero-slider__arrow:focus-visible {
+    background: {{ section.settings.arrow_color }};
+    color: {{ section.settings.arrow_background }};
+  }
+
+  #HeroSlider-{{ sid }} .hero-slider__arrow svg {
+    width: 40%;
+    height: 40%;
+  }
+
+  #HeroSlider-{{ sid }} .hero-slider__arrow--prev { left: {{ section.settings.arrow_inset }}px; }
+  #HeroSlider-{{ sid }} .hero-slider__arrow--next { right: {{ section.settings.arrow_inset }}px; }
+
+  #HeroSlider-{{ sid }} .hero-slider__dots {
+    position: absolute;
+    left: 50%;
+    bottom: {{ section.settings.dots_bottom }}px;
+    z-index: 5;
+    display: flex;
+    gap: 10px;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #HeroSlider-{{ sid }} .hero-slider__dot {
+    display: block;
+    width: 28px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  #HeroSlider-{{ sid }} .hero-slider__dot::after {
+    content: "";
+    display: block;
+    height: 2px;
+    background: {{ section.settings.dot_color }};
+    transition: background-color 0.2s ease;
+  }
+
+  #HeroSlider-{{ sid }} .hero-slider__dot[aria-current="true"]::after {
+    height: 3px;
+    background: {{ section.settings.dot_active_color }};
+  }
+
+  {%- unless section.settings.show_arrows %}
+  #HeroSlider-{{ sid }} .hero-slider__arrow { display: none; }
+  {%- endunless %}
+
+  @media screen and (max-width: 749px) {
+    #HeroSlider-{{ sid }} .hero-slider__arrow {
+      {%- unless section.settings.mobile_show_arrows %}
+      display: none;
+      {%- endunless %}
+      top: {{ section.settings.mobile_arrow_top }}%;
+    }
+
+    /* On a phone the words sit in a panel under the picture, so the dots go under that. */
+    #HeroSlider-{{ sid }} .hero-slider__dots {
+      position: static;
+      transform: none;
+      justify-content: center;
+      padding: 12px 0 {{ section.settings.mobile_dots_bottom }}px;
+      background: {{ section.settings.mobile_dots_background }};
+    }
+
+    #HeroSlider-{{ sid }} .hero-slider__dot::after {
+      background: {{ section.settings.mobile_dot_color }};
+    }
+
+    #HeroSlider-{{ sid }} .hero-slider__dot[aria-current="true"]::after {
+      background: {{ section.settings.mobile_dot_active_color }};
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #HeroSlider-{{ sid }} .hero-slider__track > :not(style):not(script) {
+      transition: none !important;
+    }
+  }
+{% endstyle %}
+
+<hero-slider
+  id="HeroSlider-{{ sid }}"
+  class="hero-slider"
+  role="region"
+  aria-roledescription="carousel"
+  aria-label="{{ section.settings.accessible_label | escape }}"
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-interval="{{ section.settings.interval | times: 1000 }}"
+  data-pause-on-hover="{{ section.settings.pause_on_hover }}"
+>
+  <div class="hero-slider__track" data-slider-track>
+    {% content_for 'blocks' %}
+  </div>
+
+  {%- if slide_count > 1 %}
+    <button type="button" class="hero-slider__arrow hero-slider__arrow--prev" data-slider-prev aria-label="Previous slide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button type="button" class="hero-slider__arrow hero-slider__arrow--next" data-slider-next aria-label="Next slide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+
+    {%- if section.settings.show_dots %}
+      <ol class="hero-slider__dots" data-slider-dots>
+        {%- for block in section.blocks %}
+          <li>
+            <button
+              type="button"
+              class="hero-slider__dot"
+              data-slider-dot="{{ forloop.index0 }}"
+              aria-label="Go to slide {{ forloop.index }} of {{ slide_count }}"
+              {% if forloop.first %}aria-current="true"{% endif %}
+            ></button>
+          </li>
+        {%- endfor %}
+      </ol>
+    {%- endif %}
+  {%- endif %}
+</hero-slider>
+
+<script src="{{ 'hero-slider.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Hero slider",
+  "tag": "section",
+  "class": "section-hero-slider",
+  "blocks": [
+    { "type": "ai_gen_block_96df9c3" }
+  ],
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Slides"
+    },
+    {
+      "type": "paragraph",
+      "content": "Each slide is a full hero: add one with the + button below and set its pictures, text and buttons in the slide itself."
+    },
+    {
+      "type": "text",
+      "id": "accessible_label",
+      "label": "Name for screen readers",
+      "default": "Featured collections"
+    },
+    {
+      "type": "header",
+      "content": "Movement"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Move on by itself",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "interval",
+      "label": "Time on each slide",
+      "min": 3,
+      "max": 15,
+      "step": 1,
+      "unit": "s",
+      "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause while the pointer is over it",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "transition",
+      "label": "Transition",
+      "options": [
+        { "value": "fade", "label": "Fade" },
+        { "value": "slide", "label": "Slide" }
+      ],
+      "default": "fade"
+    },
+    {
+      "type": "range",
+      "id": "transition_speed",
+      "label": "Transition length",
+      "min": 200,
+      "max": 1500,
+      "step": 100,
+      "unit": "ms",
+      "default": 800
+    },
+    {
+      "type": "header",
+      "content": "Arrows"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows on desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_show_arrows",
+      "label": "Show arrows on mobile",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "label": "Arrow size",
+      "min": 32,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "arrow_inset",
+      "label": "Distance from side",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_arrow_top",
+      "label": "Mobile arrow height from top",
+      "min": 10,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 30
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "Arrow",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "arrow_background",
+      "label": "Arrow background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "arrow_border_color",
+      "label": "Arrow border",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Slide markers"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show slide markers",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "dots_bottom",
+      "label": "Desktop distance from bottom",
+      "min": 8,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "dot_color",
+      "label": "Marker",
+      "default": "#bdbdbd"
+    },
+    {
+      "type": "color",
+      "id": "dot_active_color",
+      "label": "Current marker",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "mobile_dots_bottom",
+      "label": "Mobile space under markers",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "mobile_dots_background",
+      "label": "Mobile marker row background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "mobile_dot_color",
+      "label": "Mobile marker",
+      "default": "#bdbdbd"
+    },
+    {
+      "type": "color",
+      "id": "mobile_dot_active_color",
+      "label": "Mobile current marker",
+      "default": "#000000"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero slider",
+      "blocks": [
+        { "type": "ai_gen_block_96df9c3" },
+        { "type": "ai_gen_block_96df9c3" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -10,8 +10,15 @@
 {
   "sections": {
     "ring_finder_banner": {
-      "type": "ring-finder-banner", "disabled": true,
-      "settings": { "button_link": "/pages/ring-finder", "padding_top": 44, "padding_bottom": 44, "padding_top_mobile": 32, "padding_bottom_mobile": 32 }
+      "type": "ring-finder-banner",
+      "disabled": true,
+      "settings": {
+        "button_link": "/pages/ring-finder",
+        "padding_top": 44,
+        "padding_bottom": 44,
+        "padding_top_mobile": 32,
+        "padding_bottom_mobile": 32
+      }
     },
     "17834970463ab381ed": {
       "type": "_blocks",
@@ -20,8 +27,8 @@
           "type": "ai_gen_block_96df9c3",
           "settings": {
             "media_type": "image",
-            "desktop_image": "shopify://shop_images/hero-velvet-bow-ice-wide.jpg",
-            "mobile_image": "shopify://shop_images/hero-velvet-bow-ice-mobile.jpg",
+            "desktop_image": "shopify://shop_images/hero-sweater-stack-v2-wide.jpg",
+            "mobile_image": "shopify://shop_images/hero-sweater-tall-v1-crop.jpg",
             "placeholder_desktop_video_url": "https://cdn.shopify.com/videos/c/o/v/d104411d81c940fb996fc439f675d3c2.mp4",
             "enable_full_height": true,
             "desktop_height": 100,
@@ -33,27 +40,27 @@
             "enable_overlay": false,
             "overlay_color": "#000000",
             "overlay_opacity": 30,
-            "eyebrow": "Up to 30% off this festive season",
-            "eyebrow_highlight": true,
-            "eyebrow_font_size": 18,
-            "mobile_eyebrow_font_size": 13,
-            "eyebrow_letter_spacing": 3,
-            "eyebrow_gap": 28,
-            "eyebrow_color": "#ffffff",
-            "mobile_eyebrow_color": "#ffffff",
-            "eyebrow_background": "#000000",
-            "mobile_eyebrow_background": "#000000",
-            "heading": "Diamonds, made for your moment",
-            "description": "Elegantly Crafted. Timelessly Beautiful.",
+            "heading": "Timeless Sparkle for the Season",
+            "eyebrow": "The Winter Edit",
+            "eyebrow_highlight": false,
+            "description": "Elegant lab-grown diamond jewellery made for life\u2019s special moments.",
             "mobile_show_description": false,
             "mobile_fill_screen": false,
             "mobile_panel_padding": 28,
             "desktop_vertical_position": "center",
             "desktop_horizontal_alignment": "left",
-            "desktop_content_side_padding": 96,
             "desktop_content_bottom_padding": 40,
+            "desktop_content_side_padding": 184,
             "mobile_content_alignment": "center",
             "mobile_content_background": "#ffffff",
+            "eyebrow_font_size": 14,
+            "mobile_eyebrow_font_size": 13,
+            "eyebrow_letter_spacing": 3,
+            "eyebrow_gap": 20,
+            "eyebrow_color": "#000000",
+            "mobile_eyebrow_color": "#000000",
+            "eyebrow_background": "#000000",
+            "mobile_eyebrow_background": "#000000",
             "heading_font_size": 52,
             "heading_font_weight": 500,
             "heading_letter_spacing": 1,
@@ -91,11 +98,11 @@
             "desktop_text_scrim": 0,
             "mobile_heading_color": "#000000",
             "mobile_description_color": "#000000",
-            "button_1_text": "ENGAGEMENT RINGS",
-            "button_1_link": "shopify://collections/engagement-rings",
-            "button_2_text": "FINE JEWELLERY",
+            "button_1_text": "EXPLORE THE COLLECTION",
+            "button_1_link": "shopify://collections/all",
+            "button_2_text": "",
             "button_2_link": "shopify://collections/all",
-            "button_1_style": "outline",
+            "button_1_style": "solid",
             "button_2_style": "outline",
             "button_background_color": "#000000",
             "button_text_color": "#ffffff",
@@ -120,7 +127,10 @@
             "mobile_button_padding_vertical": 10,
             "mobile_button_font_size": 12.5,
             "mobile_button_font_weight": 500,
-            "mobile_button_letter_spacing": 1.5
+            "mobile_button_letter_spacing": 1.5,
+            "mobile_text_over_image": false,
+            "mobile_overlay_offset": 6,
+            "mobile_overlay_veil": 0
           },
           "blocks": {}
         }
@@ -131,7 +141,7 @@
       "custom_css": [
         "[class*=\"ai-luxury-video-hero-button\"] {white-space: nowrap; min-width: 200px; width: auto !important;}",
         "[class*=\"ai-luxury-video-hero-mobile-button\"] {white-space: nowrap;}",
-        "@media screen and (min-width: 750px) {[class*=\"ai-luxury-video-hero-content-\"] {padding-left: 13% !important;} [class*=\"ai-luxury-video-hero-heading-\"] {max-width: 560px;}}"
+        "@media screen and (min-width: 750px) {[class*=\"ai-luxury-video-hero-content-\"] {padding-left: 13% !important;} [class*=\"ai-luxury-video-hero-heading-\"] {max-width: 560px;} [class*=\"ai-luxury-video-hero-description-\"] {max-width: 440px;}}"
       ],
       "settings": {}
     },
@@ -1158,11 +1168,10 @@
         "reputon_etsy_reviews_carousel_widget_block_cLKimz": {
           "type": "shopify://apps/reputon-etsy-reviews/blocks/carousel-widget-block/8df530b9-db50-44f9-a43b-c93c6bac56a9",
           "settings": {
-            "themeId": "light",
             "font": "default",
+            "themeId": "light",
             "autoscroll": true,
             "showRating": true,
-            "showProductPicture": false,
             "showDate": true,
             "showAvatar": true,
             "fixedReviewsHeight": true

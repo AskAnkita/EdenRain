@@ -68,11 +68,18 @@
   {%- if is_scroll -%}
     #service-marquee-{{ section.id }} .sm-viewport {
       overflow: hidden;
+      contain: paint;
     }
 
+    /* Kept on its own GPU layer for the whole loop. Without it Safari, and any browser
+       showing the page in a background tab or the theme editor's frame, can drop part of
+       the wide moving strip and leave the right-hand side blank until the next repaint. */
     #service-marquee-{{ section.id }} .sm-track {
       display: flex;
       width: max-content;
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
       animation: sm-scroll-{{ section.id }} {{ section.settings.scroll_speed }}s linear infinite;
       {% if section.settings.scroll_direction == 'right' %}animation-direction: reverse;{% endif %}
     }
@@ -101,7 +108,7 @@
 
     @keyframes sm-scroll-{{ section.id }} {
       from {
-        transform: translateX(0);
+        transform: translate3d(0, 0, 0);
       }
 
       /* One group's width: the track holds four identical groups, so a quarter of it is
@@ -109,7 +116,7 @@
          not enough - on a wide screen one group is narrower than the strip, and the second
          half of the strip sat empty while the first group scrolled out. */
       to {
-        transform: translateX(-25%);
+        transform: translate3d(-25%, 0, 0);
       }
     }
 

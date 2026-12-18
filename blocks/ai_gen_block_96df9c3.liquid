@@ -712,6 +712,88 @@
       --cta-ink-hover: {{ block.settings.mobile_button_text_color }};
     }
 
+    {%- comment -%}
+      Words over the picture: the panel leaves the flow and sits on the top of the
+      picture, and the script hands the picture the whole first screen.
+    {%- endcomment -%}
+    {%- if block.settings.mobile_text_over_image %}
+    .ai-luxury-video-hero-{{ ai_gen_id }} {
+      position: relative;
+      display: block;
+    }
+
+    .ai-luxury-video-hero-mobile-content-{{ ai_gen_id }} {
+      position: absolute;
+      top: {{ block.settings.mobile_overlay_offset }}%;
+      left: 0;
+      right: 0;
+      z-index: 2;
+      max-width: none;
+      justify-content: flex-start;
+      background: transparent;
+    }
+
+    {%- comment -%} Over a photograph a full-width slab of black reads as a bar, not a button. {%- endcomment -%}
+    .ai-luxury-video-hero-mobile-content-{{ ai_gen_id }} .ai-luxury-video-hero-mobile-buttons-{{ ai_gen_id }} {
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ai-luxury-video-hero-mobile-content-{{ ai_gen_id }} .ai-luxury-video-hero-mobile-button-{{ ai_gen_id }} {
+      flex: 0 0 auto;
+      width: auto;
+      min-width: {{ block.settings.mobile_button_width }}px;
+      padding-left: 28px;
+      padding-right: 28px;
+    }
+
+    {%- if block.settings.mobile_overlay_veil > 0 %}
+    {%- assign overlay_veil = block.settings.mobile_overlay_veil | divided_by: 100.0 -%}
+    .ai-luxury-video-hero-container-{{ ai_gen_id }}::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 55%;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, {{ overlay_veil }}) 0%, rgba(255, 255, 255, {{ overlay_veil | times: 0.6 }}) 45%, rgba(255, 255, 255, 0) 100%);
+    }
+    {%- endif %}
+    {%- endif %}
+
+  }
+
+  /* Desktop only. A slide whose picture already carries its own words hides ours, and a
+     white fade from the side the words sit on keeps dark type readable over a busy photo.
+     The phone keeps its panel of words under the picture either way. */
+  @media screen and (min-width: 750px) {
+    {%- if block.settings.desktop_hide_content %}
+    .ai-luxury-video-hero-content-{{ ai_gen_id }} {
+      display: none;
+    }
+    {%- endif %}
+    {%- if block.settings.desktop_text_veil > 0 %}
+    {%- liquid
+      assign veil = block.settings.desktop_text_veil | divided_by: 100.0
+      assign veil_half = veil | times: 0.65
+      case block.settings.desktop_horizontal_alignment
+        when 'left'
+          assign veil_direction = 'to right'
+        when 'right'
+          assign veil_direction = 'to left'
+        else
+          assign veil_direction = 'to top'
+      endcase
+    -%}
+    .ai-luxury-video-hero-content-{{ ai_gen_id }} {
+      background: linear-gradient(
+        {{ veil_direction }},
+        rgba(255, 255, 255, {{ veil }}) 0%,
+        rgba(255, 255, 255, {{ veil_half }}) 24%,
+        rgba(255, 255, 255, 0) 44%
+      );
+    }
+    {%- endif %}
   }
 {% endstyle %}
 
@@ -975,6 +1057,14 @@
         // than read off the panel, which is already holding whatever height the last fit
         // gave it.
         const words = panel ? this.inkHeight(panel) : 0;
+
+        {%- if block.settings.mobile_text_over_image %}
+        // The words sit on the picture, so the picture takes the whole first screen
+        // above the row of services, and the panel keeps its own height.
+        box.style.height = Math.max(Math.round(screen - row), 240) + 'px';
+        if (panel) panel.style.removeProperty('height');
+        return;
+        {%- endif %}
 
         let film = Math.round(screen * {{ film_share }});
         film = Math.min(film, screen - words - row);
@@ -1257,6 +1347,34 @@
       "step": 2,
       "unit": "px",
       "default": 28
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_text_over_image",
+      "label": "Put the words over the picture on mobile",
+      "info": "For a tall picture with clear space for the words. The picture then fills the first screen.",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_offset",
+      "label": "Words over the picture: distance from the top",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "%",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_veil",
+      "label": "Words over the picture: white fade from the top",
+      "info": "Lightens the top of the picture so dark words stay readable. 0 turns it off.",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 0
     },
     {
       "type": "header",
@@ -1809,6 +1927,24 @@
       "step": 5,
       "unit": "%",
       "default": 45
+    },
+    {
+      "type": "range",
+      "id": "desktop_text_veil",
+      "label": "White fade behind text",
+      "info": "Lightens the side the text sits on, so dark text stays readable over a busy photo. 0 turns it off.",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "desktop_hide_content",
+      "label": "Hide text on desktop",
+      "info": "For a picture that already has its words in it. Phones still show the text under the picture.",
+      "default": false
     },
     {
       "type": "header",
