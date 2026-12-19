@@ -271,7 +271,7 @@
   # counts products. With one card per cut, a merged ring is one product but seven cards, so
   # the count is redone here in cards from the same list the grid draws (card-shape-list).
   # Outside the paginate tag collection.products holds at most 50 products; a bigger collection
-  # keeps Shopify's own count rather than show a wrong one.
+  # reads the counts saved by scripts/shopify/set-card-counts.mjs instead (below).
   assign card_total = blank
   assign cards_before_page = 0
   # Cards shown before "View more", and again on each click. Only a grid that counts cards
@@ -295,6 +295,28 @@
         assign cards_before_page = cards_before_page | plus: product_cards
       endif
     endfor
+  elsif expand_shapes
+    # Over 50 products: scripts/shopify/set-card-counts.mjs saves each product's card count in
+    # collection order ("1,8,1,7,..."). Used only unfiltered and while the list still has one
+    # entry per product; anything else keeps Shopify's own count.
+    assign saved_counts = collection.metafields.eden.card_counts.value
+    if saved_counts == blank and collection.handle == 'all'
+      assign saved_counts = shop.metafields.eden.card_counts_all.value
+    endif
+    if saved_counts != blank and collection.products_count == collection.all_products_count
+      assign saved_list = saved_counts | split: ','
+      if saved_list.size == collection.products_count
+        assign page_number = current_page | default: 1
+        assign page_start = page_number | minus: 1 | times: paginate_by
+        assign card_total = 0
+        for saved in saved_list
+          assign card_total = card_total | plus: saved
+          if forloop.index0 < page_start
+            assign cards_before_page = cards_before_page | plus: saved
+          endif
+        endfor
+      endif
+    endif
   endif
 -%}
 

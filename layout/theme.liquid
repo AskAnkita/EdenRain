@@ -175,5 +175,18 @@
     {% render 'halo-popup' %}
 
     {% render 'halo-global' %}
+
+    {%- comment -%}
+      The Reputon Etsy reviews carousel (an app block on the home page) has no
+      editor setting to drop the product photos, but its script reads
+      data-review-photos-size off the container and "none" removes them. Its
+      script is deferred, so setting the attribute here runs first. Cards then
+      show the avatar, name, date, stars and review text.
+    {%- endcomment -%}
+    <script>
+      document.querySelectorAll('.reputon-etsy-reviews-widget').forEach(function (el) {
+        el.setAttribute('data-review-photos-size', 'none');
+      });
+    </script>
   </body>
 </html>
