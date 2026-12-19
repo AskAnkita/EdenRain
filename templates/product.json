@@ -2760,6 +2760,10 @@
                 "product_tabs_html_iHtbBr"
               ]
             },
+            "about_drawer": {
+              "type": "product-about-drawer",
+              "settings": {}
+            },
             "accordion_cm999f": {
               "type": "accordion",
               "name": "t:names.accordion",
@@ -3043,7 +3047,8 @@
             "delivery_time_743JXB",
             "group_KyiQWA",
             "product_tabs_YCEN8F",
-            "accordion_cm999f"
+            "accordion_cm999f",
+            "about_drawer"
           ]
         },
         "sticky-atc": {

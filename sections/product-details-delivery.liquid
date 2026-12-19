@@ -29,6 +29,156 @@
     assign style_details = style_details | strip
   endif
 
+  # Rows the description may not carry yet (Centre Stone, Cut Grade, Setting Type, Band
+  # Width, Certification), each set beside the row it belongs with. A row the description
+  # already has is left alone; a blank setting hides the row. A solitaire's Centre Stone is
+  # its own carat and shape.
+  if style_details != blank
+    assign cell_open = '<th scope="row">'
+    assign extra_specs = 'Centre Stone|Carat§Cut Grade|Clarity§Setting Type|Style§Band Width|Setting Type§Certification|Stone' | split: '§'
+    for spec in extra_specs
+      assign new_label = spec | split: '|' | first
+      assign after_label = spec | split: '|' | last
+      assign new_marker = cell_open | append: new_label | append: '</th>'
+      if style_details contains new_marker
+        continue
+      endif
+      assign new_value = ''
+      case new_label
+        when 'Centre Stone'
+          assign diamonds_marker = cell_open | append: 'Diamonds</th><td>'
+          assign carat_marker = cell_open | append: 'Carat</th><td>'
+          assign shape_marker = cell_open | append: 'Shape</th><td>'
+          assign stone_total = ''
+          if style_details contains diamonds_marker
+            assign stone_total = style_details | split: diamonds_marker | last | split: '</td>' | first | strip
+          endif
+          if stone_total == '1' and style_details contains carat_marker
+            assign centre_carat = style_details | split: carat_marker | last | split: '</td>' | first | strip | replace: ' CTW', ' ct'
+            assign new_value = centre_carat
+            if style_details contains shape_marker
+              assign centre_shape = style_details | split: shape_marker | last | split: '</td>' | first | strip
+              assign new_value = new_value | append: ' ' | append: centre_shape
+            endif
+          else
+            assign new_value = s.centre_carat_text
+          endif
+        when 'Cut Grade'
+          assign new_value = s.cut_grade_text
+        when 'Setting Type'
+          assign new_value = s.setting_type_text
+        when 'Band Width'
+          assign new_value = s.band_width_text
+        when 'Certification'
+          assign new_value = s.certification_text
+      endcase
+      if new_value == blank
+        continue
+      endif
+      assign new_row = '<tr>' | append: new_marker | append: '<td>' | append: new_value | append: '</td></tr>'
+      assign after_marker = cell_open | append: after_label | append: '</th><td>'
+      if style_details contains after_marker
+        assign after_value = style_details | split: after_marker | last | split: '</td></tr>' | first
+        assign after_cell = after_marker | append: after_value | append: '</td></tr>'
+        assign after_with_new = after_cell | append: new_row
+        assign style_details = style_details | replace_first: after_cell, after_with_new
+      else
+        # No anchor row: before Product Code, else at the end of the last table.
+        assign code_marker = '<tr>' | append: cell_open | append: 'Product Code</th>'
+        if style_details contains code_marker
+          assign before_code = new_row | append: code_marker
+          assign style_details = style_details | replace_first: code_marker, before_code
+        else
+          if style_details contains '</tbody>'
+            assign closing = new_row | append: '</tbody>'
+            assign style_details = style_details | replace_last: '</tbody>', closing
+          endif
+        endif
+      endif
+    endfor
+  endif
+
+  # Every option row shows the option's own name and the value picked above ("Metal Type"
+  # / "10k Rose Gold", "Ring Size" / "7") instead of every value on offer. A row is matched
+  # by the option's name, or by the old fallback label (Metal, Ring Size, Length, Shape,
+  # Carat); it is relabelled with the name the picker shows for that option and tagged
+  # data-option-index, so assets/pdd-selected-metal.js can follow later picks. Metal Colour
+  # follows the metal.
+  assign has_live_options = false
+  # Labels as the picker above prints them (snippets/variant-main-picker.liquid):
+  # "Jewelry material" reads "Metal Type", and a ring's bare "Size" reads "Ring Size".
+  assign family_tags = product.tags | join: ',' | downcase | prepend: ',' | append: ','
+  assign family_title = product.title | downcase | replace: '-', ' ' | prepend: ' ' | append: ' '
+  assign is_ring = false
+  if family_tags contains ',category:ring,'
+    assign is_ring = true
+  elsif family_tags contains ',category:' or family_title contains 'earring' or family_title contains 'necklace' or family_title contains 'pendant' or family_title contains 'bracelet'
+    assign is_ring = false
+  elsif family_title contains ' ring ' or family_title contains ' rings ' or family_title contains ' band '
+    assign is_ring = true
+  endif
+  if style_details != blank
+    for option in product.options_with_values
+      assign n = option.name | downcase
+      assign picked = option.selected_value | default: product.selected_or_first_available_variant.options[forloop.index0]
+      if picked == blank
+        continue
+      endif
+      assign labels = option.name | append: '|' | append: n
+      if n contains 'metal' or n contains 'material'
+        assign labels = labels | append: '|Metal|Metal Type|Material'
+      elsif n contains 'size'
+        assign labels = labels | append: '|Ring Size|Size'
+      elsif n contains 'length'
+        assign labels = labels | append: '|Length|Chain Length'
+      elsif n contains 'shape' or n contains 'cut'
+        assign labels = labels | append: '|Shape|Cut'
+      elsif n contains 'carat'
+        assign labels = labels | append: '|Carat|Carat Weight'
+      endif
+      assign opt_index = forloop.index0
+      assign label_list = labels | split: '|'
+      for label in label_list
+        assign marker = '<tr><th scope="row">' | append: label | append: '</th><td>'
+        if style_details contains marker
+          assign old_value = style_details | split: marker | last | split: '</td>' | first
+          assign old_cell = marker | append: old_value | append: '</td>'
+          assign shown_name = option.name | replace: 'Jewelry material', 'Metal Type'
+          if n contains 'ring' and n contains 'size'
+            assign shown_name = 'Ring Size'
+          elsif n == 'size' and is_ring
+            assign shown_name = 'Ring Size'
+          endif
+          assign new_cell = '<tr data-option-index="' | append: opt_index | append: '"><th scope="row">' | append: shown_name | append: '</th><td>' | append: picked | append: '</td>'
+          assign style_details = style_details | replace_first: old_cell, new_cell
+          assign has_live_options = true
+          break
+        endif
+      endfor
+
+      if n contains 'metal' or n contains 'material'
+        assign m = picked | downcase
+        assign colour = ''
+        if m contains 'white' or m contains 'platinum'
+          assign colour = 'White'
+        elsif m contains 'yellow'
+          assign colour = 'Yellow'
+        elsif m contains 'rose'
+          assign colour = 'Rose'
+        elsif m contains 'silver' or m contains '925'
+          assign colour = 'Silver'
+        endif
+        assign marker = '<tr><th scope="row">Metal Colour</th><td>'
+        if colour != blank and style_details contains marker
+          assign old_value = style_details | split: marker | last | split: '</td>' | first
+          assign old_cell = marker | append: old_value | append: '</td>'
+          assign new_cell = '<tr data-metal-colour><th scope="row">Metal Colour</th><td>' | append: colour | append: '</td>'
+          assign style_details = style_details | replace_first: old_cell, new_cell
+        endif
+      endif
+    endfor
+  endif
+
   assign has_delivery = false
   if s.show_delivery
     if s.delivery_heading != blank or s.delivery_text != blank or s.button_label != blank
@@ -49,7 +199,16 @@
       {%- if s.details_heading != blank -%}
         <h2 class="pdd__heading">{{ s.details_heading | escape }}</h2>
       {%- endif -%}
-      <div class="pdd__specs">{{ style_details }}</div>
+      <div class="pdd__specs">
+        {%- if has_live_options -%}
+          <pdd-selected-metal>{{ style_details }}</pdd-selected-metal>
+        {%- else -%}
+          {{ style_details }}
+        {%- endif -%}
+      </div>
+      {%- if has_live_options -%}
+        <script src="{{ 'pdd-selected-metal.js' | asset_url }}" defer="defer"></script>
+      {%- endif -%}
     {%- endif -%}
 
     {%- if has_aside -%}
@@ -164,6 +323,7 @@
     grid-template-columns: minmax(0, {{ s.details_width }}fr) minmax(0, {{ 100 | minus: s.details_width }}fr);
     padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px;
   }
+  #shopify-section-{{ section.id }} pdd-selected-metal { display: contents; }
   #shopify-section-{{ section.id }} .pdd--single { grid-template-columns: minmax(0, 1fr); }
   #shopify-section-{{ section.id }} .pdd__heading { grid-column: 1; grid-row: 1; }
   #shopify-section-{{ section.id }} .pdd__specs { grid-column: 1; grid-row: 2; }
@@ -409,6 +569,12 @@
     { "type": "checkbox", "id": "fill_gaps", "label": "Fill gaps from product data", "info": "Adds Shape, Stone, Metal, Metal Colour, Type, Ring Size/Length, Product Code and Warranty rows when the description leaves them out.", "default": true },
     { "type": "checkbox", "id": "show_code", "label": "Show product code", "info": "The design code at the start of the SKU, e.g. AJLR416.", "default": true, "visible_if": "{{ section.settings.fill_gaps }}" },
     { "type": "text", "id": "warranty_text", "label": "Warranty row", "info": "Leave blank to hide the row.", "default": "5 years", "visible_if": "{{ section.settings.fill_gaps }}" },
+    { "type": "header", "content": "Extra rows", "info": "Shown on every product whose description has no line for that row. Leave blank to hide the row." },
+    { "type": "text", "id": "centre_carat_text", "label": "Centre Stone (rings with side stones)", "info": "A solitaire shows its own carat and shape." },
+    { "type": "text", "id": "cut_grade_text", "label": "Cut Grade row" },
+    { "type": "text", "id": "setting_type_text", "label": "Setting Type row" },
+    { "type": "text", "id": "band_width_text", "label": "Band Width row" },
+    { "type": "text", "id": "certification_text", "label": "Certification row" },
 
     { "type": "header", "content": "Spec table" },
     { "type": "color", "id": "label_background", "label": "Label column background", "default": "#f7f7f7" },

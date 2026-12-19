@@ -11,6 +11,7 @@
   @param {string} [description] - the full product description, to find the first heading
   @param {string} [extra_rows] - `<tr>` rows to add to the shared table
   @param {boolean} [split] - share the shared table across two columns. Default: false
+  @param {boolean} [matrix_only] - print the shape-by-spec table alone, without the shared table. Default: false
 {%- enddoc -%}
 
 {%- liquid
@@ -151,7 +152,7 @@
   </div>
 
   {%- assign shared_rows = shared_rows | append: extra_rows -%}
-  {%- if shared_rows != blank -%}
+  {%- if shared_rows != blank and matrix_only != true -%}
     {%- render 'spec-table', html: '', extra_rows: shared_rows, split: split -%}
   {%- endif -%}
 {%- endif -%}

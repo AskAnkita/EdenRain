@@ -1,0 +1,452 @@
+{%- doc -%}
+  The "About the product" drawer's tables: the product's spec lines sorted into a Diamond
+  Information group and a Product Information group, each a label/value table, then the
+  description's unlabelled lines as Key Features and, on a ring sold in several shapes,
+  the shape-by-spec table.
+
+  Read from the same places as the Style Details table: the description's `<ul>` lists
+  (snippets/style-details-source.liquid) with the gaps filled from product data
+  (snippets/spec-fallback-rows.liquid). Metal Weight is never shown.
+
+  "Diamonds: 23 (1 Marquise, 22 Round)" becomes a "No. of Diamonds" row of 23, then one
+  row per part: "No. of Marquise Diamonds" 1, "No. of Round Diamonds" 22. A part named
+  "centre stone" becomes a "Centre Stone" row.
+
+  @param {object} product - the product
+  @param {string} [diamond_heading] - Default: 'Diamond Information'
+  @param {string} [product_heading] - Default: 'Product Information'
+  @param {string} [features_heading] - Default: 'Key Features'
+  @param {string} [shapes_heading] - heading over the shape-by-spec table. Default: 'By Centre Stone'
+  @param {string} [order] - 'diamond_first' or 'product_first'. Default: 'diamond_first'
+  @param {string} [warranty] - Warranty row text; blank leaves it out
+  @param {boolean} [show_code] - add the Product Code row. Default: true
+  @param {string} [count_label] - Default: 'No. of Diamonds'
+  @param {string} [centre_carat] - Centre Stone Carat on a ring with side stones whose
+    description has no such line. A solitaire shows its own carat.
+  @param {string} [side_ctw] - Side Stones Carat Weight when the description has none
+  @param {string} [cut_grade] - Cut Grade row when the description has none
+  @param {string} [setting_type] - Setting Type row when the description has none
+  @param {string} [band_width] - Band Width row when the description has none
+  @param {string} [certification] - Certification row when the description has none
+
+  A stone count with one stone first ("23 (1 Marquise, 22 Round)"), or a single stone,
+  is set out as Centre Stone Shape / Count / Carat, Side Stone Shape / Count / Carat
+  Weight and Total No. of Diamonds, in place of the Shape row. Any other count ("4 (2
+  Round, 2 Pear)") keeps a No. of Diamonds row and a row per cut.
+{%- enddoc -%}
+
+{%- liquid
+  assign diamond_heading = diamond_heading | default: 'Diamond Information'
+  assign product_heading = product_heading | default: 'Product Information'
+  assign features_heading = features_heading | default: 'Key Features'
+  assign shapes_heading = shapes_heading | default: 'By Centre Stone'
+  assign order = order | default: 'diamond_first'
+  assign show_code = show_code | default: true, allow_false: true
+  assign count_label = count_label | default: 'No. of Diamonds'
+
+  assign kv = '¤'
+  assign row_sep = '§§'
+
+  capture details
+    render 'style-details-source', product: product
+  endcapture
+  assign details = details | strip
+
+  # ---- Which list is shared by every variant (single list, or the one under an
+  # "Every shape" / "Both shapes" / "All shapes" heading) and which lists are per shape.
+  assign list_count = details | split: '<ul' | size | minus: 1
+  assign common_html = ''
+  assign shape_html = ''
+  if list_count == 1
+    assign common_html = details
+  elsif list_count > 1
+    assign shape_html = details
+    assign heads = details | split: '<strong>'
+    for h in heads
+      if forloop.first
+        continue
+      endif
+      assign head_part = h | split: '</strong>' | first
+      assign head = head_part | strip_html | strip | downcase
+      if head contains 'every' or head contains 'both' or head contains 'all '
+        assign after = h | remove_first: head_part | remove_first: '</strong>'
+        if after contains '<ul'
+          assign ul_body = after | split: '<ul' | slice: 1, 1 | first | split: '</ul>' | first
+          assign common_html = '<ul' | append: ul_body | append: '</ul>'
+        endif
+      endif
+    endfor
+  endif
+
+  # ---- Pairs from the shared list ("Label: Value"); unlabelled lines are features.
+  assign pairs = ''
+  assign features = ''
+  if common_html != blank
+    assign items = common_html | split: '</li>'
+    for item in items
+      unless item contains '<li'
+        continue
+      endunless
+      assign text = item | split: '<li' | last
+      assign text_tag = text | split: '>' | first | append: '>'
+      assign text = text | remove_first: text_tag | strip_html | replace: '&nbsp;', ' ' | strip
+      if text == blank
+        continue
+      endif
+      assign label = ''
+      if text contains ':'
+        assign label = text | split: ':' | first | strip
+      endif
+      if label != blank and label.size <= 40
+        assign value = text | remove_first: label | remove_first: ':' | strip
+        assign pairs = pairs | append: label | append: kv | append: value | append: row_sep
+      else
+        assign features = features | append: '<li>' | append: text | append: '</li>'
+      endif
+    endfor
+  endif
+
+  # ---- Gaps filled from product data (Shape, Stone, Metal, Ring Size, Product Code...).
+  capture fallback
+    render 'spec-fallback-rows', product: product, existing: details, warranty: warranty, show_code: show_code
+  endcapture
+  assign fallback_rows = fallback | split: '</tr>'
+  for r in fallback_rows
+    unless r contains '</th>'
+      continue
+    endunless
+    assign label = r | split: '</th>' | first | split: '>' | last | strip
+    assign value = r | split: '<td>' | last | split: '</td>' | first | strip
+    if label != blank and value != blank
+      assign pairs = pairs | append: label | append: kv | append: value | append: row_sep
+    endif
+  endfor
+
+  # ---- Rows the description has no line for, from the block's settings.
+  assign pairs_down = pairs | downcase | prepend: row_sep
+  assign extra_pairs = 'Cut Grade' | append: kv | append: cut_grade | append: row_sep | append: 'Setting Type' | append: kv | append: setting_type | append: row_sep | append: 'Band Width' | append: kv | append: band_width | append: row_sep | append: 'Certification' | append: kv | append: certification
+  assign extra_list = extra_pairs | split: row_sep
+  for pair in extra_list
+    assign label = pair | split: kv | first
+    assign value = pair | remove_first: label | remove_first: kv | strip
+    assign needle = label | downcase | prepend: row_sep | append: kv
+    if value != blank and pairs_down contains needle
+      continue
+    endif
+    if value != blank
+      assign pairs = pairs | append: label | append: kv | append: value | append: row_sep
+    endif
+  endfor
+  assign has_centre_carat = false
+  if pairs_down contains '§§centre stone carat¤' or pairs_down contains '§§center stone carat¤'
+    assign has_centre_carat = true
+  endif
+  assign has_side_ctw = false
+  if pairs_down contains '§§side stones carat weight¤' or pairs_down contains '§§side stone carat weight¤'
+    assign has_side_ctw = true
+  endif
+
+  # ---- Sort each pair into a group, keyed "rank-seq" so the sort keeps written order on ties.
+  assign shape_value = ''
+  assign shape_row = ''
+  assign count_total = ''
+  assign count_parts = ''
+  assign diamond_rows = ''
+  assign product_rows = ''
+  assign pair_list = pairs | split: row_sep
+  for pair in pair_list
+    if pair == blank
+      continue
+    endif
+    assign label = pair | split: kv | first
+    assign value = pair | remove_first: label | remove_first: kv
+    assign l = label | downcase
+    assign seq = forloop.index | plus: 100
+    assign group = 'product'
+    assign rank = 90
+
+    if l contains 'metal weight' or l contains 'gold weight' or l contains 'silver weight'
+      continue
+    endif
+
+    case l
+      when 'stone', 'stone type'
+        assign group = 'diamond'
+        assign rank = 10
+        assign label = 'Stone Type'
+      when 'shape', 'cut'
+        assign group = 'diamond'
+        assign rank = 20
+      when 'side stones', 'side stone'
+        assign group = 'diamond'
+        assign rank = 25
+      when 'centre stone shape', 'center stone shape'
+        assign group = 'diamond'
+        assign rank = 21
+        assign label = 'Centre Stone Shape'
+      when 'centre stone count', 'center stone count'
+        assign group = 'diamond'
+        assign rank = 22
+        assign label = 'Centre Stone Count'
+      when 'centre stone carat', 'center stone carat', 'centre stone', 'center stone'
+        assign group = 'diamond'
+        assign rank = 23
+        assign label = 'Centre Stone Carat'
+      when 'side stone shape', 'side stones shape'
+        assign group = 'diamond'
+        assign rank = 26
+      when 'side stone count', 'side stones count'
+        assign group = 'diamond'
+        assign rank = 27
+      when 'side stones carat weight', 'side stone carat weight', 'side stones ctw'
+        assign group = 'diamond'
+        assign rank = 28
+        assign label = 'Side Stones Carat Weight'
+      when 'cut grade', 'cut quality'
+        assign group = 'diamond'
+        assign rank = 67
+      when 'setting type', 'setting'
+        assign rank = 50
+      when 'band width', 'width'
+        assign rank = 52
+      when 'certification', 'certificate', 'certified'
+        assign rank = 90
+      when 'diamonds', 'total quantity', 'no. of diamonds', 'number of diamonds'
+        assign group = 'diamond'
+        assign rank = 30
+      when 'carat', 'total carat weight', 'exact total carat weight', 'ctw'
+        assign group = 'diamond'
+        assign rank = 50
+        if l == 'carat'
+          assign label = 'Total Carat Weight'
+        endif
+      when 'color', 'colour'
+        assign group = 'diamond'
+        assign rank = 60
+      when 'clarity'
+        assign group = 'diamond'
+        assign rank = 65
+      when 'measurement', 'stone size', 'diamond size'
+        assign group = 'diamond'
+        assign rank = 70
+      when 'round', 'oval', 'emerald', 'pear', 'marquise', 'heart', 'radiant', 'princess', 'cushion', 'asscher', 'baguette'
+        assign group = 'diamond'
+        assign rank = 45
+      when 'product code', 'sku'
+        assign rank = 10
+      when 'style', 'type'
+        assign rank = 20
+      when 'metal'
+        assign rank = 30
+      when 'metal colour', 'metal color'
+        assign rank = 35
+      when 'ring size', 'size'
+        assign rank = 40
+      when 'length', 'chain', 'chain length'
+        assign rank = 45
+      when 'warranty'
+        assign rank = 95
+    endcase
+
+    if rank == 30 and group == 'diamond'
+      # Set out after the loop, once the Shape and carat rows are known.
+      assign count_total = value | split: '(' | first | strip | remove: ' diamonds' | remove: ' Diamonds'
+      if value contains '('
+        assign count_parts = value | split: '(' | last | split: ')' | first
+      endif
+      continue
+    endif
+
+    assign key = rank | append: '-' | append: seq
+    if rank < 10
+      assign key = '0' | append: key
+    endif
+    if group == 'diamond'
+      if rank == 20 and shape_row == blank
+        assign shape_value = value
+        assign shape_row = key | append: kv | append: label | append: kv | append: value | append: row_sep
+      endif
+      assign diamond_rows = diamond_rows | append: key | append: kv | append: label | append: kv | append: value | append: row_sep
+    else
+      assign product_rows = product_rows | append: key | append: kv | append: label | append: kv | append: value | append: row_sep
+    endif
+  endfor
+
+  # No carat line in the description: the variant's own figure, as the buy box shows it.
+  # Left out on a ring sold in several shapes, whose shape table carries a carat per shape.
+  assign carat_needle = kv | append: 'Total Carat Weight' | append: kv
+  unless diamond_rows contains carat_needle or shape_html != blank
+    assign carat_value = product.selected_or_first_available_variant.metafields.custom.total_carat_weight.value
+    if carat_value != blank
+      assign carat_text = carat_value | round: 2 | append: ''
+      assign carat_tail = carat_text | slice: -2, 2
+      if carat_tail == '.0'
+        assign carat_text = carat_text | remove_last: '.0'
+      endif
+      assign diamond_rows = diamond_rows | append: '50-999' | append: kv | append: 'Total Carat Weight' | append: kv | append: carat_text | append: ' CTW' | append: row_sep
+    endif
+  endunless
+
+  # ---- The stone count: centre stone + side stones where one stone leads, else per cut.
+  if count_total != blank
+    assign centre_name = ''
+    assign side_names = ''
+    assign side_counts = ''
+    assign side_sum = 0
+    assign side_kinds = 0
+    assign plain_rows = ''
+    if count_parts != blank
+      assign parts = count_parts | split: ','
+      for part in parts
+        assign part = part | strip
+        assign n = part | split: ' ' | first
+        assign name = part | remove_first: n | strip
+        assign n_num = n | plus: 0
+        if n_num <= 0 or name == blank
+          continue
+        endif
+        assign name_down = name | downcase
+        if name_down contains 'centre' or name_down contains 'center'
+          assign centre_name = shape_value | default: 'Centre stone'
+          assign centre_count = n
+        elsif forloop.first and n_num == 1 and parts.size > 1
+          assign centre_name = name
+          assign centre_count = n
+        else
+          assign side_names = side_names | append: ', ' | append: name
+          assign side_counts = side_counts | append: ', ' | append: n | append: ' ' | append: name
+          assign side_sum = side_sum | plus: n_num
+          assign side_kinds = side_kinds | plus: 1
+        endif
+        assign part_seq = forloop.index | plus: 10
+        assign plain_label = 'No. of ' | append: name | append: ' Diamonds'
+        if name_down contains 'centre' or name_down contains 'center'
+          assign plain_label = 'Centre Stone'
+        endif
+        assign plain_rows = plain_rows | append: '31-' | append: part_seq | append: kv | append: plain_label | append: kv | append: n | append: row_sep
+      endfor
+    elsif count_total == '1' and shape_value != blank
+      assign centre_name = shape_value
+      assign centre_count = '1'
+    endif
+
+    if centre_name != blank
+      assign diamond_rows = diamond_rows | remove: shape_row
+      assign diamond_rows = diamond_rows | append: '21-1' | append: kv | append: 'Centre Stone Shape' | append: kv | append: centre_name | append: row_sep
+      assign diamond_rows = diamond_rows | append: '22-1' | append: kv | append: 'Centre Stone Count' | append: kv | append: centre_count | append: row_sep
+      unless has_centre_carat
+        assign centre_carat_text = ''
+        if count_total == '1' and diamond_rows contains carat_needle
+          assign centre_carat_text = diamond_rows | split: carat_needle | last | split: row_sep | first | replace: ' CTW', ' ct'
+        else
+          assign centre_carat_text = centre_carat
+        endif
+        if centre_carat_text != blank
+          assign diamond_rows = diamond_rows | append: '23-1' | append: kv | append: 'Centre Stone Carat' | append: kv | append: centre_carat_text | append: row_sep
+        endif
+      endunless
+      if side_names != blank
+        assign side_names = side_names | remove_first: ', '
+        assign side_counts = side_counts | remove_first: ', '
+        assign side_count_text = side_sum | append: ''
+        if side_kinds > 1
+          assign side_count_text = side_count_text | append: ' (' | append: side_counts | append: ')'
+        endif
+        assign diamond_rows = diamond_rows | append: '26-1' | append: kv | append: 'Side Stone Shape' | append: kv | append: side_names | append: row_sep
+        assign diamond_rows = diamond_rows | append: '27-1' | append: kv | append: 'Side Stone Count' | append: kv | append: side_count_text | append: row_sep
+        if has_side_ctw == false and side_ctw != blank
+          assign diamond_rows = diamond_rows | append: '28-1' | append: kv | append: 'Side Stones Carat Weight' | append: kv | append: side_ctw | append: row_sep
+        endif
+      endif
+      assign total_label = 'Total ' | append: count_label
+      assign diamond_rows = diamond_rows | append: '40-1' | append: kv | append: total_label | append: kv | append: count_total | append: row_sep
+    else
+      assign diamond_rows = diamond_rows | append: '30-1' | append: kv | append: count_label | append: kv | append: count_total | append: row_sep | append: plain_rows
+    endif
+  endif
+
+  assign diamond_sorted = diamond_rows | split: row_sep | sort
+  assign product_sorted = product_rows | split: row_sep | sort
+
+  capture diamond_table
+    for r in diamond_sorted
+      if r == blank
+        continue
+      endif
+      assign k = r | split: kv | first
+      assign rest = r | remove_first: k | remove_first: kv
+      assign label = rest | split: kv | first
+      assign value = rest | remove_first: label | remove_first: kv
+      echo '<tr><th scope="row">' | append: label | append: '</th><td>' | append: value | append: '</td></tr>'
+    endfor
+  endcapture
+
+  capture product_table
+    for r in product_sorted
+      if r == blank
+        continue
+      endif
+      assign k = r | split: kv | first
+      assign rest = r | remove_first: k | remove_first: kv
+      assign label = rest | split: kv | first
+      assign value = rest | remove_first: label | remove_first: kv
+      echo '<tr><th scope="row">' | append: label | append: '</th><td>' | append: value | append: '</td></tr>'
+    endfor
+  endcapture
+
+  assign diamond_table = diamond_table | strip
+  assign product_table = product_table | strip
+
+  # ---- Per-shape lists: the shape-by-spec table, or (written another way) the plain tables.
+  assign shapes_table = ''
+  if shape_html != blank
+    capture shapes_table
+      render 'spec-shape-matrix', html: shape_html, description: product.description, matrix_only: true
+    endcapture
+    assign shapes_table = shapes_table | strip
+    if shapes_table == blank and common_html == blank
+      capture shapes_table
+        render 'spec-table', html: shape_html, description: product.description
+      endcapture
+      assign shapes_table = shapes_table | strip
+    endif
+  endif
+-%}
+
+{%- capture diamond_group -%}
+  {%- if diamond_table != blank -%}
+    <section class="about-group about-group--diamond">
+      {%- if diamond_heading != blank -%}<h3 class="about-group__title">{{ diamond_heading | escape }}</h3>{%- endif -%}
+      <table class="about-table"><tbody>{{ diamond_table }}</tbody></table>
+    </section>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- capture product_group -%}
+  {%- if product_table != blank -%}
+    <section class="about-group about-group--product">
+      {%- if product_heading != blank -%}<h3 class="about-group__title">{{ product_heading | escape }}</h3>{%- endif -%}
+      <table class="about-table"><tbody>{{ product_table }}</tbody></table>
+    </section>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if order == 'product_first' -%}
+  {{ product_group }}{{ diamond_group }}
+{%- else -%}
+  {{ diamond_group }}{{ product_group }}
+{%- endif -%}
+
+{%- if shapes_table != blank -%}
+  <section class="about-group about-group--shapes">
+    {%- if shapes_heading != blank -%}<h3 class="about-group__title">{{ shapes_heading | escape }}</h3>{%- endif -%}
+    <div class="about-shapes">{{ shapes_table }}</div>
+  </section>
+{%- endif -%}
+
+{%- if features != blank -%}
+  <section class="about-group about-group--features">
+    {%- if features_heading != blank -%}<h3 class="about-group__title">{{ features_heading | escape }}</h3>{%- endif -%}
+    <ul class="about-features">{{ features }}</ul>
+  </section>
+{%- endif -%}
